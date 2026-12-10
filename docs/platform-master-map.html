@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Мастер-карта платформы — глазами игрока и 100% функционала</title>
+  <style>
+    :root {
+      --bg: #0c0d11;
+      --surface: #13151c;
+      --surface-2: #191c26;
+      --surface-3: #202432;
+      --border: rgba(255,255,255,0.09);
+      --border-strong: rgba(255,255,255,0.18);
+      --text: #eceef5;
+      --muted: #b2b7cb;
+      --dim: #9da4bd;
+      --accent: #f47a46;
+      --accent-soft: rgba(244,122,70,0.16);
+      --green: #52cf8f;
+      --green-soft: rgba(82,207,143,0.14);
+      --amber: #eab354;
+      --amber-soft: rgba(234,179,84,0.15);
+      --blue: #78aef5;
+      --blue-soft: rgba(120,174,245,0.15);
+      --purple: #b69df5;
+      --purple-soft: rgba(182,157,245,0.15);
+      --red: #f27c7c;
+      --red-soft: rgba(242,124,124,0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    h1 {
+      font: 400 28px/1.2 Georgia, "Times New Roman", serif;
+      letter-spacing: -0.01em;
+      color: #f3f1ea;
+    }
+    h1 span { color: var(--accent); }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 6px;
+      max-width: 740px;
+    }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-width: 112px;
+    }
+    .stat b {
+      display: block;
+      font-size: 18px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+    .stat small {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+    .search {
+      flex: 1 1 240px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+    .wave-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .pill.rd-pill.active {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #fff;
+    }
+    .hidden { display: none !important; }
+
+    /* Player Journey view */
+    .journey-panel {
+      display: grid;
+      gap: 18px;
+    }
+    .journey-intro {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+    }
+    .journey-intro h2 {
+      font: 500 22px/1.25 Georgia, serif;
+      color: #f4f2eb;
+    }
+    .journey-intro p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 14px;
+      max-width: 820px;
+    }
+    .scene-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 920px) {
+      .scene-card { grid-template-columns: 1fr; }
+    }
+    .scene-step {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .scene-copy h3 {
+      font: 500 19px/1.3 Georgia, serif;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .scene-copy p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .scene-list {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .scene-list li {
+      font-size: 13.5px;
+      color: var(--text);
+      padding-left: 14px;
+      position: relative;
+    }
+    .scene-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+    /* Visual screen mock inside each scene */
+    .mock-frame {
+      background: #090a0e;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .mock-bar {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+    }
+    .mock-bar b { color: var(--text); font-weight: 600; }
+    .mock-body {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .mock-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .mock-row { grid-template-columns: 1fr; }
+    }
+    .mock-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .mock-box.accent { border-color: var(--accent); }
+    .mock-box.green { border-color: rgba(82,207,143,0.45); }
+    .mock-label {
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+      color: var(--dim);
+      margin-bottom: 4px;
+    }
+    .mock-msg {
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .mock-sub {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 4px;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .chip {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .chip.on {
+      background: var(--green-soft);
+      border-color: rgba(82,207,143,0.45);
+      color: var(--green);
+    }
+    .chip.warn {
+      background: var(--amber-soft);
+      border-color: rgba(234,179,84,0.45);
+      color: var(--amber);
+    }
+    .chip.hide {
+      color: var(--dim);
+      text-decoration: line-through;
+    }
+    .branch-tree {
+      display: grid;
+      gap: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 12.5px;
+    }
+    .branch-node {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .branch-node.active { border-color: var(--accent); }
+    .branch-indent { margin-left: 20px; }
+
+    /* Catalog workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      position: sticky;
+      top: 16px;
+    }
+    .sys-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 11px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .sys-item:hover { background: var(--surface-2); }
+    .sys-item.active {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+    .sys-num {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--dim);
+      min-width: 24px;
+      padding-top: 2px;
+    }
+    .sys-item.active .sys-num { color: var(--accent); }
+    .sys-meta { flex: 1; min-width: 0; }
+    .sys-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+    .sys-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .sys-count {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.06);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .detail {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      min-height: 520px;
+    }
+    .detail-head {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+    .detail-head h2 {
+      font: 500 22px/1.25 Georgia, serif;
+      color: #f4f2eb;
+    }
+    .detail-desc {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .plugins-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .plugin-tag {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 3px 8px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card.is-rd { border-color: rgba(242,124,124,0.55); }
+    .card.is-unique { border-color: rgba(182,157,245,0.45); }
+    .card-title { font-size: 14px; font-weight: 600; color: #fff; line-height: 1.35; }
+    .card-body { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
+    .card-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .badge {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 500;
+      font-family: ui-monospace, monospace;
+    }
+    .b-wave { background: rgba(255,255,255,0.07); color: var(--text); }
+    .b-r { background: var(--green-soft); color: var(--green); }
+    .b-o { background: var(--blue-soft); color: var(--blue); }
+    .b-z { background: var(--amber-soft); color: var(--amber); }
+    .b-idea { background: var(--accent-soft); color: var(--accent); }
+    .b-unique { background: var(--purple-soft); color: var(--purple); }
+    .b-rd { background: var(--red-soft); color: var(--red); }
+    .source-txt { color: var(--dim); margin-left: auto; }
+
+    /* Flow panel */
+    .flow-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .flow-step {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+    .flow-step-n {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .flow-step h3 { font-size: 15px; color: #fff; margin-bottom: 6px; }
+    .flow-step p { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .flow-step .used {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text);
+      font-family: ui-monospace, monospace;
+    }
+    .waves-summary {
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .wave-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+    }
+    .wave-box b { display: block; font-size: 13.5px; color: #fff; margin-bottom: 4px; }
+    .wave-box span { font-size: 12.5px; color: var(--muted); line-height: 1.45; display: block; }
+    .legend {
+      margin-top: 18px;
+      font-size: 12.5px;
+      color: var(--dim);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .empty { color: var(--muted); padding: 32px 0; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <h1>Полная карта платформы<span>.</span> Глазами игрока и 100% систем</h1>
+        <div class="subtitle">
+          Сначала посмотри первую вкладку — как ты заходишь в программу, что видишь и что можешь делать. Затем открой все 13 систем плагинов (100% из 32 файлов корпуса + 208 идей + тесты и R&amp;D-метки).
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>13</b><small>систем плагинов</small></div>
+        <div class="stat"><b id="stat-total">0</b><small>блоков на карте</small></div>
+        <div class="stat"><b id="stat-rd">0</b><small>R&amp;D-спайков</small></div>
+        <div class="stat"><b>1 .exe</b><small>Bun + Cordis</small></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="tabs">
+        <button class="tab-btn active" data-view="journey">Глазами игрока: что ты сможешь</button>
+        <button class="tab-btn" data-view="catalog">Все 13 систем (100%)</button>
+        <button class="tab-btn" data-view="flow">Как всё работает за 1 ход</button>
+      </div>
+      <input id="search" class="search hidden" type="search" placeholder="Поиск по всем 13 системам: слухи, тесты, кэш, лорбук, мастер, откат..." />
+    </div>
+
+    <div class="wave-pills hidden" id="wave-pills">
+      <button class="pill active" data-wave="all">Весь продукт (100%)</button>
+      <button class="pill" data-wave="1">Волна 1 · Ядро, База, Мир и Тесты</button>
+      <button class="pill" data-wave="2">Волна 2 · Память, Секреты и Мастер</button>
+      <button class="pill" data-wave="3">Волна 3 · Живой мир и Режиссёр</button>
+      <button class="pill" data-wave="4">Волна 4 · Лорбук PRO, RPG и UI</button>
+      <button class="pill" data-wave="5">Волна 5 · Медиа, Голос и Подпроекты</button>
+      <button class="pill rd-pill" data-wave="rd">Только R&amp;D-спайки (отдельный риск)</button>
+    </div>
+
+    <!-- VIEW 1: PLAYER'S EYE WALKTHROUGH -->
+    <section class="journey-panel" id="journey-view">
+      <div class="journey-intro">
+        <h2>Вот что ты увидишь и сможешь сделать в своей платформе</h2>
+        <p>Шесть живых сцен — от двойного клика по одному файлу .exe до полного управления миром, тайнами, ветками и своим набором плагинов. Справа от каждой сцены — схематичный вид того, что происходит на экране.</p>
+      </div>
+
+      <!-- Scene 1 -->
+      <article class="scene-card">
+        <div class="scene-copy">
+          <div class="scene-step">СЦЕНА 01 · ПЕРВЫЙ ЗАПУСК (НИКАКОГО ЧИСТОГО ЛИСТА)</div>
+          <h3>Ты открываешь один .exe — и тебя встречает AI-Мастер Миров</h3>
+          <p>Не нужно 2 часа заполнять сухие анкеты и таблицы. Ты просто пишешь Мастеру две фразы о том, в каком мире хочешь оказаться — или перетаскиваешь готовую карточку из SillyTavern.</p>
+          <ul class="scene-list">
+            <li>Выбираешь стиль одним кликом (Живая песочница / Роман / Детектив / RPG) или просишь Мастера подобрать плагины за тебя.</li>
+            <li>Мастер за 4 понятных шага собирает карту локаций, законы мира, лорбук и 4–5 жителей с целями и стартовыми тайнами.</li>
+            <li>Каждый шаг проверяется валидатором и ты можешь поправить любую деталь до старта — или сразу нажать «Войти в мир».</li>
+          </ul>
+        </div>
+        <div class="mock-frame">
+          <div class="mock-bar"><b>AI-Мастер Миров · Шаг 3 из 4</b><span>Пресет: Живая песочница</span></div>
+          <div class="mock-body">
+            <div class="mock-box">
+              <div class="mock-label">Ты написал:</div>
+              <div class="mock-msg">«Мрачный портовый город, вечный дождь, три гильдии делят пропавший груз. Хочу интриги и секреты.»</div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-box green">
+                <div class="mock-label">Собранная карта (4 узла)</div>
+                <div class="mock-msg">Причал ↔ Таверна «Якорь» ↔ Рынок ↔ Контора Гильдии</div>
+                <div class="mock-sub">Часы: День 1 · 19:30 · Ливень</div>
+              </div>
+              <div class="mock-box accent">
+                <div class="mock-label">Жители мира (валидированы)</div>
+                <div class="mock-msg">• Кейл (контрабандист, цель: сбыть ключ)<br/>• Лирия (сыщица, подозревает Кейла)<br/>• Марк (трактирщик, хранит долги)</div>
+              </div>
+            </div>
+            <div class="chip-row">
+              <span class="chip on">Лорбук: 12 записей</span>
+              <span class="chip on">Секреты: 3 тайны</span>
+              <span class="chip">Импорт карточки CCv3</span>
+              <span class="chip on">Войти в мир →</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Scene 2 -->
+      <article class="scene-card">
+        <div class="scene-copy">
+          <div class="scene-step">СЦЕНА 02 · ВНУТРИ СЦЕНЫ И ЧЕСТНЫЕ СЕКРЕТЫ</div>
+          <h3>Ты играешь как житель мира — а персонажи реально не знают чужих тайн</h3>
+          <p>Текст читается спокойно, как хорошая книга: без стен текста, с мягкой подсветкой имён и мест. Навёл на имя — открылся Паспорт персонажа и что он о тебе знает.</p>
+          <ul class="scene-list">
+            <li>Ты шепнул трактирщику Марку тайну про ключ. Стражник стоял на улице — движок физически вырезает этот факт из памяти стражника ещё до поиска.</li>
+            <li>Кейл может искренне заблуждаться или врать тебе в лицо, а Лирия — молча сидеть в углу и всё запомнить в свой личный журнал.</li>
+            <li>Текст бежит сразу (~1 секунда), а память и факты спокойно дописываются в фоне дешёвой моделью, пока ты читаешь.</li>
+          </ul>
+        </div>
+        <div class="mock-frame">
+          <div class="mock-bar"><b>Таверна «Якорь» · День 1 · 19:45 · Дождь</b><span>В комнате: Марк, Лирия (молчит)</span></div>
+          <div class="mock-body">
+            <div class="mock-box">
+              <div class="mock-label">Сцена (глазами твоего героя)</div>
+              <div class="mock-msg"><b>Марк</b> понижает голос и протирает стакан: «Если ключ у тебя — держи язык за зубами. Кейл заходил сюда час назад и нервно оглядывался на дверь».</div>
+              <div class="mock-sub">Наведи на «Марк» → Доверие +2 · Помнит тебя как «Странник»</div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-box green">
+                <div class="mock-label">Лирия (сидела тихо у окна)</div>
+                <div class="chip-row">
+                  <span class="chip on">[знает] ключ у игрока</span>
+                  <span class="chip warn">[скрывает] что подслушала</span>
+                </div>
+              </div>
+              <div class="mock-box">
+                <div class="mock-label">Стражник у ворот (на улице)</div>
+                <div class="chip-row">
+                  <span class="chip hide">тайна ключа (вырезано AD-6)</span>
+                  <span class="chip">знает только публичное</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Scene 3 -->
+      <article class="scene-card">
+        <div class="scene-copy">
+          <div class="scene-step">СЦЕНА 03 · МИР ЖИВЁТ БЕЗ ТЕБЯ</div>
+          <h3>Ты ложишься спать или проматываешь 2 дня — а город продолжает жить</h3>
+          <p>Тебе больше не нужно «подыгрывать за мир». Пока твой герой спит или уехал, движок сам двигает расписания, бросает кубики целей NPC (с 6 исходами и кармой против зависания) и передаёт слухи между встретившимися жителями.</p>
+          <ul class="scene-list">
+            <li>Утром тебя встречает дайджест «Пока тебя не было» — только то, что заметно в мире, без лишнего спама.</li>
+            <li>Кейл по расписанию ушёл на Причал и столкнулся там с людьми Гильдии (конфликт решился честно кодом по характеру).</li>
+            <li>Если сюжет затих — «Арсенал Чехова» вытаскивает давнего обиженного торговца или невыполненное обещание.</li>
+          </ul>
+        </div>
+        <div class="mock-frame">
+          <div class="mock-bar"><b>Дайджест: Пока тебя не было (+12 часов)</b><span>День 2 · 08:00 · Туман</span></div>
+          <div class="mock-body">
+            <div class="mock-box accent">
+              <div class="mock-label">Видимые новости города (уровень report)</div>
+              <div class="mock-msg">• Ночью у Причала случилась потасовка; склад №3 опечатан.<br/>• По рынку ползёт слух (от Марка → торговцу), что кто-то ищет медный ключ.</div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-box">
+                <div class="mock-label">Расписания NPC сейчас</div>
+                <div class="mock-msg">Кейл → Причал (в пути)<br/>Лирия → Контора Гильдии</div>
+              </div>
+              <div class="mock-box">
+                <div class="mock-label">Сюжетный долг (Арсенал Чехова)</div>
+                <div class="mock-msg">Обещание Марку вернуть долг до заката (активно)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Scene 4 -->
+      <article class="scene-card">
+        <div class="scene-copy">
+          <div class="scene-step">СЦЕНА 04 · ПОЛНЫЙ ПУЛЬТ РЕЖИССЁРА (ГЛАВНАЯ ФИЧА)</div>
+          <h3>Один тумблер — и у тебя в руках вся реальность мира</h3>
+          <p>История твоя, движок ничего не прячет и не ограничивает. В любой момент открываешь Режим Режиссёра, чтобы заглянуть за кулисы или перестроить сцену так, как хочешь ты.</p>
+          <ul class="scene-list">
+            <li>Видишь всю карту локаций, граф отношений, все 5 состояний знания и скрытые цели каждого NPC.</li>
+            <li>Правишь руками любой факт, положение персонажа или бросаешь событие в мир — твои ручные правки главнее модели.</li>
+            <li>Открываешь «Вскрытие промпта» (что именно ушло в модель и сколько копеек стоил ход) или включаешь «Автопилот сцены», чтобы смотреть историю как сериал.</li>
+          </ul>
+        </div>
+        <div class="mock-frame">
+          <div class="mock-bar"><b>Пульт Режиссёра · Полный контроль</b><span>Ход #18 · $0.014 · кэш 74%</span></div>
+          <div class="mock-body">
+            <div class="mock-row">
+              <div class="mock-box accent">
+                <div class="mock-label">Управление темпом</div>
+                <div class="mock-msg">Ручка неожиданности: <b>65%</b><br/>Канон мира: <b>Жёсткий</b><br/>Автопилот сцены: <b>Выкл</b></div>
+              </div>
+              <div class="mock-box">
+                <div class="mock-label">Инспектор знаний (Condition Tester)</div>
+                <div class="mock-msg">Лирия → «кража ключа»<br/>Статус: <b>[знает]</b> (свидетель сцены #4)</div>
+              </div>
+            </div>
+            <div class="chip-row">
+              <span class="chip on">+ Вбросить событие</span>
+              <span class="chip">Править факты и отношения</span>
+              <span class="chip">Попросить Мастера достроить район</span>
+              <span class="chip">Вскрыть промпт</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Scene 5 -->
+      <article class="scene-card">
+        <div class="scene-copy">
+          <div class="scene-step">СЦЕНА 05 · ВЕТКИ И «А ЧТО, ЕСЛИ БЫ…»</div>
+          <h3>Ты отматываешь назад и идёшь другим путём — весь мир честно откатывается</h3>
+          <p>На таймлайне видишь главы и ключевые развилки. Не понравилось, к чему привела драка, или хочешь проверить альтернативу — создаёшь ветку в один клик.</p>
+          <ul class="scene-list">
+            <li>Откатывается не только текст чата, но и часы, позиции NPC, их дела за кадром, память и тайны (наша главная R&amp;D-фича, которой нет на рынке).</li>
+            <li>Обе ветки живут параллельно: в ветке А ты отдал ключ Гильдии, в ветке Б — сбежал с ним. Ни один факт не протекает между ветками.</li>
+            <li>Позже в Редакторе прошлого сможешь даже поправить раннее событие, а движок пересоберёт последствия.</li>
+          </ul>
+        </div>
+        <div class="mock-frame">
+          <div class="mock-bar"><b>Таймлайн веток · Глава 1</b><span>Откат: мир + память + расписание</span></div>
+          <div class="mock-body">
+            <div class="branch-tree">
+              <div class="branch-node"><span>● Узел #4 · Разговор в таверне (19:45)</span><span style="color:var(--dim)">общая точка</span></div>
+              <div class="branch-node branch-indent"><span>├─ Ветка А · «Отдал ключ Марку» (14 ходов)</span><span style="color:var(--muted)">сохранена</span></div>
+              <div class="branch-node branch-indent active"><span>└─ Ветка Б · «Сбежал на Причал» (активна)</span><span style="color:var(--accent)">сейчас здесь</span></div>
+            </div>
+            <div class="mock-sub">Отпечаток ветки (pathHash + contentHash) автоматически отключает память Ветки А.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Scene 6 -->
+      <article class="scene-card">
+        <div class="scene-copy">
+          <div class="scene-step">СЦЕНА 06 · ТВОЙ КОНСТРУКТОР ПЛАГИНОВ (КАК В VS CODE)</div>
+          <h3>Включаешь и комбинируешь только то, что нужно этой истории</h3>
+          <p>Ядро остаётся крошечным и быстрым. Хочешь сегодня мрачный детектив без цифр — выключил RPG-кубики; хочешь завтра фэнтези-кампанию с бросками, картой и своей моделью на каждого героя — включил нужные плагины.</p>
+          <ul class="scene-list">
+            <li>Два слота облачных моделей (сильная пишет, дешёвая работает в фоне — счёт меньше в ~3 раза), а позже и локальные модели.</li>
+            <li>Кладешь новый плагин в папку plugins/ рядом с .exe — он появляется в списке и честно подключается к шине.</li>
+            <li>В следующих волнах тем же способом подключаются голос (TTS/STT), портреты с эмоциями, амбиент дождя и игра с телефона по домашней сети.</li>
+          </ul>
+        </div>
+        <div class="mock-frame">
+          <div class="mock-bar"><b>Конструктор плагинов (как VS Code)</b><span>plugins/ подключена</span></div>
+          <div class="mock-body">
+            <div class="mock-row">
+              <div class="mock-box">
+                <div class="mock-label">Включено в этом мире</div>
+                <div class="chip-row">
+                  <span class="chip on">Память 4→4</span>
+                  <span class="chip on">5 состояний знания</span>
+                  <span class="chip on">Расписания</span>
+                  <span class="chip on">Цели + Карма</span>
+                  <span class="chip on">Слухи</span>
+                  <span class="chip on">Режиссёр</span>
+                </div>
+              </div>
+              <div class="mock-box">
+                <div class="mock-label">Можно докинуть в 1 клик</div>
+                <div class="chip-row">
+                  <span class="chip">RPG-кубик d20</span>
+                  <span class="chip">Лорбук PRO (47)</span>
+                  <span class="chip">Голос (Kokoro/API)</span>
+                  <span class="chip">Портреты + Звук</span>
+                  <span class="chip">Свой UI-плагин</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- VIEW 2: FULL 13 SYSTEMS CATALOG -->
+    <div class="workspace hidden" id="catalog-view">
+      <aside class="sidebar" id="sidebar"></aside>
+      <main class="detail" id="detail"></main>
+    </div>
+
+    <!-- VIEW 3: FLOW VIEW -->
+    <section class="flow-panel hidden" id="flow-view">
+      <h2 style="font:500 22px/1.25 Georgia,serif;color:#f4f2eb;">Живой цикл одного хода: как 13 систем работают как один организм</h2>
+      <div class="detail-desc">В обычных «тавернах» все расширения правят одну простыню текста вразнобой. У нас каждый плагин стоит на своём месте в чёткой цепочке, а 13-я система (тесты) проверяет каждый слой без траты облачных токенов.</div>
+
+      <div class="flow-grid">
+        <div class="flow-step">
+          <div class="flow-step-n">ШАГ 01 · ВХОД</div>
+          <h3>Ты делаешь действие или реплику</h3>
+          <p>UI-плагин отправляет твоё действие в шину Cordis. Можно действовать как житель мира, переключить ветку, перемотать время или вмешаться через Пульт Режиссёра.</p>
+          <div class="used">plugin:ui · plugin:director · plugin:branches</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-n">ШАГ 02 · ЖИВАЯ СРЕДА</div>
+          <h3>Часы и расписания двигают мир</h3>
+          <p>Игровые часы сдвигаются. Плагин расписаний двигает NPC по локациям. Плагин автономии (кубики + карма) тикает цели за кадром и передаёт слухи встретившимся NPC.</p>
+          <div class="used">plugin:world · plugin:schedules · plugin:agency · plugin:rumors</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-n">ШАГ 03 · СБОРКА КОНТЕКСТА</div>
+          <h3>Скрытие секретов ДО поиска</h3>
+          <p>Эпистемика отсекает всё, чего присутствующие NPC не знают (AD-6). Лорбук (две дальности before/after) и память собираются по квотам 70 / 25-50-25. Вечный кэш — в голове, controlPrompts — в самом конце.</p>
+          <div class="used">plugin:epistemic · plugin:memory · plugin:lorebook · plugin:context</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-n">ШАГ 04 · ПОТОК 1 (~1 СЕК)</div>
+          <h3>Сильная модель пишет сцену</h3>
+          <p>Ответ сразу бежит на экран стримом (без ожидания фона). Выбор говорящего в группе — арифметикой, а «Скрытый Режиссёр» следит за ритмом и сюжетным долгом.</p>
+          <div class="used">plugin:models (слот 1) · plugin:director · plugin:ui</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-n">ШАГ 05 · ПОТОК 2 (ФОН)</div>
+          <h3>Дешёвая модель + Охранник</h3>
+          <p>Пока ты читаешь, дешёвая модель (раз в 5 ходов / по сцене) извлекает события, 5 состояний знания и изменения. Валидатор проверяет канон (AD-3), режет галлюцинации и пишет в SQLite в одной транзакции.</p>
+          <div class="used">plugin:models (слот 2) · plugin:world (validator) · plugin:db</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-n">ШАГ 06 · ВЕТКИ, АУДИТ И ТЕСТЫ</div>
+          <h3>Отпечаток ветки и проверка качеством</h3>
+          <p>Каждая запись получает отпечаток ветки и текста (pathHash + contentHash). В Режиссёре виден промпт и цена хода. А 4 школы тестов и 10 проверок (Система 13) страхуют движок от тихих поломок.</p>
+          <div class="used">plugin:branches · plugin:director · suite:tests</div>
+        </div>
+      </div>
+
+      <div class="waves-summary">
+        <div class="wave-box"><b>Волна 1 · Фундамент, Мир и Тесты</b><span>Ядро-шина (как VS Code), plugins/, SQLite + русский FTS5, Сердце мира с валидатором, R&amp;D-спайк отката веток, 4 школы тестов, базовый облачный шлюз и первый UI по мокапам.</span></div>
+        <div class="wave-box"><b>Волна 2 · Память, Секреты и Мастер</b><span>Многослойная память (пирамида, чекпойнты, 3 оси), 5 состояний знания + AD-6, пошаговый AI-Мастер Миров (без чистого листа) и импорт карточек CCv3.</span></div>
+        <div class="wave-box"><b>Волна 3 · Живой мир и Полный Режиссёр</b><span>Расписания и движение NPC, цели + 6 полос + карма, R&amp;D слухов и арбитра конфликтов, «Арсенал Чехова», ручка неожиданности, полный пульт правок реальности и автопилот.</span></div>
+        <div class="wave-box"><b>Волна 4 · Лорбук PRO, RPG и Инструменты</b><span>47-польный движок лорбуков, редактор прошлого, карта мира, граф связей, RPG-модуль (статы/бой/кубики), книга-ридер, сплит-сцены, Ctrl+K, обвязка слабых моделей.</span></div>
+        <div class="wave-box"><b>Волна 5 · Медиа и Отдельные подпроекты</b><span>Портреты с эмоциями, голос (Kokoro/Qwen3-TTS + облако), амбиент/музыка, LAN-телефон, два игрока, песочница сторонних плагинов и отдельный движок «Оффлайн-рассказчик».</span></div>
+      </div>
+    </section>
+
+    <div class="legend">
+      <span><b style="color:var(--green)">[Р]</b> проверено запуском кода</span>
+      <span><b style="color:var(--blue)">[О]</b> прочитано в исходном коде</span>
+      <span><b style="color:var(--amber)">[З]</b> из документации конкурентов</span>
+      <span><b style="color:var(--accent)">[Идея]</b> из твоего буфера идей (208 шт.)</span>
+      <span><b style="color:var(--red)">[R&amp;D-спайк]</b> не решено ни у кого — проверяем отдельным прототипом</span>
+    </div>
+  </div>
+
+  <script>
+    const SYSTEMS = [
+      {
+        id: 'core', num: '01', title: 'Ядро, Шина и Плагины', short: 'Как VS Code / DSH: ноль логики в ядре',
+        desc: 'Минимальное ядро на Bun + TypeScript + Cordis 4. Умеет только запускать плагины, проверять их паспорт, соединять через типизированную шину и чисто выгружать. Всё остальное — включая интерфейс — подключается снаружи.',
+        plugins: ['core-kernel', 'plugin-loader', 'contracts'],
+        features: [
+          { t: 'Принцип «Всё — плагин» (как VS Code и DSH)', d: 'База, модели, память, мир, NPC, симуляция, сервер и сам интерфейс — отдельные плагины. Ни один плагин не патчит ядро.', w: 1, lvl: 'r', src: 'AD-2 · PROJECT-MAP' },
+          { t: 'Паспорт плагина (манифест) и чистая выгрузка', d: 'У каждого плагина объявлены зависимости, права и кнопки; при выключении он бесследно убирает свои подписки и задачи (dispose).', w: 1, lvl: 'r', src: 'Cordis 4 · CORE-CONTRACT' },
+          { t: 'Внешние плагины из папки plugins/ рядом с .exe', d: 'Пользователь или сообщество могут положить новый плагин в папку рядом с программой — движок подхватит его по тому же контракту, что и встроенные.', w: 1, lvl: 'o', src: 'R4 Q3 · Bun loader' },
+          { t: 'Один лёгкий .exe (~110 МБ) без Docker и Electron', d: 'Скачал один файл, запустил — работает на чистом компьютере. Один язык (TypeScript) и один рантайм (Bun).', w: 1, lvl: 'r', src: 'AD-7 · bun build --compile' },
+          { t: 'Безопасность карточек и расширений', d: 'Импортированные карточки и миры — всегда только данные, никогда не исполняемый код. В будущем — песочница для чужих плагинов.', w: 2, lvl: 'o', src: 'файл 06 §6 · файл 09 §12' },
+          { t: 'Песочница сторонних плагинов (WASM / изоляция)', d: 'Когда появятся плагины от сообщества из интернета — отдельный защитный контур, чтобы чужой код не мог трогать систему.', w: 5, lvl: 'o', src: 'файл 06 §6' }
+        ]
+      },
+      {
+        id: 'db', num: '02', title: 'База, Русский поиск и Бэкапы', short: 'SQLite, русский FTS5, смысловой поиск, сохранность',
+        desc: 'Единственная дверь к данным на диске (AD-1). Быстрый локальный SQLite без внешних серверов, заточенный с первого дня под русский язык, защиту от поломок и лёгкий перенос миров.',
+        plugins: ['plugin:db', 'plugin:search', 'plugin:backup'],
+        features: [
+          { t: 'Единственный владелец базы (AD-1) + честные транзакции', d: 'Только плагин db открывает SQLite. Любой ход применяется целиком через withTransaction + savepoints — «полусломанного хода» не бывает.', w: 1, lvl: 'o', src: 'AD-1 · файл 25 §21 (Covel)' },
+          { t: 'Русский поиск FTS5 со стеммингом и защитой отрицаний', d: 'Лёгкий русский стеммер (~120 строк кода) перед индексом: «меч / меча / мечом» находятся вместе. Защита от фатальной ошибки «не доверяет ≠ доверяет».', w: 1, lvl: 'r', src: 'файл 16 §2 [Р]' },
+          { t: 'Двухступенчатый смысловой поиск без векторной БД', d: 'Гибрид ключи + смысл (косинус top-N + реранк) прямо поверх SQLite — на тысячах записей работает мгновенно без Qdrant/Postgres.', w: 2, lvl: 'o', src: 'файл 25 §51, 55 (NT/Chasm)' },
+          { t: 'Два отпечатка индекса (рецепт + содержимое)', d: 'Если сменил модель эмбеддингов или данные — индекс честно помечается устаревшим и перестраивается, а не врёт молча.', w: 2, lvl: 'o', src: 'файл 25 §52–53 (NextTavern)' },
+          { t: 'Чистое хранение медиа и защита путей', d: 'Картинки/арты лежат файлами рядом с базой, размеры/метаданные в колонках, имена назначает хранилище (защита от обхода путей).', w: 2, lvl: 'o', src: 'файл 25 §136–138 (Otaku)' },
+          { t: 'Шифрование API-ключей и личных историй', d: 'API-ключи хранятся безопасно на сервере/в запечатанном виде и никогда не попадают в клиент, логи или Git.', w: 1, lvl: 'o', src: 'файл 25 §139 · AGENTS.md' },
+          { t: 'Круговые снапшоты (7 копий), бэкап и перенос мира', d: 'Автоматические ежедневные точки восстановления, бэкап одним кликом и перенос целого мира на другой ПК одним файлом.', w: 2, lvl: 'o', src: 'файл 25 §88 · идеи №80, 85' },
+          { t: 'Синхронизация журнала событий с tombstones (FTS5 перестраивается локально)', d: 'Синхронизируются только события без тихой потери версий (никакого LWW), удалённое не воскресает, а локальный FTS5-кэш пересобирается из событий.', w: 5, lvl: 'o', src: 'файл 25 §140 (Pyre)' }
+        ]
+      },
+      {
+        id: 'world', num: '03', title: 'Сердце Мира, Физика и Канон', short: 'Локации, часы, валидатор, законы мира, RPG-модуль',
+        desc: 'Мир в центре системы, а персонажи живут внутри него. Нейросеть предлагает, а движок проверяет реальность — мир больше не галлюцинирует предметы, локации и умерших героев.',
+        plugins: ['plugin:world', 'plugin:validator', 'plugin:environment', 'plugin:rpg'],
+        features: [
+          { t: 'Чёткая онтология мира: локации, жители, предметы, квесты, флаги, отношения', d: 'Локации связаны в граф («Таверна — Площадь — Порт»), у предмета строго 1 держатель (actor/location/none), отношения — числа по осям.', w: 1, lvl: 'r', src: 'файл 08 · файл 25 §1, 4–6 (LAE)' },
+          { t: 'Охранник-валидатор: applied_delta + extra=forbid', d: 'Лишнее выдуманное поле = отказ; значения обрезаются (clamp), в журнал пишется реально применённое; запрет телепортации модели.', w: 1, lvl: 'r', src: 'AD-3 · файл 25 §2–14 (LAE)' },
+          { t: 'Переключатель строгости мира (Жёсткий канон / Мягкий)', d: 'В песочнице/RPG невозможное действие блокируется и переписывается; в вольном романе движок вешает предупреждение для твоего решения.', w: 1, lvl: 'o', src: 'R1 Q2 · файл 25 §116' },
+          { t: 'JSONPatch с проверкой test (CAS на уровне модели)', d: 'Если модель думает, что у героя 50 HP, а на деле 8 — патч отклоняется целиком, защищая от «телепортации» чисел.', w: 1, lvl: 'o', src: 'файл 25 §116–118 (NextTavern)' },
+          { t: 'Канон-проверка законов мира до текста', d: 'Правила сеттинга («вампир не входит без приглашения», «в городе запрещена магия») проверяются до показа прозы и меняют исход сцены.', w: 3, lvl: 'z', src: 'файл 31 §2 (Hidden Door)' },
+          { t: 'Живая среда: часы, день/ночь, погода, сезоны, праздники', d: 'Время суток меняется прямо внутри сцены; погода и праздники влияют на мир; локации открываются по ходу сюжета и «помнят», что в них было.', w: 3, lvl: 'idea', src: 'идеи №25, 29, 30, 33, 34, 37, 38' },
+          { t: 'Единый WorldIR один раз на ход', d: 'Извлечённые изменения хода разбираются один раз в общий формат — память, карта, UI и статистика читают его без повторных вызовов модели.', w: 2, lvl: 'o', src: 'файл 25 §26 (Covel)' },
+          { t: 'Подключаемый RPG-модуль: кубики d20, статы, инвентарь, бой кодом', d: 'Всё, что считается формулой (проверки навыков, урон, инвентарь), считает код, а нейросеть красиво описывает уже решённый исход.', w: 4, lvl: 'o', src: 'файл 11 §1.1 · файл 25 §123 · идея №55' }
+        ]
+      },
+      {
+        id: 'branches', num: '04', title: 'Ветки, Время и Честный Откат', short: 'R&D-узел отката памяти, главы, скачки времени, Replay',
+        desc: 'История хранится как неизменяемая лента событий. Самая ценная и одновременно самая сложная R&D-часть проекта — полный синхронный откат мира, памяти и тайн — проверяется отдельным ранним спайком.',
+        plugins: ['plugin:branches', 'plugin:time', 'plugin:replay'],
+        features: [
+          { t: 'Лента событий append-only + ветки как лёгкие указатели', d: 'Создание ветки не копирует базу и не переписывает прошлое; переключаться между 10 параллельными линиями можно мгновенно.', w: 1, lvl: 'r', src: 'файл 08 · файл 25 §20, 75 (LAE)' },
+          { t: 'Полный откат памяти и мира вместе с веткой (главный R&D-спайк)', d: 'Не решено ни у кого на рынке (файл 30 §1). Проектируем через pathHash + contentHash, branch_id на всех слоях и байтовые сайдкары — доказываем тестом №4 до наращивания фич.', w: 1, lvl: 'o', rd: true, unique: true, src: 'файл 17 (Pyre) · файл 30 §1' },
+          { t: 'Запрет фоновым задачам писать в чужую ветку', d: 'Если ты сменил ветку, пока в фоне дорабатывала модель — её устаревший результат отбрасывается и не портит новую линию.', w: 1, lvl: 'o', src: 'файл 25 §77–78, 84 (NextTavern)' },
+          { t: 'Ветки-главы, таймлайн и «А если?»-машина', d: 'Навигация не по «сообщению №847», а по главам и точкам событий; запуск альтернативного сценария прошлого события в один клик.', w: 3, lvl: 'idea', src: 'файл 25 §81 · идеи №61, 64, 72, 100' },
+          { t: 'Логарифмический скачок времени (time-skip)', d: 'Пропустил месяц или неделю — мир честно проживает до 10 ключевых тиков по формуле (не 300 пустых), и приносит последствия.', w: 3, lvl: 'o', src: 'файл 25 §85–86 (NE) · идея №90' },
+          { t: 'Двухчасовое время (сюжетное ≠ время чтения)', d: 'Поддержка флешбэков и параллельных сцен: событие случилось в прошлом (story_time), но открылось игроку сейчас (read_time).', w: 3, lvl: 'z', src: 'файл 28 §1 (Umwelt)' },
+          { t: 'Детерминированный Replay (переигрывание без LLM)', d: 'Вывод модели сохраняется в событии — всю кампанию можно пересобрать и проверить без единого платного запроса к облаку.', w: 2, lvl: 'o', unique: true, src: 'файл 25 §598 · файл 07 §2.5' },
+          { t: 'Редактор прошлого с пересчётом последствий', d: 'Переписал ключевое прошлое событие в Режиссёре — движок помечает затронутые чекпойнты памяти и пересобирает знания мира под новую версию.', w: 4, lvl: 'idea', rd: true, unique: true, src: 'идея №39 · файл 30 §1.2' }
+        ]
+      },
+      {
+        id: 'memory', num: '05', title: 'Многослойная Память', short: 'Пирамида 4→4→4, 3 оси AD-4, квоты, чекпойнты, тон',
+        desc: 'Память — не одна разбухающая сводка, а чёткая многоуровневая система с защитой от амнезии, проверкой закреплённых фактов и логарифмическим ростом на тысячи ходов.',
+        plugins: ['plugin:memory', 'plugin:consolidation', 'plugin:mindmap'],
+        features: [
+          { t: 'Три независимые оси памяти (AD-4) + история версий (AD-5)', d: 'Тип (эпизод/факт/отношение/рефлексия) ≠ доверие (рефлекс/вывод/канон) ≠ жизненный цикл. Факт не стирается, а сменяется новой версией с датами.', w: 2, lvl: 'o', src: 'AD-4 · AD-5 · IMPLEMENTATION-PLAN' },
+          { t: 'Пирамида сжатия 4→4→4 и «масштаб без потерь»', d: '256 ходов сворачиваются в 1 запись верхнего уровня без потери имён, внешности и данных обещаний — обещания копируются дословно.', w: 2, lvl: 'o', src: 'файл 25 §32–33, 36 (Lunar) · идея №12' },
+          { t: 'Чекпойнты памяти + защита свежего + 8 секций + порог 5%', d: 'Старые чекпойнты не переписываются, самый свежий никогда не режется, пустая сводка блокируется, а закреплённые факты проверяются кодом дословно.', w: 2, lvl: 'o', src: 'файл 25 §37–44 (Pyre/NT) · файл 27 §7' },
+          { t: 'Квоты по категориям (50/50/50) + 10 «вечных» + soft-delete', d: 'Одна тема не съедает всю память; важное фиксируется в high-priority; «забытое» уходит в low-priority и всегда обратимо.', w: 2, lvl: 'z', src: 'файл 27 §2 (Nomi)' },
+          { t: 'Забывание по потере актуальности (а не только по возрасту)', d: 'Если факт перестал быть правдой или ветка закрыта — он уступает место актуальному, даже если был недавно.', w: 3, lvl: 'o', rd: true, unique: true, src: 'файл 25 §594' },
+          { t: '«Кристалл» (копия для ИИ + текст для человека) и knows_player_as', d: 'Память хранит машинную структуру для движка и читаемый текст для тебя. Плюс каждый NPC помнит тебя под тем именем, каким ты ему представился.', w: 2, lvl: 'o', src: 'файл 25 §34–35 (Lunar)' },
+          { t: 'Эмоциональный тон памяти и незакрытые темы', d: 'Одни воспоминания помечены как «больные» (персонаж избегает), другие как «тёплые»; открытые темы NPC сам поднимает в подходящий момент.', w: 3, lvl: 'idea', src: 'идеи №1, 16, 20' },
+          { t: 'Граф понятий (Mind Map) для долгих кампаний', d: 'Когда история накапливает сотни ходов, поверх фактов строится визуальная карта понятий: люди, места, события и связи между ними.', w: 4, lvl: 'z', src: 'файл 27 §2 (Nomi) · идея №102' }
+        ]
+      },
+      {
+        id: 'epistemic', num: '06', title: 'Эпистемика, Тайны и Слухи', short: '5 состояний знания, AD-6, свидетели, условия, слухи',
+        desc: 'Секреты перестают протекать сквозь стены. Каждый персонаж живёт в своей картине мира — может не знать, подозревать, искренне заблуждаться, врать и передавать слухи.',
+        plugins: ['plugin:epistemic', 'plugin:witnesses', 'plugin:rumors'],
+        features: [
+          { t: 'Физическое скрытие ДО поиска (AD-6)', d: 'Промптом нельзя запретить знание. Всё, чего персонаж не знает, вырезается на уровне базы до того, как попадёт в поиск и в модель.', w: 2, lvl: 'z', src: 'AD-6 · файл 28 §0 (Umwelt)' },
+          { t: 'Пять состояний знания + правило обмана + клятвы', d: '[знает / не знает / подозревает / ошибочно верит / скрывает от X]. Ложь создаёт пару (лжец скрывает + слушатель ошибочно верит), клятва фиксирует тайну.', w: 2, lvl: 'o', src: 'файл 10 §2 (Smart Memory) · идеи №5, 17' },
+          { t: 'Принципы Umwelt: «был в комнате ≠ видел», источники, направленность', d: 'Фиксируется не просто присутствие, а кто реально видел и от кого узнал; чувства направлены (А любит Б ≠ Б любит А); у фракций своё знание.', w: 2, lvl: 'z', src: 'файл 28 §1 (Umwelt)' },
+          { t: 'Трёхуровневый захват свидетелей + журнал молчащих', d: 'Свидетели определяются дёшево (заголовок → модель → эвристика), и даже молчащий очевидец получает запись в свой личный журнал.', w: 2, lvl: 'o', src: 'файл 11 §1.6 · файл 25 §65, 68–73 (NE/Otaku/Chasm)' },
+          { t: 'Разделение фактов ради кэша (публичное ≠ приватное)', d: 'Общеизвестные факты едут в вечный кэшируемый блок, а приватные знания участников сцены — ниже границы кэша. Изоляция без удара по цене!', w: 2, lvl: 'o', src: 'файл 11 §1.4–1.5 · файл 25 §66–67' },
+          { t: 'Условия знания (known_if) вместо списков имён', d: 'Факт «план восстания» доступен всем, у кого фракция == Гильдия и стадия >= 2 — масштабируется на сотни NPC.', w: 3, lvl: 'z', src: 'файл 28 §2 (SkyrimNet)' },
+          { t: 'Слухи по цепочке (R&D-спайк: встреча NPC → передача факта)', d: 'Не решено ни у кого (файл 07 §3.1). В базе — дешёвая передача факта при встрече с пометкой «слух» и источником; опционально — искажение моделью.', w: 3, lvl: 'o', rd: true, unique: true, src: 'файл 07 §3.1 · R2 Q3 · идея №27' },
+          { t: 'Досье персонажей друг о друге + «спроси другого о событии»', d: 'В один клик видно, что NPC думает о тебе и о других жителях; спросив двух очевидцев об одной драке, услышишь две разные версии.', w: 3, lvl: 'idea', src: 'идеи №11, 18, 62, 101' }
+        ]
+      },
+      {
+        id: 'npcs', num: '07', title: 'Живые NPC и Автономия', short: 'Характер, расписания, цели + карма, конфликты, групповые сцены',
+        desc: 'NPC перестают быть «сменными карточками в чате» и становятся жителями мира со своим характером, расписанием, целями и делами за кадром — без астрономического счёта за токены.',
+        plugins: ['plugin:npcs', 'plugin:schedules', 'plugin:agency', 'plugin:groups'],
+        features: [
+          { t: 'Личность из 6 осей + голос из чисел + медленный дрейф (±1)', d: 'Характер задаётся структурой и влияет на манеру речи; поступки сдвигают его постепенно (±1), не ломая образ за один ход.', w: 2, lvl: 'o', src: 'файл 11 §2 · файл 25 §96' },
+          { t: 'Живой статус персонажа + распад эмоций', d: 'Настроение и эмоции (обида, ярость) живут в отдельном объекте и угасают через ~5 ходов, а цели, страхи, привычки и запреты держатся долго.', w: 2, lvl: 'o', src: 'файл 25 §31, 103 · идеи №3, 4, 7, 8, 10, 14, 15' },
+          { t: 'Плагин «Расписания и движение по карте» (модель не пишет план)', d: 'Модель выдаёт простое намерение («в таверну вечером»), а движок сам ведёт NPC по часам с нашим русским словарём времени. Ярмарки и караваны по календарю.', w: 3, lvl: 'o', src: 'файл 19 (Chasm) · идеи №22, 26, 32' },
+          { t: 'Плагин «Цели, 6 полос исхода и Карма» (жизнь за кадром)', d: 'Цели NPC двигаются за кадром кодом: 6 полос («успех, но…», «провал, но…»), карма +2 за провал против зависания, квоты целей, видимость direct/report/hidden.', w: 3, lvl: 'o', src: 'файл 11 §3 (NE) · файл 25 §91–97 · идея №9' },
+          { t: 'Арбитр конфликтов двух автономных NPC за кадром (R&D-спайк)', d: 'Не решено ни у кого (файл 30 §1). Противоречащие действия двух NPC без игрока решает детерминированный бросок по осям характера и карме.', w: 3, lvl: 'o', rd: true, unique: true, src: 'файл 30 §1 · R2 Q3' },
+          { t: 'Навыки с проверкой повторения + фильтр массовки + тишина', d: 'NPC не совершает случайных глупостей из-за разового настроения; «первый стражник» не плодит лишнее сознание; есть режим «не беспокоить».', w: 3, lvl: 'o', src: 'файл 25 §100–105 (Chasm/Lunar/Warashi)' },
+          { t: 'Групповые сцены без путаницы голосов (выбор говорящего арифметикой)', d: 'Кто отвечает следующим считается по 6 сигналам (имя, тема, недавность) без лишнего вызова модели; NPC спорят между собой, а ты выбираешь сторону.', w: 3, lvl: 'o', src: 'файл 25 §111 (Chasm) · идеи №23, 24, 35' },
+          { t: 'Личный дневник персонажа и параллельные линии', d: 'После сцен NPC записывает личные мысли в тайную тетрадь; у каждого своя сюжетная ветка, которые движок умеет сводить вместе.', w: 4, lvl: 'idea', src: 'идеи №2, 13, 19, 35, 84' }
+        ]
+      },
+      {
+        id: 'director', num: '08', title: 'Скрытый Режиссёр и Полный Пульт', short: 'Твой главный элемент: власть над миром, темп, инспекторы',
+        desc: 'История принадлежит тебе. Полный пульт управления реальностью без ограничений, плюс «Скрытый Режиссёр», который не даёт живому миру скатиться ни в скучную бытовуху, ни в хаос.',
+        plugins: ['plugin:director', 'plugin:story-director', 'plugin:autopilot'],
+        features: [
+          { t: 'Полный пульт управления реальностью (главная фича)', d: 'Видишь всю карту, дела NPC, тайны, отношения и расхождения; правишь руками любой факт, позицию или событие на лету — твои правки главнее модели.', w: 1, lvl: 'o', src: 'R1 Q4 · R2 Q1 · файл 25 §82 (Pyre)' },
+          { t: '«Арсенал Чехова» (сюжетный долг) + «Что я упустил»', d: 'Движок копит обиженных врагов, обещания и незакрытые нити — когда сюжет провисает, предлагает вытащить их в нужный момент. Видно одной кнопкой.', w: 3, lvl: 'z', src: 'файл 31 §2 (Hidden Door) · идея №63' },
+          { t: '«Ручка неожиданности» и Скрытый Режиссёр', d: 'Ползунок, регулирующий частоту неожиданных поворотов против спокойного хода мира; скрытый контур режиссуры за кулисами.', w: 3, lvl: 'z', src: 'файл 31 §2 · идея №91' },
+          { t: 'Вскрытие промпта (Itemized Prompt) с диффом и токенами', d: 'Открываешь любой ход и видишь точно, что ушло в нейросеть, сколько токенов съел каждый блок и что изменилось с прошлого хода.', w: 1, lvl: 'o', src: 'файл 25 §128–129 (ST/Otaku)' },
+          { t: 'Condition Tester и Working Context', d: 'Выбираешь любого NPC — видишь, почему он получил или не получил конкретный факт. Плюс живое поле того, что модель читает прямо сейчас.', w: 2, lvl: 'z', src: 'файл 28 §2 (SkyrimNet) · файл 27 §9 · идея №96' },
+          { t: 'Лог расхождений (DivergenceEntry)', d: 'Противоречия между текстом и каноном не заметаются под ковёр, а видны как карточки с источником и кнопками «принять / откатить».', w: 2, lvl: 'o', src: 'файл 25 §28, 120–121 (NE/NT)' },
+          { t: 'Автопилот сцены и Голос мира', d: 'Нейросеть может сама продолжать сцену и временно отыгрывать за твоего героя — ты смотришь как сериал и врываешься в любой момент.', w: 3, lvl: 'idea', src: 'идеи №93, 208' },
+          { t: 'Дайджест «Пока тебя не было» и ритм между сессиями', d: 'При возвращении в мир — красивая сводка того, что произошло, утренние новости от персонажей, сны и тайм-капсулы.', w: 4, lvl: 'idea', src: 'идеи №81–84, 86–89' }
+        ]
+      },
+      {
+        id: 'lorebook', num: '09', title: 'Лорбуки PRO и Сборка Контекста', short: '47 полей, 2 дальности лора (файл 24), квоты 70/25-50-25, кэш',
+        desc: 'Профессиональный движок лора и математически точный конвейер сборки промпта (включая все находки файла 24 [О]: две дальности лора, жёсткая остановка бюджета и control-промпты строго в конце).',
+        plugins: ['plugin:lorebook', 'plugin:context'],
+        features: [
+          { t: 'Точный конвейер промпта (файл 24 [О]): 2 дальности лора + controlPrompts в конец', d: 'Лор «до» (фон мира) стоит выше персонажа, лор «после» — ближе к истории; управляющие директивы (controlPrompts) всегда в абсолютном конце; при переполнении обязательного — явная ошибка TokenBudgetExceededError.', w: 1, lvl: 'o', src: 'файл 24 §1–2 (SillyTavern)' },
+          { t: 'Бюджет контекста 70% обязательное + 25 / 50 / 25 динамика', d: 'Готовая формула AI Dungeon: обязательное никогда не съедает окно целиком, а остаток делится между лором, историей и памятью; глубина = availableTokens/100.', w: 1, lvl: 'z', src: 'файл 27 §4 · файл 30 §3' },
+          { t: 'Вечный кэш-префикс + сдвиг окна блоками по 16', d: 'Стабильное (правила, лор, публичный канон) в начале, динамика в конце; окно истории сдвигается блоками, чтобы не ломать кэш каждый ход (экономия ×3).', w: 1, lvl: 'o', src: 'файл 25 §109–110 · файл 29 §2' },
+          { t: 'Иммутабельные ограничения + лестница из 6 случаев + авто-резерв', d: 'Ядро характера не сжимается даже на 500-м ходу; при переполнении срабатывает плавная 6-шаговая лестница; запас под ответ считается по истории.', w: 2, lvl: 'o', src: 'файл 25 §45–47, 107 (NT/Otaku)' },
+          { t: 'Общий лорбук мира на множество персонажей', d: 'Один справочник мира подключается к десяткам жителей — общий канон без смешивания их личной памяти.', w: 2, lvl: 'z', src: 'файл 27 §3 (Character.AI) · идея №31' },
+          { t: 'Движок лорбука PRO (47 полей, рекурсия с 4 тормозами)', d: 'Логика AND_ANY/AND_ALL/NOT_ANY/NOT_ALL (NOT_ANY прячет тайну после раскрытия!), sticky→cooldown, вероятности с памятью, группы конкуренции, русский whole-word.', w: 4, lvl: 'o', src: 'файл 18 (ST) · файл 25 §130–135 · файл 16 [Р]' },
+          { t: 'Reserved Tokens (бронь) + Key-Relative Insertion + outlet-шина', d: 'Важная запись бронирует себе место до размещения остальных; вставка рядом с упоминанием; outlet отдаёт данные другим плагинам.', w: 4, lvl: 'z', src: 'файл 27 §5 (NovelAI) · файл 25 §130' },
+          { t: 'Заблокированная грамматика действий', d: 'Для игровых действий поля ответа привязаны к реально существующим предметам и местам — модель физически не может выдумать несуществующее.', w: 3, lvl: 'o', src: 'файл 25 §112–113 (Chasm)' }
+        ]
+      },
+      {
+        id: 'models', num: '10', title: 'Модели, Облако и Экономика', short: 'Два слота API, кэш ×3, цена хода, локалка, слабые модели',
+        desc: 'Полная свобода выбора моделей: от топовых облачных API с трёхкратной экономией до локальных моделей на своём ПК и специальной обвязки для маленьких моделей.',
+        plugins: ['plugin:models', 'plugin:orchestrator', 'plugin:small-model-harness'],
+        features: [
+          { t: 'Универсальный облачный шлюз + кэш-заголовки + счётчик цены', d: 'OpenRouter, DeepSeek, Claude, Gemini, OpenAI из одного окна настроек; реальный учёт токенов на русском (~2.2 симв/ток) и видимая стоимость хода.', w: 1, lvl: 'r', src: 'файл 16 [Р] · файл 29 [З]' },
+          { t: 'Двухскоростной ход и 2+ слота моделей («Писатель» + «Рабочий»)', d: 'Сильная модель сразу стримит прозу (~1 сек до первых слов), а дешёвая модель в фоне (раз в 5 ходов / по сцене) обновляет память и факты.', w: 1, lvl: 'z', src: 'файл 29 §3 · файл 25 §122' },
+          { t: '10 треков постобработки с пометкой callsModel (стоит ли денег)', d: 'Каждый фоновый процесс (свидетели, память, дрейф, локации) можно включать/выключать, и рядом честно видно — бесплатный он или тратит токены.', w: 2, lvl: 'o', src: 'файл 11 §4 · файл 25 §98–99 (NE)' },
+          { t: 'Умная починка хода (1 попытка) + защита от обрезанного JSON', d: 'При ошибке валидации — ровно 1 точный запрос на починку (не бесконечный цикл!); при обрыве вывода — минимальный повтор с temp=0.2; идемпотентность от дублей.', w: 1, lvl: 'r', src: 'файл 25 §15, 17 (LAE) · файл 11' },
+          { t: 'Своя модель на каждого персонажа + явный язык вывода', d: 'Одному герою можно назначить локальную модель, другому — облачную; явная директива языка ответа, чтобы модель не сваливалась в английский.', w: 4, lvl: 'o', src: 'файл 25 §124 · идея №75' },
+          { t: 'Локальные модели (Ollama / llama.cpp / vLLM)', d: 'Подключение локального железа через тот же OpenAI-совместимый контракт — нулевая цена за ход и 100% оффлайн.', w: 5, lvl: 'o', src: 'АРХИВ S01 · IMPLEMENTATION-PLAN' },
+          { t: 'Обвязка для слабых и маленьких моделей', d: 'Жёсткий стиль, микрореплики и чистка мусора, чтобы RP стабильно ехало даже на маленькой локальной модели.', w: 4, lvl: 'idea', src: 'идея №207' },
+          { t: 'Отдельный подпроект: «Оффлайн-рассказчик без LLM»', d: 'Полноценный текстовый движок-генератор без нейросети (шаблоны, русские склонения, сборка прозы из фактов). Честно вынесен в Волну 5 как отдельный плагин-подпроект.', w: 5, lvl: 'idea', src: 'идея №104 · ревью' }
+        ]
+      },
+      {
+        id: 'wizard', num: '11', title: 'AI-Мастер Миров и Форматы', short: 'Никакого чистого листа: пресеты, сборка лора/NPC, импорт CCv3',
+        desc: 'Решает главную боль любого конструктора — «пустой экран». Нейросеть-Мастер в живом диалоге пошагово собирает пресет, лорбук, карту, персонажей и тайны, а импортёр открывает всю экосистему карточек.',
+        plugins: ['plugin:wizard', 'plugin:presets', 'plugin:import-cards', 'plugin:export'],
+        features: [
+          { t: 'AI-Мастер Настройки и Сборки Миров (пошаговый R&D-спайк)', d: 'По паре твоих фраз пошагово собирает пресет плагинов, карту локаций, законы мира, лорбук, жителей с целями/тайнами и первую сцену — каждый шаг проверяется валидатором.', w: 2, lvl: 'idea', rd: true, unique: true, src: 'R4 Q1 · идея №206' },
+          { t: 'Достройка мира на лету прямо из Режиссёра', d: 'Во время игры просишь Мастера: «дострой портовый район, двух контрабандистов и одну общую тайну» — и всё аккуратно встраивается в живой канон.', w: 3, lvl: 'idea', src: 'R4 Q1' },
+          { t: 'Готовые пресеты жанров + ручные тумблеры плагинов', d: '«Литературный роман», «Живая песочница», «Настольная RPG», «Детектив с тайнами» — один клик для старта и полный доступ к настройке каждого плагина.', w: 2, lvl: 'idea', src: 'R4 Q1 · идея №68' },
+          { t: 'Импорт карточек PNG v2, CCv3 и CHARX с валидацией', d: 'Загружаешь готовых персонажей и лорбуки из экосистемы SillyTavern — плагин конвертирует их в жителей нашего мира и вычищает скрипты.', w: 2, lvl: 'z', src: 'файл 31 §3 · файл 06 §6 · идея №67' },
+          { t: '«Проба пера» и «Интервью с персонажем вне сцены»', d: 'Проверить голос и характер персонажа в тестовом диалоге до запуска мира или поговорить с ним «за кадром» без записи в канон.', w: 4, lvl: 'idea', src: 'идеи №74, 76' },
+          { t: 'Импорт/экспорт миров и красивый экспорт истории в книгу', d: 'Поделиться целым собранным миром одним файлом или выгрузить пройденную историю в красивую страницу/текст для друзей.', w: 4, lvl: 'idea', src: 'идеи №40, 66, 79' }
+        ]
+      },
+      {
+        id: 'ui', num: '12', title: 'Интерфейс, Подача и Медиа-плагины', short: 'Весь UI — плагин; дизайн по мокапам; карта, книга, голос, арты',
+        desc: 'Даже экран — это подключаемый плагин поверх API шины. От строгого минималистичного интерфейса чтения и пульта Режиссёра до карты мира, портретов, озвучки и атмосферы.',
+        plugins: ['plugin:ui-web', 'plugin:ui-map', 'plugin:media-voice', 'plugin:media-visuals'],
+        features: [
+          { t: 'Базовый UI-плагин (3 уровня: Просто / Обычный / Эксперт)', d: 'Чистый интерфейс без «ИИ-штампов» (выбираем по мокапам): лента истории, ветки, правка/свайп/отмена удаления, настройки моделей, Паспорт и Пульт Режиссёра.', w: 1, lvl: 'idea', src: 'идеи №105–204 · AGENTS.md' },
+          { t: 'Витрина миров, режим книги и тонкая типографика', d: 'Обложки миров, полноэкранное чтение как книга, выбор шрифта/ширины/темы, титры глав, подсветка имён/мест/фактов с карточкой при наведении, мысли курсивом.', w: 4, lvl: 'idea', src: 'идеи №45–48, 105–124, 154–164' },
+          { t: 'Интерактивная Карта мира и Граф связей (отношения/тайны)', d: 'Визуальная карта локаций, где видно перемещение NPC по часам, и наглядный граф отношений/секретов между всеми жителями мира.', w: 4, lvl: 'idea', src: 'идеи №21, 102' },
+          { t: 'Инструменты управления: Ctrl+K, сплит-сцены, пилюли, слэш-команды, SFW/NSFW', d: 'Командная палитра, две сцены рядом, поиск по всем сценам, быстрые действия-пилюли, слэш-команды, переключатель SFW/NSFW и спокойный режим без анимаций.', w: 4, lvl: 'idea', src: 'идеи №71, 73, 139–153, 177–205' },
+          { t: 'Голос (TTS/STT) с защитой от ухода вендоров', d: 'Озвучка реплик и голосовой ввод/диктофон. Открытые локальные Kokoro / Qwen3-TTS (Apache-2.0) + облачные ElevenLabs/Inworld как сменные драйверы.', w: 5, lvl: 'o', src: 'файл 06 §3, 5 · АРХИВ S02 · идеи №42, 69, 70' },
+          { t: 'Портреты с эмоциями, иллюстрации, амбиент и музыка', d: 'Смена выражения лица по настроению, предгенерированные или сгенерированные кадры сцен, фоновый звук (дождь/костёр/таверна) и музыкальные темы героев.', w: 5, lvl: 'idea', src: 'АРХИВ S03 · идеи №41, 43, 44, 56, 58' },
+          { t: 'Телефон по LAN, стрим-режим, два игрока в сцене и достижения', d: 'Продолжение игры с телефона в домашней сети, чистый экран для зрителей, совместный отыгрыш вдвоём и скрытые достижения истории.', w: 5, lvl: 'idea', src: 'идеи №51, 52, 95, 103' }
+        ]
+      },
+      {
+        id: 'tests', num: '13', title: 'Тесты, Качество и Верификация', short: '4 школы (файл 20), 10 тестов движка (07 §4), Playwright',
+        desc: 'Сквозной щит качества (добавлено по итогам аудита карты). Отделяет «работает на самом деле» от «кажется, что работает», не тратя деньги на облако при каждом прогоне.',
+        plugins: ['test-harness', 'scripted-backend', 'playwright-e2e'],
+        features: [
+          { t: 'Школа 1: Подставная модель (ScriptedModelBackend)', d: 'Все тесты движка гоняются без сети и без траты токенов (как 82 теста LAE). Подаём валидные, злонамеренные, пустые и обрезанные ответы и проверяем реакцию движка.', w: 1, lvl: 'r', src: 'файл 20 §1 · файл 08 [Р]' },
+          { t: 'Школа 2 и 3: Записанные golden-ответы + проверка свойств мира', d: 'Один раз записанный реальный ответ модели перепроверяется на свойствах («предмет переехал, секрет не утёк, инварианты целы»), а не на совпадении слов.', w: 1, lvl: 'o', src: 'файл 20 §2–3 (SM/NT/Otaku)' },
+          { t: 'Обязательные тесты №1–5 (структура, целостность, секреты, откат веток)', d: 'Из файла 07 §4: карточка туда-обратно, длинная память, 3 NPC и утечка секрета, ветка до награды с переключением без протечек, 20 противоречивых дельт.', w: 1, lvl: 'o', src: 'файл 07 §4 · файл 30 §3' },
+          { t: 'Обязательные тесты №6–10 (автономия, сбой, безопасность, проза, цена)', d: 'Из файла 07 §4: тики без игрока, перезапуск/бэкап после падения, скрипты в карточках, слепая оценка 100 ходов, замер стоимости и задержки хода.', w: 2, lvl: 'o', src: 'файл 07 §4 · файл 29 [З]' },
+          { t: 'Русский тестовый набор (из файла 16 [Р])', d: 'Автотесты на русские окончания, отрицание («не доверяет» ≠ «доверяет»), подсчёт токенов кириллицы и русский парсер времени («завтра утром», «через час»).', w: 1, lvl: 'r', src: 'файл 16 [Р] · файл 19 §3.3' },
+          { t: 'Автопроверка живого интерфейса (Playwright + Impeccable)', d: 'Каждая правка UI прогоняется в живом браузере (клики, консоль, стриминг, скриншоты) и через аудит дизайна Impeccable — 0 сырых багов на приёмке.', w: 1, lvl: 'r', src: 'AGENTS.md · playwright-cli' }
+        ]
+      }
+    ];
+
+    const LVL_MAP = {
+      r: { cls: 'b-r', label: '[Р] запущено' },
+      o: { cls: 'b-o', label: '[О] код' },
+      z: { cls: 'b-z', label: '[З] док' },
+      idea: { cls: 'b-idea', label: '[Идея]' }
+    };
+
+    let activeSysId = SYSTEMS[0].id;
+    let activeWave = 'all';
+    let searchQuery = '';
+
+    const sidebarEl = document.getElementById('sidebar');
+    const detailEl = document.getElementById('detail');
+    const searchEl = document.getElementById('search');
+    const wavePillsEl = document.getElementById('wave-pills');
+    const journeyView = document.getElementById('journey-view');
+    const catalogView = document.getElementById('catalog-view');
+    const flowView = document.getElementById('flow-view');
+
+    function matchesFilter(f) {
+      if (activeWave === 'rd' && !f.rd) return false;
+      if (activeWave !== 'all' && activeWave !== 'rd' && String(f.w) !== activeWave) return false;
+      if (searchQuery) {
+        const hay = (f.t + ' ' + f.d + ' ' + f.src).toLowerCase();
+        if (!hay.includes(searchQuery)) return false;
+      }
+      return true;
+    }
+
+    function updateTotals() {
+      let total = 0, rd = 0;
+      SYSTEMS.forEach(s => s.features.forEach(f => { total++; if (f.rd) rd++; }));
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-rd').textContent = rd;
+    }
+
+    function renderCatalog() {
+      sidebarEl.innerHTML = '';
+      let firstNonEmpty = null;
+
+      SYSTEMS.forEach(sys => {
+        const filtered = sys.features.filter(matchesFilter);
+        if (filtered.length > 0 && !firstNonEmpty) firstNonEmpty = sys.id;
+
+        const btn = document.createElement('button');
+        btn.className = 'sys-item' + (sys.id === activeSysId ? ' active' : '');
+        btn.style.opacity = filtered.length === 0 ? '0.45' : '1';
+        btn.innerHTML = `
+          <span class="sys-num">${sys.num}</span>
+          <div class="sys-meta">
+            <div class="sys-title">${sys.title}</div>
+            <div class="sys-sub">${sys.short}</div>
+          </div>
+          <span class="sys-count">${filtered.length}/${sys.features.length}</span>
+        `;
+        btn.onclick = () => { activeSysId = sys.id; renderCatalog(); };
+        sidebarEl.appendChild(btn);
+      });
+
+      const current = SYSTEMS.find(s => s.id === activeSysId) || SYSTEMS[0];
+      const currentFiltered = current.features.filter(matchesFilter);
+      const showSys = (currentFiltered.length === 0 && firstNonEmpty && (searchQuery || activeWave !== 'all'))
+        ? SYSTEMS.find(s => s.id === firstNonEmpty)
+        : current;
+
+      if (showSys.id !== activeSysId) {
+        activeSysId = showSys.id;
+        return renderCatalog();
+      }
+
+      const items = showSys.features.filter(matchesFilter);
+      const pluginsHtml = showSys.plugins.map(p => `<span class="plugin-tag">${p}</span>`).join('');
+
+      let cardsHtml = '';
+      if (items.length === 0) {
+        cardsHtml = '<div class="empty">По текущему фильтру ничего не найдено. Сбрось фильтр или выбери другую систему слева.</div>';
+      } else {
+        cardsHtml = '<div class="cards">' + items.map(f => {
+          const l = LVL_MAP[f.lvl] || LVL_MAP.o;
+          const cardCls = f.rd ? 'is-rd' : (f.unique ? 'is-unique' : '');
+          return `
+            <article class="card ${cardCls}">
+              <div>
+                <div class="card-title">${f.t}</div>
+                <div class="card-body">${f.d}</div>
+              </div>
+              <div class="card-foot">
+                <span class="badge b-wave">Волна ${f.w}</span>
+                <span class="badge ${l.cls}">${l.label}</span>
+                ${f.rd ? '<span class="badge b-rd">R&amp;D-спайк</span>' : ''}
+                ${(!f.rd && f.unique) ? '<span class="badge b-unique">Уникально</span>' : ''}
+                <span class="source-txt">${f.src}</span>
+              </div>
+            </article>
+          `;
+        }).join('') + '</div>';
+      }
+
+      detailEl.innerHTML = `
+        <div class="detail-head">
+          <h2>${showSys.num}. ${showSys.title}</h2>
+          <div class="detail-desc">${showSys.desc}</div>
+          <div class="plugins-row">${pluginsHtml}</div>
+        </div>
+        ${cardsHtml}
+      `;
+    }
+
+    document.querySelectorAll('.pill').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeWave = btn.dataset.wave;
+        renderCatalog();
+      };
+    });
+
+    searchEl.oninput = (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderCatalog();
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const v = btn.dataset.view;
+        journeyView.classList.toggle('hidden', v !== 'journey');
+        catalogView.classList.toggle('hidden', v !== 'catalog');
+        flowView.classList.toggle('hidden', v !== 'flow');
+        searchEl.classList.toggle('hidden', v !== 'catalog');
+        wavePillsEl.classList.toggle('hidden', v !== 'catalog');
+      };
+    });
+
+    updateTotals();
+    renderCatalog();
+  </script>
+</body>
+</html>
