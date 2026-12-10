@@ -1,0 +1,435 @@
+﻿ID;Полка;Название;Класс;Статус 2026;Доказательность;Примечание;Источник
+S08-001;S08. Фронтенды и локальные клиенты;SillyTavern;продукт;жив (проверить);—;Self-hosted RP frontend, персонажи, group chat, lorebooks, extensions;pass 1
+S08-002;S08. Фронтенды и локальные клиенты;RisuAI;продукт;жив (проверить);—;"Cross-platform character/RP frontend; V2/V3/CharX-экосистема";pass 1
+S08-003;S08. Фронтенды и локальные клиенты;Agnai / Agnaistic;продукт;жив (проверить);—;Multi-user RP frontend, self-host/hosted;pass 1
+S08-004;S08. Фронтенды и локальные клиенты;TavernAI;продукт;legacy;—;Исторический источник Tavern-style интерфейсов;pass 1
+S08-005;S08. Фронтенды и локальные клиенты;TavernAI 2;каталог;не проверено;—;"Перезапуск/переработка TavernAI; branching и prompt manager упоминались в каталогах 2026";pass 1
+S08-006;S08. Фронтенды и локальные клиенты;KoboldAI Client;продукт;legacy;—;Старый локальный story/RP frontend;pass 1
+S08-007;S08. Фронтенды и локальные клиенты;KoboldAI Lite;продукт;жив (проверить);—;Лёгкий web UI для story, adventure и chat;pass 1
+S08-008;S08. Фронтенды и локальные клиенты;KoboldCpp;фреймворк;жив (проверить);—;"Локальный inference runtime с UI и API; соседняя категория, включён для связей";pass 1
+S08-009;S08. Фронтенды и локальные клиенты;Otaku;продукт;жив (проверить);—;"Локальный RP/creative-writing frontend; web и terminal; background agents, scene summaries и long-term memory";pass 1
+S08-010;S08. Фронтенды и локальные клиенты;Foreverse;формат;жив (проверить);—;Android client/reader, импорт card V3, lorebooks, regex и quick replies;pass 1
+S08-011;S08. Фронтенды и локальные клиенты;Backyard AI;продукт;не проверено;—;"Hosted и desktop character-chat продукт; локальная/desktop история требует отдельной проверки";pass 1
+S08-012;S08. Фронтенды и локальные клиенты;HammerAI;продукт;не проверено;—;Hosted/local-oriented character chat product;pass 1
+S08-013;S08. Фронтенды и локальные клиенты;Local Waifu;продукт;не проверено;—;Локальный character/RP клиент/проект;pass 1
+S08-014;S08. Фронтенды и локальные клиенты;UnoRouter;продукт;не проверено;—;Упоминался как RP/model-routing инструмент;pass 1
+S08-015;S08. Фронтенды и локальные клиенты;Mikupad;продукт;жив (проверить);—;Single-file LLM frontend для прозы/completion;pass 1
+S08-016;S08. Фронтенды и локальные клиенты;ZoltanAI;формат;не проверено;—;Character-card editor/tooling;pass 1
+S08-017;S08. Фронтенды и локальные клиенты;Tavernary;продукт;не проверено;—;RP tool / frontend ecosystem entry;pass 1
+S08-018;S08. Фронтенды и локальные клиенты;Character Tavern / Characloud;продукт;не проверено;—;Исторические и альтернативные ветви карточной экосистемы;pass 1
+S08-019;S08. Фронтенды и локальные клиенты;SillyInnkeeper;продукт;жив (проверить);—;Связанный с CCv3 проект/spec implementation;pass 1
+S09-001;S09. Hosted-платформы: UGC и каталоги;Character.AI;продукт;жив (проверить);—;Глобальная UGC character-chat платформа;pass 1
+S09-002;S09. Hosted-платформы: UGC и каталоги;JanitorAI;продукт;жив (проверить);—;Hosted character platform, API/proxy ecosystem;pass 1
+S09-003;S09. Hosted-платформы: UGC и каталоги;Chub AI / Venus;каталог;жив (проверить);—;Карточный каталог + hosted chat;pass 1
+S09-004;S09. Hosted-платформы: UGC и каталоги;SpicyChat AI;продукт;не проверено;—;Hosted character chat;pass 1
+S09-005;S09. Hosted-платформы: UGC и каталоги;CrushOn.AI;продукт;не проверено;—;Hosted character chat;pass 1
+S09-006;S09. Hosted-платформы: UGC и каталоги;PolyBuzz;продукт;жив (проверить);—;UGC character-chat продукт;pass 1
+S09-007;S09. Hosted-платформы: UGC и каталоги;Talkie;продукт;жив (проверить);—;"Глобальный продукт MiniMax; collectible/creator-oriented characters";pass 1
+S09-008;S09. Hosted-платформы: UGC и каталоги;Xingye / 星野;продукт;жив (проверить);—;Китайский companion/character ecosystem MiniMax;pass 1
+S09-009;S09. Hosted-платформы: UGC и каталоги;CHAI;продукт;жив (проверить);—;Mobile-first UGC character chat;pass 1
+S09-010;S09. Hosted-платформы: UGC и каталоги;Joyland AI;продукт;не проверено;—;Hosted character/RP platform;pass 1
+S09-011;S09. Hosted-платформы: UGC и каталоги;Emochi;продукт;не проверено;—;Character chat / interactive companion;pass 1
+S09-012;S09. Hosted-платформы: UGC и каталоги;Zeta;продукт;жив (проверить);—;Южнокорейская character-chat платформа;pass 1
+S09-013;S09. Hosted-платформы: UGC и каталоги;Dopple.AI;продукт;не проверено;—;Character chat platform;pass 1
+S09-014;S09. Hosted-платформы: UGC и каталоги;Hi Waifu;продукт;не проверено;—;Character/companion chat;pass 1
+S09-015;S09. Hosted-платформы: UGC и каталоги;Kajiwoto;продукт;legacy;—;Персонажи и companion/chat, исторически персонализируемые AI pets;pass 1
+S09-016;S09. Hosted-платформы: UGC и каталоги;Caveduck;продукт;жив (проверить);—;Южнокорейская character-chat платформа;pass 1
+S09-017;S09. Hosted-платформы: UGC и каталоги;Crack;продукт;жив (проверить);—;Корейская character platform / creator ecosystem;pass 1
+S09-018;S09. Hosted-платформы: UGC и каталоги;Rofan AI;продукт;жив (проверить);—;Корейская story/character platform;pass 1
+S09-019;S09. Hosted-платформы: UGC и каталоги;BabeChat;продукт;жив (проверить);—;Корейская character chat;pass 1
+S09-020;S09. Hosted-платформы: UGC и каталоги;Polyverse;продукт;жив (проверить);—;Корейский AI character ecosystem;pass 1
+S09-021;S09. Hosted-платформы: UGC и каталоги;Iruda;продукт;жив (проверить);—;Корейский companion/chat product;pass 1
+S09-022;S09. Hosted-платформы: UGC и каталоги;Bloom AI;продукт;жив (проверить);—;Корейская character/companion платформа;pass 1
+S09-023;S09. Hosted-платформы: UGC и каталоги;Maoxiang / 猫箱;продукт;жив (проверить);—;Китайская companion/roleplay app ByteDance;pass 1
+S09-024;S09. Hosted-платформы: UGC и каталоги;Doubao / 豆包;продукт;жив (проверить);—;Общий AI-ассистент с persona/character-adjacent функциями;pass 1
+S09-025;S09. Hosted-платформы: UGC и каталоги;Adot;продукт;жив (проверить);—;Персона/компаньон-функции в AI-продукте;pass 1
+S09-026;S09. Hosted-платформы: UGC и каталоги;Kanana;продукт;жив (проверить);—;Персона/компаньон-функции в AI-продукте;pass 1
+S09-027;S09. Hosted-платформы: UGC и каталоги;LoveyDovey;продукт;жив (проверить);—;Gamified/romance character chat;pass 1
+S09-028;S09. Hosted-платформы: UGC и каталоги;Melting;продукт;жив (проверить);—;Gamified/interactive character app;pass 1
+S09-029;S09. Hosted-платформы: UGC и каталоги;byUs;продукт;жив (проверить);—;Gamified/interactive story & character app;pass 1
+S09-030;S09. Hosted-платформы: UGC и каталоги;Talkie Lab;продукт;не проверено;—;Обозначение/вариант мобильного приложения Talkie в некоторых магазинах;pass 1
+S09-031;S09. Hosted-платформы: UGC и каталоги;Linky AI;продукт;не проверено;—;Character chat platform;pass 1
+S09-032;S09. Hosted-платформы: UGC и каталоги;Yodayo;продукт;не проверено;—;AI character / art / chat ecosystem;pass 1
+S09-033;S09. Hosted-платформы: UGC и каталоги;Botify AI;продукт;не проверено;—;Character chatbot platform;pass 1
+S09-034;S09. Hosted-платформы: UGC и каталоги;Nastia AI;продукт;не проверено;—;Companion/character platform;pass 1
+S09-035;S09. Hosted-платформы: UGC и каталоги;Soulmate AI;продукт;legacy;—;Character/companion app, важен также исторический контекст;pass 1
+S09-036;S09. Hosted-платформы: UGC и каталоги;Paradot;продукт;не проверено;—;AI companion/character product;pass 1
+S09-037;S09. Hosted-платформы: UGC и каталоги;Anima AI;продукт;не проверено;—;AI companion/chat product;pass 1
+S09-038;S09. Hosted-платформы: UGC и каталоги;EVA AI;продукт;не проверено;—;AI companion product;pass 1
+S09-039;S09. Hosted-платформы: UGC и каталоги;QLumis;продукт;не проверено;—;AI companion/character product;pass 1
+S09-040;S09. Hosted-платформы: UGC и каталоги;Elyvie;продукт;не проверено;—;AI companion product;pass 1
+S10-001;S10. Компаньоны: relationship-first;Replika;продукт;жив (проверить);—;Persistent relationship, avatar, companion UX, долгосрочная привязанность;pass 1
+S10-002;S10. Компаньоны: relationship-first;Nomi;продукт;жив (проверить);—;Long-term memory, group chats, companion continuity;pass 1
+S10-003;S10. Компаньоны: relationship-first;Kindroid;продукт;жив (проверить);—;Memory, backstory, voice, selfies, group dynamics;pass 1
+S10-004;S10. Компаньоны: relationship-first;Anima;продукт;не проверено;—;Companion UX и personality settings;pass 1
+S10-005;S10. Компаньоны: relationship-first;Tolan;продукт;жив (проверить);—;Voice-first AI companion;pass 1
+S10-006;S10. Компаньоны: relationship-first;Pengu;продукт;жив (проверить);—;Companion app / interactive character;pass 1
+S10-007;S10. Компаньоны: relationship-first;Candy.AI;продукт;не проверено;—;Hosted companion, image/chat combination;pass 1
+S10-008;S10. Компаньоны: relationship-first;Nectar AI;продукт;не проверено;—;Companion + image/story features;pass 1
+S10-009;S10. Компаньоны: relationship-first;OurDream AI;продукт;не проверено;—;Companion/story platform;pass 1
+S10-010;S10. Компаньоны: relationship-first;Fantasy.ai;продукт;не проверено;—;Companion/character product;pass 1
+S10-011;S10. Компаньоны: relationship-first;DreamGF;продукт;не проверено;—;Companion platform;pass 1
+S10-012;S10. Компаньоны: relationship-first;FantasyGF;продукт;не проверено;—;Companion platform;pass 1
+S10-013;S10. Компаньоны: relationship-first;HeyGF;продукт;не проверено;—;Companion platform;pass 1
+S10-014;S10. Компаньоны: relationship-first;SweetDream AI;продукт;не проверено;—;Companion product;pass 1
+S10-015;S10. Компаньоны: relationship-first;HoneyChat;продукт;не проверено;—;Character/companion chat;pass 1
+S10-016;S10. Компаньоны: relationship-first;GirlfriendGPT;продукт;не проверено;—;Companion platform;pass 1
+S10-017;S10. Компаньоны: relationship-first;Muah AI;продукт;не проверено;—;Companion product;pass 1
+S10-018;S10. Компаньоны: relationship-first;Kupid AI;продукт;не проверено;—;Companion product;pass 1
+S10-019;S10. Компаньоны: relationship-first;Secrets AI;продукт;не проверено;—;Companion product;pass 1
+S10-020;S10. Компаньоны: relationship-first;Tipsy Chat;продукт;жив (проверить);—;Character/companion + story product;pass 1
+S10-021;S10. Компаньоны: relationship-first;Lucid Dreams;продукт;не проверено;—;Character/story companion product;pass 1
+S10-022;S10. Компаньоны: relationship-first;PromptChan;продукт;не проверено;—;Character/image/chat product;pass 1
+S10-023;S10. Компаньоны: relationship-first;Intimate AI;продукт;не проверено;—;Companion product;pass 1
+S10-024;S10. Компаньоны: relationship-first;Desire;продукт;не проверено;—;Character/companion product;pass 1
+S11-001;S11. Сторителлинг и RPG-продукты;AI Dungeon;продукт;жив (проверить);—;Открытая интерактивная история, сценарии, multiplayer, world memory;pass 1
+S11-002;S11. Сторителлинг и RPG-продукты;NovelAI;продукт;жив (проверить);—;Story generation, lorebook, writing controls;pass 1
+S11-003;S11. Сторителлинг и RPG-продукты;DreamGen;продукт;жив (проверить);—;Long-form RP и story writing;pass 1
+S11-004;S11. Сторителлинг и RPG-продукты;Sudowrite;продукт;не проверено;—;Authoring/narrative tools;pass 1
+S11-005;S11. Сторителлинг и RPG-продукты;AI Novelist / AIのべりスト;продукт;жив (проверить);—;Японская story continuation платформа;pass 1
+S11-006;S11. Сторителлинг и RPG-продукты;Voyage;каталог;не проверено;—;"AI Dungeon lineage; RPG systems / multiplayer упоминаются в отраслевых каталогах";pass 1
+S11-007;S11. Сторителлинг и RPG-продукты;Friends & Fables;продукт;не проверено;—;AI game master / tabletop RPG campaign;pass 1
+S11-008;S11. Сторителлинг и RPG-продукты;Hidden Door;продукт;не проверено;—;Guided interactive stories / licensed worlds;pass 1
+S11-009;S11. Сторителлинг и RPG-продукты;AI Roguelite;продукт;не проверено;—;AI-driven game / roguelike;pass 1
+S11-010;S11. Сторителлинг и RPG-продукты;Euphoria: AI Choices;продукт;не проверено;—;Illustrated multi-chapter interactive stories;pass 1
+S11-011;S11. Сторителлинг и RPG-продукты;Foreverse Reader / Story tools;продукт;не проверено;—;Branching/reader-oriented story experience;pass 1
+S11-012;S11. Сторителлинг и RPG-продукты;StoryLord;продукт;не проверено;—;Branching story continuation / reader app;pass 1
+S11-013;S11. Сторителлинг и RPG-продукты;Freeroam;продукт;не проверено;—;Interactive/fan story experience;pass 1
+S11-014;S11. Сторителлинг и RPG-продукты;Plotta;продукт;не проверено;—;Interactive story / branching narrative;pass 1
+S11-015;S11. Сторителлинг и RPG-продукты;iFable;продукт;не проверено;—;Interactive story product;pass 1
+S11-016;S11. Сторителлинг и RPG-продукты;Glimmer;продукт;не проверено;—;Interactive story / creator platform;pass 1
+S11-017;S11. Сторителлинг и RPG-продукты;Caiyun Xiaomeng / 彩云小梦;продукт;жив (проверить);—;Китайская story continuation service;pass 1
+S11-018;S11. Сторителлинг и RPG-продукты;Dreamily;продукт;legacy;—;"Международный продукт/ветвь Caiyun; сообщалось о закрытии";pass 1
+S11-019;S11. Сторителлинг и RPG-продукты;Waqu Pinwen / 蛙趣拼文;продукт;жив (проверить);—;Китайский writing client, worldbuilding, characters, foreshadowing, outline generation;pass 1
+S11-020;S11. Сторителлинг и RPG-продукты;Poe;продукт;не проверено;—;User-created bots / general AI character surface;pass 1
+S11-021;S11. Сторителлинг и RPG-продукты;FlowGPT;продукт;не проверено;—;Prompt/bot discovery ecosystem;pass 1
+S06-001;S06. Движки персонажа: NPC, RPG, GM, симуляции;Covel;фреймворк;жив (проверить);—;Модульный agent-driven AI RPG framework/studio: NPC relationships, lore, quests, inventory, story memory, plugins, world packs;pass 1
+S06-002;S06. Движки персонажа: NPC, RPG, GM, симуляции;Corvus Story Core;продукт;жив (проверить);—;Local-first GM engine, structured state, NPC memory/voices, inventory/relationships, image/TTS hooks;pass 1
+S06-003;S06. Движки персонажа: NPC, RPG, GM, симуляции;Soul of Waifu;продукт;жив (проверить);—;Desktop roleplay/companion, tabletop RPG, avatars, cognitive memory;pass 1
+S06-004;S06. Движки персонажа: NPC, RPG, GM, симуляции;xoot;SDK/мидлвар;жив (проверить);—;"SDK для AI NPC в Unity/Godot/Unreal; memory, actions, model-agnostic backend";pass 1
+S06-005;S06. Движки персонажа: NPC, RPG, GM, симуляции;TavernAI / KoboldAI ecosystem;продукт;legacy;—;Историческая база идей для LLM text adventures и RP;pass 1
+S06-006;S06. Движки персонажа: NPC, RPG, GM, симуляции;AI Dungeon game engine concepts;продукт;не проверено;—;Game-master loop, scenario authoring, world state;pass 1
+S06-007;S06. Движки персонажа: NPC, RPG, GM, симуляции;Narrative Director / Eposyne Architect & Director;продукт;не проверено;—;Архитектурные роли для направления истории и сцены;pass 1
+S06-008;S06. Движки персонажа: NPC, RPG, GM, симуляции;Yumina;продукт;не проверено;—;AI character / story / companion engine упоминался ранее;pass 1
+S06-009;S06. Движки персонажа: NPC, RPG, GM, симуляции;Tryll Engine;продукт;не проверено;—;AI character/world engine упоминался ранее;pass 1
+S06-010;S06. Движки персонажа: NPC, RPG, GM, симуляции;Upstreet;продукт;не проверено;—;Agentic virtual world / character environments;pass 1
+S06-011;S06. Движки персонажа: NPC, RPG, GM, симуляции;GladeCore;продукт;не проверено;—;AI character/agent engine упоминался ранее;pass 1
+S06-012;S06. Движки персонажа: NPC, RPG, GM, симуляции;NVIDIA ACE;продукт;жив (проверить);—;Набор технологий/сервисов для игровых AI-персонажей и digital humans;pass 1
+S06-013;S06. Движки персонажа: NPC, RPG, GM, симуляции;Inworld AI;продукт;жив (проверить);—;Character engine / game NPC platform;pass 1
+S06-014;S06. Движки персонажа: NPC, RPG, GM, симуляции;Convai;SDK/мидлвар;жив (проверить);—;Conversational NPCs, game SDKs, world interactions;pass 1
+S06-015;S06. Движки персонажа: NPC, RPG, GM, симуляции;Neocortex;SDK/мидлвар;жив (проверить);—;Visual node editor, agents/actions, Unity/Unreal/Godot/Web SDK;pass 1
+S06-016;S06. Движки персонажа: NPC, RPG, GM, симуляции;Artificial Agency;продукт;не проверено;—;Game AI / agentic character technology;pass 1
+S06-017;S06. Движки персонажа: NPC, RPG, GM, симуляции;Eposyne;фреймворк;не проверено;—;"Character/narrative runtime; Architect/Director направления";pass 1
+S06-018;S06. Движки персонажа: NPC, RPG, GM, симуляции;Replica Studios;продукт;legacy;—;"AI voice / character speech tools; прежний продуктовый статус сообщался как закрытый";pass 1
+S06-019;S06. Движки персонажа: NPC, RPG, GM, симуляции;ChatdollKit;SDK/мидлвар;жив (проверить);—;"Unity virtual companion SDK; voice/motion/lip-sync pipeline";pass 1
+S06-020;S06. Движки персонажа: NPC, RPG, GM, симуляции;Amica;продукт;legacy;—;"Browser 3D character/avatar interface; упоминался как unmaintained";pass 1
+S06-021;S06. Движки персонажа: NPC, RPG, GM, симуляции;xoot Core SDK;SDK/мидлвар;жив (проверить);—;Game-engine-neutral AI NPC SDK;pass 1
+S06-022;S06. Движки персонажа: NPC, RPG, GM, симуляции;Stanford Generative Agents / Smallville;продукт;не проверено;—;Симуляция повседневной жизни, память, reflection, planning, NPC social dynamics;pass 1
+S06-023;S06. Движки персонажа: NPC, RPG, GM, симуляции;AI Town (a16z);продукт;жив (проверить);—;"Deployable virtual town starter kit; shared state, transactions, simulation engine";pass 1
+S06-024;S06. Движки персонажа: NPC, RPG, GM, симуляции;Google DeepMind Concordia;продукт;жив (проверить);—;"Component-based generative social simulation library; GM/entity pattern";pass 1
+S06-025;S06. Движки персонажа: NPC, RPG, GM, симуляции;AgentVerse;продукт;жив (проверить);—;"Multi-agent task solving and simulation; refactoring noted by project";pass 1
+S06-026;S06. Движки персонажа: NPC, RPG, GM, симуляции;Project Sid;продукт;не проверено;—;Multi-agent Minecraft society / autonomous agents;pass 1
+S06-027;S06. Движки персонажа: NPC, RPG, GM, симуляции;Agent Sandbox;исследование;жив (проверить);—;"Research testbed: text adventure + NPC minds + multi-agent world; Godot direction";pass 1
+S06-028;S06. Движки персонажа: NPC, RPG, GM, симуляции;AgentSociety;продукт;жив (проверить);—;"LLM-native agent simulation for social science / experiments; v1 и v2";pass 1
+S06-029;S06. Движки персонажа: NPC, RPG, GM, симуляции;Agent World;продукт;жив (проверить);—;Persistent 2D shared world, MCP-connected agents, social relationships;pass 1
+S06-030;S06. Движки персонажа: NPC, RPG, GM, симуляции;AI Town ports and forks;продукт;не проверено;—;Порты и альтернативные реализации AI Town / Smallville;pass 1
+S06-031;S06. Движки персонажа: NPC, RPG, GM, симуляции;Agent Sandbox / AgentSociety adjacent projects;продукт;не проверено;—;Социальные и экономические симуляторы на LLM agents;pass 1
+S05-001;S05. Оркестрация и каркасы агентов;elizaOS / Eliza;фреймворк;жив (проверить);—;"Plugin-oriented agent runtime; messages, facts, state, providers/actions";pass 1
+S05-002;S05. Оркестрация и каркасы агентов;LangGraph;продукт;жив (проверить);—;Stateful agent/workflow orchestration, durable execution, state graphs;pass 1
+S05-003;S05. Оркестрация и каркасы агентов;LangChain;фреймворк;не проверено;—;Общая LLM application/agent framework ecosystem;pass 1
+S05-004;S05. Оркестрация и каркасы агентов;AutoGen;фреймворк;не проверено;—;Multi-agent framework;pass 1
+S05-005;S05. Оркестрация и каркасы агентов;CrewAI;продукт;не проверено;—;Role-based multi-agent orchestration;pass 1
+S05-006;S05. Оркестрация и каркасы агентов;OpenAI Agents SDK;SDK/мидлвар;жив (проверить);—;Agent SDK / tools / handoffs;pass 1
+S05-007;S05. Оркестрация и каркасы агентов;Claude Agent SDK;SDK/мидлвар;жив (проверить);—;Agent SDK / tool orchestration;pass 1
+S05-008;S05. Оркестрация и каркасы агентов;Pydantic AI;фреймворк;жив (проверить);—;Typed agent/application framework;pass 1
+S05-009;S05. Оркестрация и каркасы агентов;Mastra;фреймворк;жив (проверить);—;TypeScript agent framework;pass 1
+S05-010;S05. Оркестрация и каркасы агентов;Strands Agents;фреймворк;жив (проверить);—;AWS agent framework;pass 1
+S05-011;S05. Оркестрация и каркасы агентов;OpenClaw;фреймворк;жив (проверить);—;"General-purpose personal agent framework; adjacent companion base";pass 1
+S05-012;S05. Оркестрация и каркасы агентов;Hermes Agent;фреймворк;жив (проверить);—;General-purpose agent framework with persistent/personalization concepts;pass 1
+S05-013;S05. Оркестрация и каркасы агентов;MCP / Model Context Protocol;продукт;жив (проверить);—;Protocol for connecting agents to tools and data;pass 1
+S05-014;S05. Оркестрация и каркасы агентов;MCP Servers ecosystem;продукт;не проверено;—;Reusable tool/data adapters;pass 1
+S04-001;S04. Память и состояние;Mem0;продукт;жив (проверить);—;"Memory layer; extract/store/retrieve; multi-level memory";pass 1
+S04-002;S04. Память и состояние;Letta / MemGPT;продукт;жив (проверить);—;Stateful agents, self-managed/paged memory;pass 1
+S04-003;S04. Память и состояние;Graphiti;продукт;жив (проверить);—;Temporal knowledge graph for agent memory;pass 1
+S04-004;S04. Память и состояние;Zep;продукт;жив (проверить);—;Managed/agent memory platform around Graphiti;pass 1
+S04-005;S04. Память и состояние;Hindsight;продукт;жив (проверить);—;Agent memory with retain/recall/reflect and learned context;pass 1
+S04-006;S04. Память и состояние;Cognee;продукт;не проверено;—;Knowledge/graph memory pipelines;pass 1
+S04-007;S04. Память и состояние;Supermemory;продукт;не проверено;—;Memory API / long-term context;pass 1
+S04-008;S04. Память и состояние;Honcho;продукт;не проверено;—;User/agent memory and identity/context layer;pass 1
+S04-009;S04. Память и состояние;LangMem;продукт;не проверено;—;Memory tools / workflows for LangGraph ecosystem;pass 1
+S04-010;S04. Память и состояние;MemOS;продукт;не проверено;—;Memory operating system / agent memory;pass 1
+S04-011;S04. Память и состояние;MemPalace;продукт;жив (проверить);—;Local-first verbatim conversation memory and retrieval;pass 1
+S04-012;S04. Память и состояние;MemU;продукт;не проверено;—;Agent/companion memory project;pass 1
+S04-013;S04. Память и состояние;Memori;продукт;не проверено;—;Open-source memory layer;pass 1
+S04-014;S04. Память и состояние;OpenViking;продукт;не проверено;—;Agent context/memory infrastructure;pass 1
+S04-015;S04. Память и состояние;GraphRAG (Microsoft);продукт;жив (проверить);—;Graph-based retrieval over large corpora;pass 1
+S04-016;S04. Память и состояние;Graphify;продукт;не проверено;—;Graph / knowledge context tooling;pass 1
+S04-017;S04. Память и состояние;EverOS;продукт;не проверено;—;Memory/agent system упоминался ранее;pass 1
+S04-018;S04. Память и состояние;Fraise;продукт;не проверено;—;Memory/data tooling упоминалось ранее;pass 1
+S04-019;S04. Память и состояние;GoodMem;продукт;жив (проверить);—;Memory service / hybrid retrieval;pass 1
+S04-020;S04. Память и состояние;Qdrant;продукт;жив (проверить);—;Vector database / retrieval infrastructure;pass 1
+S04-021;S04. Память и состояние;Chroma;продукт;жив (проверить);—;Vector database;pass 1
+S04-022;S04. Память и состояние;pgvector;продукт;жив (проверить);—;PostgreSQL vector extension;pass 1
+S04-023;S04. Память и состояние;Weaviate;продукт;жив (проверить);—;Vector database / hybrid retrieval;pass 1
+S04-024;S04. Память и состояние;Neo4j / FalkorDB / Kuzu;продукт;не проверено;—;Graph storage options relevant to temporal/entity memory;pass 1
+S04-025;S04. Память и состояние;LongMemEval;продукт;жив (проверить);—;Long-term conversational memory benchmark;pass 1
+S04-026;S04. Память и состояние;LoCoMo;продукт;жив (проверить);—;Long-conversation memory benchmark;pass 1
+S04-027;S04. Память и состояние;BEAM;продукт;жив (проверить);—;Memory benchmark family;pass 1
+S04-028;S04. Память и состояние;PersonaMem;продукт;не проверено;—;Persona/memory-related evaluation dataset/benchmark;pass 1
+S04-029;S04. Память и состояние;FAMA;продукт;не проверено;—;Memory benchmark / evaluation resource;pass 1
+S01-001;S01. Модели и инференс;llama.cpp;фреймворк;жив (проверить);—;Local inference runtime, GGUF ecosystem;pass 1
+S01-002;S01. Модели и инференс;Ollama;продукт;жив (проверить);—;Local model runner and API;pass 1
+S01-003;S01. Модели и инференс;LM Studio;продукт;жив (проверить);—;Desktop local inference application and API;pass 1
+S01-004;S01. Модели и инференс;text-generation-webui / oobabooga;продукт;жив (проверить);—;Local inference UI / loader ecosystem;pass 1
+S01-005;S01. Модели и инференс;vLLM;продукт;жив (проверить);—;High-throughput model serving;pass 1
+S01-006;S01. Модели и инференс;SGLang;фреймворк;жив (проверить);—;High-throughput serving/runtime;pass 1
+S01-007;S01. Модели и инференс;MLX / mlx-lm;продукт;жив (проверить);—;Apple Silicon inference stack;pass 1
+S01-008;S01. Модели и инференс;TensorRT-LLM;продукт;жив (проверить);—;NVIDIA inference optimization/serving;pass 1
+S01-009;S01. Модели и инференс;Jan;продукт;жив (проверить);—;Open-source local-model desktop app/API;pass 1
+S01-010;S01. Модели и инференс;LocalAI;продукт;не проверено;—;OpenAI-compatible local inference server;pass 1
+S01-011;S01. Модели и инференс;GPT4All;фреймворк;не проверено;—;Local LLM application and runtime;pass 1
+S01-012;S01. Модели и инференс;OpenRouter;продукт;жив (проверить);—;Hosted model API aggregation/router;pass 1
+S01-013;S01. Модели и инференс;LiteLLM;продукт;жив (проверить);—;Unified provider gateway/router;pass 1
+S01-014;S01. Модели и инференс;AI Horde;продукт;жив (проверить);—;Distributed volunteer inference network;pass 1
+S01-015;S01. Модели и инференс;OpenAI-compatible API convention;фреймворк;не проверено;—;De-facto integration surface across local and hosted runtimes;pass 1
+S01-016;S01. Модели и инференс;Hugging Face;продукт;жив (проверить);—;Model/dataset distribution ecosystem;pass 1
+S01-017;S01. Модели и инференс;Roleplay-tuned model families (TheDrummer, Gryphe, Sao10K, anthracite-org and others);продукт;не проверено;—;Fine-tunes and RP datasets/models;pass 1
+S01-018;S01. Модели и инференс;Mana RP Bench / BenchLM / Caliper Bench;продукт;не проверено;—;Model comparison and benchmark resources previously listed;pass 1
+S02-001;S02. Голос и речь;AIRI;продукт;жив (проверить);—;"Self-hosted digital-life companion; voice, Live2D/VRM, games, integrations";pass 1
+S03-001;S03. Аватары, тела, воплощение;Open-LLM-VTuber;продукт;жив (проверить);—;Local voice-driven Live2D companion;pass 1
+S02-002;S02. Голос и речь;Super Agent Party;продукт;жив (проверить);—;Self-hosted AI companion/VTuber, tools, messaging, games;pass 1
+S03-002;S03. Аватары, тела, воплощение;Ikaros-521 / AI-Vtuber;продукт;жив (проверить);—;Streaming-oriented AI VTuber stack;pass 1
+S02-003;S02. Голос и речь;N.E.K.O.;продукт;жив (проверить);—;Open companion with voice/vision/memory/avatar;pass 1
+S02-004;S02. Голос и речь;LingChat;продукт;жив (проверить);—;Galgame-style AI chat/desktop pet/story modules;pass 1
+S02-005;S02. Голос и речь;z-waif;продукт;жив (проверить);—;Local DIY companion integration stack;pass 1
+S02-006;S02. Голос и речь;AIwaifu (HRNPH);продукт;жив (проверить);—;Open/fine-tunable AI waifu platform;pass 1
+S02-007;S02. Голос и речь;riko_project;продукт;жив (проверить);—;Smaller companion/VTuber project;pass 1
+S02-008;S02. Голос и речь;nekro-agent;продукт;жив (проверить);—;Smaller agent/companion project;pass 1
+S02-009;S02. Голос и речь;vixevia;продукт;жив (проверить);—;Smaller companion/VTuber project;pass 1
+S02-010;S02. Голос и речь;BangDreamAi;продукт;жив (проверить);—;Character/VTuber project;pass 1
+S02-011;S02. Голос и речь;projectBEA;продукт;жив (проверить);—;Smaller companion project;pass 1
+S02-012;S02. Голос и речь;aituber-kit;продукт;жив (проверить);—;Toolkit for web-based AI characters/VTubers;pass 1
+S03-003;S03. Аватары, тела, воплощение;AI-Waifu-Vtuber;продукт;жив (проверить);—;AI streamer stack;pass 1
+S02-013;S02. Голос и речь;Voxta;продукт;не проверено;—;Voice/character interaction client;pass 1
+S02-014;S02. Голос и речь;Utsuwa;продукт;не проверено;—;Voice/desktop companion project;pass 1
+S02-015;S02. Голос и речь;My Neuro / MyNeuro;продукт;не проверено;—;AI VTuber/companion project;pass 1
+S02-016;S02. Голос и речь;Miko;продукт;не проверено;—;AI character/companion project;pass 1
+S02-017;S02. Голос и речь;Voice Chat AI;продукт;не проверено;—;Voice character chat tool;pass 1
+S02-018;S02. Голос и речь;Front Porch AI;продукт;не проверено;—;Voice/avatar AI project;pass 1
+S02-019;S02. Голос и речь;CyberVerse;продукт;не проверено;—;Avatar/virtual character platform;pass 1
+S02-020;S02. Голос и речь;AI Runner;продукт;не проверено;—;AI companion/avatar project;pass 1
+S02-021;S02. Голос и речь;Mirrai;продукт;не проверено;—;AI character/companion project;pass 1
+S02-022;S02. Голос и речь;Ghost Vessel;продукт;жив (проверить);—;Local video-avatar reference implementation;pass 1
+S02-023;S02. Голос и речь;Neuro (community recreation);продукт;legacy;—;"Local Neuro-sama-inspired implementation; reported stalled";pass 1
+S02-024;S02. Голос и речь;Sesame (Maya/Miles);продукт;жив (проверить);—;Voice-first companion / speech interaction;pass 1
+S02-025;S02. Голос и речь;Cotomo;продукт;жив (проверить);—;Japanese voice companion;pass 1
+S02-026;S02. Голос и речь;Shizuku;продукт;жив (проверить);—;Japanese voice/character companion;pass 1
+S02-027;S02. Голос и речь;NijiChat;продукт;жив (проверить);—;Japanese voice/character companion;pass 1
+S02-028;S02. Голос и речь;ElevenLabs;продукт;жив (проверить);—;Commercial voice/TTS/cloning services;pass 1
+S02-029;S02. Голос и речь;Hume AI;продукт;жив (проверить);—;Voice/emotion/multimodal API;pass 1
+S02-030;S02. Голос и речь;Whisper;продукт;жив (проверить);—;Speech recognition model/toolkit;pass 1
+S02-031;S02. Голос и речь;Piper;продукт;жив (проверить);—;Local TTS;pass 1
+S02-032;S02. Голос и речь;OpenVoice;продукт;жив (проверить);—;Voice generation/conversion;pass 1
+S02-033;S02. Голос и речь;GPT-SoVITS;продукт;жив (проверить);—;Voice cloning/TTS toolkit;pass 1
+S02-034;S02. Голос и речь;Kokoro;продукт;жив (проверить);—;Open TTS model ecosystem;pass 1
+S02-035;S02. Голос и речь;Pipecat;продукт;жив (проверить);—;Real-time voice/multimodal agent pipeline;pass 1
+S02-036;S02. Голос и речь;LiveKit Agents;фреймворк;жив (проверить);—;Real-time voice agent framework;pass 1
+S03-004;S03. Аватары, тела, воплощение;three-vrm / VRM;формат;жив (проверить);—;3D avatar format and renderer tooling;pass 1
+S03-005;S03. Аватары, тела, воплощение;Live2D ecosystem;продукт;не проверено;—;2D avatar/rigging/animation ecosystem;pass 1
+S03-006;S03. Аватары, тела, воплощение;Friend;продукт;жив (проверить);—;AI companion wearable / pendant;pass 1
+S03-007;S03. Аватары, тела, воплощение;LOVOT;продукт;жив (проверить);—;Companion robot;pass 1
+S03-008;S03. Аватары, тела, воплощение;Moflin;продукт;жив (проверить);—;Robotic pet/companion;pass 1
+S03-009;S03. Аватары, тела, воплощение;BubblePal;продукт;жив (проверить);—;Interactive AI toy/companion;pass 1
+S03-010;S03. Аватары, тела, воплощение;Hyodol;продукт;жив (проверить);—;Care/companion robot;pass 1
+S03-011;S03. Аватары, тела, воплощение;ElliQ;продукт;жив (проверить);—;AI companion device;pass 1
+S03-012;S03. Аватары, тела, воплощение;Gatebox;продукт;legacy;—;Holographic/virtual character device;pass 1
+S03-013;S03. Аватары, тела, воплощение;Ropet;продукт;не проверено;—;Robotic AI pet;pass 1
+S03-014;S03. Аватары, тела, воплощение;Xiaoice / XiaoBing;продукт;legacy;—;Historical multimodal/social AI companion ecosystem;pass 1
+S03-015;S03. Аватары, тела, воплощение;rinna;продукт;legacy;—;Japanese conversational AI / characters;pass 1
+S03-016;S03. Аватары, тела, воплощение;SimSimi;продукт;legacy;—;Legacy chatbot and conversational character benchmark;pass 1
+S03-017;S03. Аватары, тела, воплощение;Cleverbot;продукт;legacy;—;Legacy conversational chatbot benchmark;pass 1
+S07-001;S07. Форматы, карточки, авторские инструменты;Character Card V1 / Tavern Card;формат;legacy;—;Ранние форматы character cards;pass 1
+S07-002;S07. Форматы, карточки, авторские инструменты;Character Card V2;формат;жив (проверить);—;"Совместимый формат персонажа; personality, scenario, greetings, character_book и др.";pass 1
+S07-003;S07. Форматы, карточки, авторские инструменты;Character Card V3 / CCv3;формат;жив (проверить);—;Более новый формат cards/assets/decorators;pass 1
+S07-004;S07. Форматы, карточки, авторские инструменты;CHARX;продукт;жив (проверить);—;ZIP-контейнер карточки и медиа-ресурсов;pass 1
+S07-005;S07. Форматы, карточки, авторские инструменты;CharX decorators/assets;продукт;жив (проверить);—;Расширения карточек и медиаресурсов;pass 1
+S07-006;S07. Форматы, карточки, авторские инструменты;World Info / Lorebooks / Memory Books;продукт;жив (проверить);—;Ключевые записи, активация контекста и правил мира;pass 1
+S07-007;S07. Форматы, карточки, авторские инструменты;CharacterCardParser / roleplay-studio/character-card;формат;жив (проверить);—;Parser/builder for character card formats;pass 1
+S07-008;S07. Форматы, карточки, авторские инструменты;CharacterCardEditor;формат;жив (проверить);—;Browser-based editor for V2 cards and lorebooks;pass 1
+S07-009;S07. Форматы, карточки, авторские инструменты;CharacterVault;формат;жив (проверить);—;Local-first card/lorebook editor with V2/V3/PNG/JSON;pass 1
+S07-010;S07. Форматы, карточки, авторские инструменты;Character Card Studio;продукт;жив (проверить);—;"V3 / CHARX / lorebook editor; local-first";pass 1
+S07-011;S07. Форматы, карточки, авторские инструменты;ST ⇄ JAI Lorebook Converter;продукт;не проверено;—;Lorebook conversion utility;pass 1
+S07-012;S07. Форматы, карточки, авторские инструменты;SillyTavern extensions ecosystem;продукт;жив (проверить);—;Plugins/extensions: vector storage, TTS, image generation, scripts, quick replies;pass 1
+S07-013;S07. Форматы, карточки, авторские инструменты;CharacterHub / Pygmalion Booru;продукт;legacy;—;Character distribution/hosting repositories;pass 1
+S07-014;S07. Форматы, карточки, авторские инструменты;Characloud;продукт;не проверено;—;Character library/platform branch;pass 1
+S13-001;S13. Метрики, бенчмарки, датасеты;Awesome AI Character Engineering;формат;не проверено;—;Engineering-oriented map: frontends, formats, memory, lorebooks, models, evaluation, voice, avatars, infra;pass 1
+S13-002;S13. Метрики, бенчмарки, датасеты;Awesome AI Fiction;формат;не проверено;—;Fiction, Tavern frontends, companions, TTS, local-first, card formats;pass 1
+S13-003;S13. Метрики, бенчмарки, датасеты;Awesome Agentic AI Waifus & Companions;продукт;не проверено;—;Open-source companion/VTuber/agent/memory/voice ecosystem;pass 1
+S13-004;S13. Метрики, бенчмарки, датасеты;Awesome AI VTubers;продукт;не проверено;—;Streaming-first VTuber codebases and tooling;pass 1
+S13-005;S13. Метрики, бенчмарки, датасеты;Awesome AI Companion;фреймворк;не проверено;—;Companion-first frameworks and infrastructure;pass 1
+S13-006;S13. Метрики, бенчмарки, датасеты;Awesome Agent Memory;фреймворк;не проверено;—;Memory systems, frameworks, MCP servers, benchmarks and papers;pass 1
+S13-007;S13. Метрики, бенчмарки, датасеты;Awesome Agent Memory (alternate list);продукт;не проверено;—;Additional map of agent memory ecosystem;pass 1
+S13-008;S13. Метрики, бенчмарки, датасеты;Awesome Agent Memory (research-heavy map);исследование;не проверено;—;Papers, systems, tools, benchmarks, long-term memory;pass 1
+S13-009;S13. Метрики, бенчмарки, датасеты;Companion Nav;продукт;не проверено;—;Open-source companion, RP, VTuber and virtual-world directory;pass 1
+S13-010;S13. Метрики, бенчмарки, датасеты;AI Character Chat & Companion Market Map;продукт;не проверено;—;Commercial/consumer companion landscape by region and category;pass 1
+S13-011;S13. Метрики, бенчмарки, датасеты;CompNav AI Roleplay category;продукт;не проверено;—;Open-source roleplay projects;pass 1
+S13-012;S13. Метрики, бенчмарки, датасеты;GitHub AI VTuber topic;продукт;не проверено;—;Live repository discovery;pass 1
+S13-013;S13. Метрики, бенчмарки, датасеты;RoleLLM;продукт;не проверено;—;Role-playing ability benchmark;pass 1
+S13-014;S13. Метрики, бенчмарки, датасеты;Stanford Generative Agents;исследование;не проверено;—;Original social simulation research;pass 1
+S08-020;S08. Фронтенды и локальные клиенты;Pyre;формат;не проверено;—;"Local-first BYOK-клиент для Android, Windows, Linux и Web/PWA; персонажи, group chat, Party Mode, persona party, branching/checkpoints, lorebooks, prompt presets, Creator, импорт SillyTavern backup, э";pass 1
+S08-021;S08. Фронтенды и локальные клиенты;RPClient;продукт;не проверено;—;"Android-клиент на Kotlin/Jetpack Compose; локальное хранение чатов/персонажей/lorebooks; групповые чаты, long-term summary memory, просмотр prompt, несколько LLM API; ориентируется на экосистему Silly";pass 1
+S08-022;S08. Фронтенды и локальные клиенты;PhantomTavern;формат;ранний доступ;—;"Нативный Android-клиент; group chat и agentic mode, в котором персонажи могут взаимодействовать самостоятельно; Chara Card V2, Persona, World Book, semantic memory search, proactive image generation, ";pass 1
+S08-023;S08. Фронтенды и локальные клиенты;CatCup-Tavern;продукт;не проверено;—;"Local-first SillyTavern-compatible клиент для браузера, LAN и Windows; один Fastify-сервер; карты, чаты, lorebooks и prompt presets остаются обычными файлами в папке данных.";pass 1
+S08-024;S08. Фронтенды и локальные клиенты;ChungusHub;продукт;не проверено;—;"Local-first desktop RP frontend; branching и story map, где ветви чата можно просматривать и отмечать как канонический путь; собственная UI/ambient-среда; миграция из SillyTavern описана в документаци";pass 1
+S08-025;S08. Фронтенды и локальные клиенты;Evermind;формат;не проверено;—;"Self-hosted immersive RP; поддерживает Character Card V2, локальные и hosted модели, lorebooks, swipes, branching, rewind/rewrite; заявляет долгосрочную память.";pass 1
+S08-026;S08. Фронтенды и локальные клиенты;RPClient и PhantomTavern;продукт;не проверено;—;Эти Android-проекты стоит также учитывать как самостоятельный мобильный сегмент, а не только как порты настольных клиентов.;pass 1
+S08-027;S08. Фронтенды и локальные клиенты;Aventuras;продукт;не проверено;—;"Клиент/фронтенд для AI text adventure и collaborative writing; режим Adventure с вариантами действий и world tracking; Creative Writing; суммаризация глав; lorebook с агентом, который поддерживает его";pass 1
+S04-030;S04. Память и состояние;Smart Memory (SillyTavern extension);продукт;не проверено;—;Многоуровневая память: краткосрочное резюме, память текущей сессии, долговременные факты, сцены, сюжетные арки, canon/story bible, профили персонажей и мира, история отношений, entity registry, state ;pass 1
+S04-031;S04. Память и состояние;Memory Weaver;продукт;не проверено;—;"SillyTavern extension: сжимает историю в отдельные записи памяти и извлекает релевантные воспоминания; есть vector recall на локальной embedding-модели SillyTavern; подключается к Storyline как memory";pass 1
+S04-032;S04. Память и состояние;RPG-Diary / Tavern RPG Suite;продукт;не проверено;—;"Дневник персонажа от первого лица; формирует досье событий, NPC, мест, подарков и терминов; отслеживает развитие отношений; связывается с RPG Vitals и RPG Scene, если они установлены.";pass 1
+S04-033;S04. Память и состояние;Story Block;продукт;не проверено;—;Базовый host-модуль для набора RPG-расширений: хранилище, replay, command bus, захват структурированных изменений, prompt assembly, registry модулей, Game view, packs и save points.;pass 1
+S04-034;S04. Память и состояние;Story Director;продукт;не проверено;—;Слой часов/календаря, квестов, карты, мира, ключевых людей и living cast — учёт тех, кого игрок встретил, и где они находятся.;pass 1
+S04-035;S04. Память и состояние;NPC State Delta;продукт;не проверено;—;"Ведёт отдельное досье каждого NPC в рамках чата: identity, внешность, голос, bonds, memories, числовые отношения; поддерживает meters, stages, hidden notes/secrets и portrait/cast dossiers.";pass 1
+S04-036;S04. Память и состояние;Story Studio;продукт;не проверено;—;Отдельная страница для создания и проверки story packs, которые затем валидирует и сохраняет Story Block.;pass 1
+S04-037;S04. Память и состояние;NPC State Delta / Story Director / Story Block;продукт;не проверено;—;"В сумме представляют уже существующую модульную схему: Studio создаёт pack; Block хранит и валидирует; Director читает world/cast/calendar; Delta читает оба и пишет NPC-domain changes через команды.";pass 1
+S06-032;S06. Движки персонажа: NPC, RPG, GM, симуляции;Local Adventure Engine;продукт;не проверено;—;"Локальный open-source interactive-fiction engine; миры описываются в TOML/Markdown; authoritative state и append-only history хранятся в SQLite; модель предлагает prose и typed events, движок валидиру";pass 1
+S06-033;S06. Движки персонажа: NPC, RPG, GM, симуляции;Quilltale;продукт;концепция;—;"AI Game Master и формальная модель мира; предметы, NPC, локации и действия хранятся структурированно; последствия действий проходят через правила, а не только через свободную генерацию; заявлена episo";pass 1
+S06-034;S06. Движки персонажа: NPC, RPG, GM, симуляции;AI Story Gen;продукт;не проверено;—;Экспериментальный интерактивный движок: структурированные миры, deterministic outcome rules, сохранение/загрузка состояния, журнал, статистика, lore codex, фоновая симуляция времени, погоды и изменени;pass 1
+S06-035;S06. Движки персонажа: NPC, RPG, GM, симуляции;Interactive Fiction Engine (vincentgiraud);продукт;не проверено;—;"TypeScript-движок с structured world state и rule engine; естественный язык преобразуется в JSON-действия, проверяемые схемой; сценарии описываются данными, а не кодом; модель не меняет мир напрямую.";pass 1
+S06-036;S06. Движки персонажа: NPC, RPG, GM, симуляции;RPG-OS;продукт;концепция;—;"Не отдельное приложение, а набор инструкций и файлов кампании, через которые внешний AI agent выступает Game Master; состояние кампании сохраняется в читаемых файлах; можно возобновлять между чатами.";pass 1
+S06-037;S06. Движки персонажа: NPC, RPG, GM, симуляции;Infinit;продукт;legacy;—;"AI-native narrative RPG: группа агентов генерирует narrative, dialogue и visuals; persistent inventory, quests и world state; Godot + PydanticAI.";pass 1
+S06-038;S06. Движки персонажа: NPC, RPG, GM, симуляции;Concordia (Google DeepMind);продукт;не проверено;—;"Библиотека для generative agent-based simulations в физических, социальных и цифровых средах; сущности имеют компоненты поведения, памяти и выбора действий; отдельная роль Game Master интерпретирует н";pass 1
+S06-039;S06. Движки персонажа: NPC, RPG, GM, симуляции;Concordia Island;продукт;не проверено;—;Пример sandbox-мира на базе Concordia: более 100 генеративных агентов, районы, работа, социальные пространства, жизненные события, дневники и психометрические измерения.;pass 1
+S06-040;S06. Движки персонажа: NPC, RPG, GM, симуляции;Miniverse;фреймворк;не проверено;—;"Framework для воспроизводимых социальных симуляций с LLM- и non-LLM-агентами; сценарии могут иметь память, цели, деньги, инструменты, public/private communication и persistent world state.";pass 1
+S06-041;S06. Движки персонажа: NPC, RPG, GM, симуляции;Enclave;продукт;не проверено;—;"Self-hosted AI social network: AI residents с расписаниями, постами в общей ленте, групповыми чатами и реакциями друг на друга; заявлен стек NestJS/React/Tauri и Docker Compose.";pass 1
+S06-042;S06. Движки персонажа: NPC, RPG, GM, симуляции;CAMEL-AI;фреймворк;не проверено;—;"Open-source multi-agent framework и исследовательское сообщество; Agent Societies, role-playing, workforce, память, storage, инструменты, моделирование и оценивание поведения агентов.";pass 1
+S06-043;S06. Движки персонажа: NPC, RPG, GM, симуляции;AgentScope;SDK/мидлвар;не проверено;—;"Платформа/SDK для создания multi-agent applications; есть компонентный подход, визуальная среда и исследовательские примеры.";pass 1
+S03-018;S03. Аватары, тела, воплощение;Warashi;продукт;не проверено;—;"Desktop Live2D companion на базе Open-LLM-VTuber; добавляет long-term memory, глубокий поиск истории, proactive topics, barge-in voice, sleep/do-not-disturb, управление несколькими персонажами и setup";pass 1
+S03-019;S03. Аватары, тела, воплощение;YuriOS;фреймворк;концепция;—;Local-friendly agentic companion runtime: постоянный цикл sense/appraise/decide/act/reflect, фоновые небольшие цели, сон/консолидация памяти, журнал действий, self-written skills, gated self-editing, ;pass 1
+S03-020;S03. Аватары, тела, воплощение;Scowld;продукт;не проверено;—;iOS companion с VRM avatar, BYOK, voice/text, vision/camera context, speech-to-text и TTS.;pass 1
+S03-021;S03. Аватары, тела, воплощение;Yuna AI;продукт;не проверено;—;"Локальный AI VTuber pipeline; realtime voice, Live2D, video reaction studio, Discord и cross-session memory; заявлено, что chat, vision, ASR, TTS и embeddings работают локально и orchestrated под 12 G";pass 1
+S07-015;S07. Форматы, карточки, авторские инструменты;SillyTavern Storyline import format;формат;не проверено;—;Формат Story Hub, в котором функции могут включать регистрацию NPC, world_state (stats/HP/inventory/relationships/game time), dice_roller и memory_keeper через подключённые extensions.;pass 1
+S07-016;S07. Форматы, карточки, авторские инструменты;Zhumengdao / 筑梦岛;продукт;не проверено;—;Китай;pass 1
+S07-017;S07. Форматы, карточки, авторские инструменты;OSHIAI;продукт;не проверено;—;Япония;pass 1
+S15-001;S15. Риски, закрытия, архив;Dot / New Computer;продукт;не проверено;—;"Компания сама объявила о сворачивании New Computer и Dot; указала 5 октября как последний день работы Dot и давала пользователям выгрузить данные через настройки.";pass 1
+S15-002;S15. Риски, закрытия, архив;CarynAI / Forever Voices;продукт;жив (проверить);—;"Платная persona/AI companion-система, работавшая поверх Forever Voices; сервис прекратил работу после событий вокруг оператора.";pass 1
+S15-003;S15. Риски, закрытия, архив;Aisekai;каталог;не проверено;—;"AI character platform для создания и публикации fictional personas/scenarios; закрытие относится к 2024 году по историческим каталогам и пользовательским сообщениям.";pass 1
+S15-004;S15. Риски, закрытия, архив;Moxie / Embodied;продукт;legacy;—;"Робот-компаньон для детей; пример embodied AI companion, зависящего от компании/облачной инфраструктуры и долговременной поддержки hardware.";pass 1
+S15-005;S15. Риски, закрытия, архив;Dot, Backyard AI, Replica Studios;продукт;не проверено;—;Сохранить как отдельные записи в историческом разделе даже если продуктовые функции похожи на текущие системы.;pass 1
+S15-006;S15. Риски, закрытия, архив;Awesome AI Companions;продукт;не проверено;—;Hosted companions, character chat apps, self-hosted и open-source компаньоны.;pass 1
+S15-007;S15. Риски, закрытия, архив;Awesome Multi-Agents Workflow;фреймворк;не проверено;—;Agent frameworks, protocols, tools and research.;pass 1
+S15-008;S15. Риски, закрытия, архив;AI Character Chat & Companion Market Map (ainewground);продукт;не проверено;—;Дискавери по США, Китаю, Корее, Японии, Европе, UGC, companions, IP characters, hardware и B2B engines.;pass 1
+S15-009;S15. Риски, закрытия, архив;ListeningMind brand search data;продукт;не проверено;—;"Поисковый спрос на бренды в Корее и Японии; помогает находить локальные бренды, которые редко попадают в западные обзоры.";pass 1
+S15-010;S15. Риски, закрытия, архив;Shutdown/archive trackers;продукт;не проверено;—;Помогают обнаруживать закрытия, снятия приложений с магазинов, отмены функций, смены владельцев.;pass 1
+S06-044;S06. Движки персонажа: NPC, RPG, GM, симуляции;chasm / chasmAI;формат;концепция;—;"Локальный game-agnostic backend для agentic NPC. Headless HTTP API; game bridge передаёт состояние игры и исполняет действия. Персонажи имеют свои cards, lore/world info, персональные воспоминания, от";pass 1
+S06-045;S06. Движки персонажа: NPC, RPG, GM, симуляции;Awaken Game SDK / protocol;SDK/мидлвар;не проверено;—;"SDK соединяет игру с Awaken runtime. Игра объявляет, что персонаж знает и какие действия ему доступны; runtime выбирает действие, игра исполняет его. Протокол `awaken/1`; документация указывает публич";pass 1
+S06-046;S06. Движки персонажа: NPC, RPG, GM, симуляции;Castloop;SDK/мидлвар;не проверено;—;"Open-source middleware для живых игровых персонажей и AI directors; заявлены Unreal и Unity интеграции, общий Rust core через C ABI, persistent memory, привязка к world canon и низкая задержка диалога";pass 1
+S06-047;S06. Движки персонажа: NPC, RPG, GM, симуляции;NPCForge UE5 Plugin;продукт;не проверено;—;"Плагин Unreal Engine 5 для контекстного диалога и persistent memory; репозиторий плагина ссылается на отдельный централизованный backend на Go и demo environment.";pass 1
+S06-048;S06. Движки персонажа: NPC, RPG, GM, симуляции;LocalAIForNPCs;продукт;не проверено;—;"Unreal Engine plugin с модульными компонентами ASR, LLM/RAG, TTS и lip-sync. В README описаны whisper.cpp, llama.cpp, Kokoro-FastAPI, NeuroSync или Audio2Face; LLM может возвращать игровые actions.";pass 1
+S06-049;S06. Движки персонажа: NPC, RPG, GM, симуляции;PANGeA;продукт;не проверено;—;Исследовательский подход к процедурной генерации повествования в turn-based RPG. Генерация мира/уровней/NPC, свободные действия игрока, согласование с наративом, персональные черты NPC на основе Big F;pass 1
+S06-050;S06. Движки персонажа: NPC, RPG, GM, симуляции;Narrative Engine (NarrativeEngine-P);продукт;не проверено;—;"Self-hosted AI Game Master для многосессионных TTRPG-кампаний; OpenAI-compatible и Ollama; persistent memory, living NPCs, automated world management. Версия 2.0 описывает frozen mod API, Extensions t";pass 1
+S06-051;S06. Движки персонажа: NPC, RPG, GM, симуляции;TaleShift;продукт;не проверено;—;"Desktop/server AI Game Master для постоянных миров. Dedicated NPC agents со своими личностями и памятью; SQLite для сцен, фактов, слухов, персонажей и истории; tracking состояния и перемещений, dice, ";pass 1
+S06-052;S06. Движки персонажа: NPC, RPG, GM, симуляции;Project Lunar;продукт;не проверено;—;Local-first narrative RPG engine, авторские сценарии с lore/NPC/локациями/фракциями, setup wizard, multi-tier memory, reactive world, разные режимы рассказчика (Narrative/Combat/Meta), потоковая выдач;pass 1
+S06-053;S06. Движки персонажа: NPC, RPG, GM, симуляции;Project Sentinel;продукт;концепция;—;"Автономный RPG engine с DM, Fact-Extractor и Lorekeeper. Изменения мира извлекаются в структурированный JSON и проходят JSON Schema validation через MCP bridge; LLM не имеет прямого доступа к filesyst";pass 1
+S06-054;S06. Движки персонажа: NPC, RPG, GM, симуляции;MyGameMaster;фреймворк;не проверено;—;"AI Game Master для Discord: отдельные кампании, dice, inventory, character sheets, persistent NPCs и factions; мир может продолжать жить вне игровых сессий; отдельные Podman containers, Ansible deploy";pass 1
+S06-055;S06. Движки персонажа: NPC, RPG, GM, симуляции;LLM-RPG / llm_RPG;продукт;не проверено;—;"D&D-подобная локальная RPG с LLM NPCs и самостоятельными героями. Может работать offline с heuristic AI без API; дополнительно подключаются локальные или облачные LLM. Игровые данные хранятся в JSON, ";pass 1
+S06-056;S06. Движки персонажа: NPC, RPG, GM, симуляции;Thalia's Musings;продукт;ранний доступ;—;"Windows console/text adventure prototype: AI-generated storytelling, interactive NPCs, objectives that change with story, world exploration; BYO API key.";pass 1
+S06-057;S06. Движки персонажа: NPC, RPG, GM, симуляции;GenRealms;продукт;не проверено;—;Игровой прототип в духе NationStates: игрок управляет вымышленной вселенной, Grok 3 выступает Game Master и формирует issues/results, frontend и базовая логика отделены от LLM.;pass 1
+S07-018;S07. Форматы, карточки, авторские инструменты;World Engine;продукт;не проверено;—;"ST extension для long-form continuity: world state, events, factions, rumors, economy, reputation, plot threads, laws, memories, NPC emotions, story phases, achievements, combat stats, in-world time; ";pass 1
+S07-019;S07. Форматы, карточки, авторские инструменты;SillyTavern Multihog DnD Framework;продукт;не проверено;—;"Развитие RPG State Tracker в модульную RPG/симуляционную платформу. Автоматически извлекает HP/loot/combat, ведёт world skeleton locations/factions/conflicts, prompt-injection state memo и RNG queue; ";pass 1
+S07-020;S07. Форматы, карточки, авторские инструменты;RPG-Diary;продукт;не проверено;—;"Long-term RP memory extension: first-person diary, структурированные записи о событиях, NPC, местах, подарках и glossary; интеграции с vitals/scene modules.";pass 1
+S03-022;S03. Аватары, тела, воплощение;Miru;продукт;не проверено;—;"Local AI companion с memory/journal, proactive presence и multi-device self-hosted режимом. Три роли моделей: Vision, Chat, Memory; локальный режим; клиенты для macOS, Windows, Android и собственный с";pass 1
+S03-023;S03. Аватары, тела, воплощение;Lumi AI Companion;SDK/мидлвар;не проверено;—;Local-first persona-driven desktop agent/VTuber, tools, file operations, searchable long-term memory, local Ollama, voice/Discord, screen perception, safety architecture и SDK.;pass 1
+S07-021;S07. Форматы, карточки, авторские инструменты;roleplay-studio/character-card;формат;не проверено;—;"Parser/builder/PNG embedder для V1/V2/V3 character cards; работа с lorebook `character_book`.";pass 1
+S09-041;S09. Hosted-платформы: UGC и каталоги;星野 / Xingye / Glow;продукт;не проверено;—;MiniMax;pass 1
+S09-042;S09. Hosted-платформы: UGC и каталоги;猫箱 / Catbox / 话炉;продукт;legacy;—;ByteDance / Flow ecosystem в отраслевых отчётах;pass 1
+S09-043;S09. Hosted-платформы: UGC и каталоги;未伴 / Weiban;продукт;не проверено;—;Tencent-related, по отраслевым картам;pass 1
+S09-044;S09. Hosted-платформы: UGC и каталоги;QQ聊天搭子;продукт;не проверено;—;Tencent / reported test;pass 1
+S09-045;S09. Hosted-платформы: UGC и каталоги;小冰岛 / Xiaoice Island;продукт;legacy;—;Microsoft Xiaoice ecosystem;pass 1
+S09-046;S09. Hosted-платформы: UGC и каталоги;万话 / Wanhua;продукт;не проверено;—;Baidu;pass 1
+S09-047;S09. Hosted-платформы: UGC и каталоги;Wow;продукт;не проверено;—;Meitu;pass 1
+S09-048;S09. Hosted-платформы: UGC и каталоги;Linky;продукт;не проверено;—;Kunlun Tech;pass 1
+S09-049;S09. Hosted-платформы: UGC и каталоги;Talking Ben / Tom Cat AI experiments;продукт;не проверено;—;Outfit7 / Talking Tom ecosystem, mentions vary;pass 1
+S09-050;S09. Hosted-платформы: UGC и каталоги;ReelTalk;продукт;не проверено;—;Short-form K-drama-style interactive stories.;pass 1
+S09-051;S09. Hosted-платформы: UGC и каталоги;Moya;продукт;не проверено;—;K-drama/story roleplay oriented app, multilingual.;pass 1
+S09-052;S09. Hosted-платформы: UGC и каталоги;캐릭터/character communities;продукт;не проверено;—;Корейские локальные creator/chat products, локализованные app-store products;pass 1
+S09-053;S09. Hosted-платформы: UGC и каталоги;zeta Japan;продукт;не проверено;—;Корейский продукт, заметный на японском рынке.;pass 1
+S09-054;S09. Hosted-платформы: UGC и каталоги;Other Japanese voice character apps;продукт;не проверено;—;Включая ранее перечисленные Shizuku, NijiChat и связанные проекты.;pass 1
+S06-058;S06. Движки персонажа: NPC, RPG, GM, симуляции;Player2 AI NPC Jam;продукт;не проверено;—;Game jam, в котором участникам предлагается встраивать NPC в основную игровую петлю, создавать социализированные миры и desktop companions.;pass 1
+S06-059;S06. Движки персонажа: NPC, RPG, GM, симуляции;Player2 AI NPC Jam #4;продукт;не проверено;—;Следующий выпуск/конкурс NPC prototype entries.;pass 1
+S01-019;S01. Модели и инференс;MiniMax M2-her;продукт/модель;жив;Д;RP-модель только по API, веса закрыты. 65 536 контекст, выход 2 048, $0.30/$1.20 за 1M. Роли user_system/group/sample_message_* — сцена и второй персонаж как объекты протокола. 23.01.2026.;pass 2
+S01-020;S01. Модели и инференс;TheDrummer (файнтюны);модель;жив;С;Mistral-Nemo 12B, Gemma 4 31B «Artemis», Skyfall 4.2 — «золотая середина» 12 ГБ VRAM.;pass 2
+S01-021;S01. Модели и инференс;Gryphe (файнтюны);модель;жив;С;Gemma 4 31B «Style tune», MythoMax (legacy) — лёгкая правка стиля без разрушения базы.;pass 2
+S01-022;S01. Модели и инференс;Sao10K (файнтюны);модель;жив;С;L3-8B-Stheno-v3.2, MN-12B-Lyra-v4, Fimbulvetr, Euryale — специалисты 8–12B.;pass 2
+S01-023;S01. Модели и инференс;anthracite-org (файнтюны);модель;жив;С;22B на Mistral-Small, проза/креатив без цензуры.;pass 2
+S01-024;S01. Модели и инференс;zerofata (файнтюны);модель;жив;С;G4-MeroMero-26B-A4B, MS3.2-PaintedFantasy-24B — MoE под 12 ГБ.;pass 2
+S01-025;S01. Модели и инференс;LatitudeGames Hearthfire;модель;жив;С;Hearthfire-24B — приключенческий roleplay.;pass 2
+S01-026;S01. Модели и инференс;NVIDIA Nemotron;модель;жив;Д;"Nemotron-3 4.5B — on-device SLM; ACE влезает в 1,5 ГБ VRAM.";pass 2
+S02-037;S02. Голос и речь;Inworld TTS;инфраструктура (API);жив;Д;"TTS-2 $25/1M ($1.20/час), Flash $15 ($0.72/час); Growth $7. <100 мс P90 [Д].";pass 2
+S02-038;S02. Голос и речь;Hume AI Octave / EVI;инфраструктура (API);закрыт;П;"TTS и EVI отключены 13.11.2026; цены больше не публикуются. Было $50–150/1M (до $7.20/час).";pass 2
+S02-039;S02. Голос и речь;Chatterbox (Resemble);модель (открытая);закрыт;П;"MIT, 23+ языка, клон 5–10 с, водяной знак PerTh. С августа 2026 не поддерживается; Resemble ушла в детекцию дипфейков.";pass 2
+S02-040;S02. Голос и речь;Kokoro-82M;модель (открытая);жив;Д;Apache-2.0, 82M, 54 голоса, 8 языков, CPU. Клонирования нет. 10,8 млн скачиваний.;pass 2
+S02-041;S02. Голос и речь;Qwen3-TTS;модель (открытая);жив;Д;Apache-2.0, 0.6B/1.7B, клон с 3 с, 10 языков, 97 мс стриминг. VoiceDesign/CustomVoice/Base.;pass 2
+S02-042;S02. Голос и речь;Fish Audio S2;модель (открытая);жив;Д;4B, Research License (коммерция платная), 80+ языков, лучший WER по собственному отчёту.;pass 2
+S02-043;S02. Голос и речь;XTTS v2;модель (открытая);жив;Д;CPML (некоммерческая), 17 языков, клон ~6 с.;pass 2
+S02-044;S02. Голос и речь;CosyVoice 3.0;модель (открытая);жив;Д;Apache-2.0, 0.5B, 150 мс стриминг, zero-shot клон.;pass 2
+S02-045;S02. Голос и речь;OpenAI Realtime API;инфраструктура (API);жив;Д;"gpt-realtime-2.1 / -mini. $32/$64 за 1M аудио-токенов (~$0.048/мин; mini ~$0.015). Кэш входа $0.40 (80×). Сессия до 60 мин.";pass 2
+S02-046;S02. Голос и речь;OpenAI GPT-Live-1;инфраструктура (API);жив;Д;Полный дуплекс, GA 10.09.2026, $0.05/мин + бэкенд.;pass 2
+S02-047;S02. Голос и речь;Google Gemini Live;инфраструктура (API);жив;П;"gemini-3.8-live. $3/$12 за 1M (~$0.012/мин). S2S Index 82,6 — лучший; но первое аудио ~3,06 с в независимом тесте.";pass 2
+S02-048;S02. Голос и речь;Amazon Nova 2.5 Sonic;инфраструктура (API);жив;П;GA на Bedrock 05.10.2026, $3/$12 (~$0.011/мин), первое аудио 1,08 с. Прошлая 2 Sonic — 57,1% задач против 87–95% у лидеров.;pass 2
+S03-024;S03. Аватары, тела, воплощение;Ready Player Me;инфраструктура (аватары);куплен/закрыт;П;Куплен Netflix 19.12.2025, публичная платформа и developer API отключены 31.01.2026. Работают только ранее выгруженные GLB.;pass 2
+S03-025;S03. Аватары, тела, воплощение;MetaHuman (Epic);инструмент;жив;Д;Потолок реализма, внутри UE 5.6+. Бесплатно до $1 млн выручки, выше — $1 850/место/год вне Unreal. Экспорт — DNA/Unreal, не FBX/glTF.;pass 2
+S03-026;S03. Аватары, тела, воплощение;Character Creator 5 (Reallusion);инструмент;жив;Д;$299 perpetual / CC365 $8.25/мес. 262 blendshape + 128 морфов. Скелет и контролы = MetaHuman. Двухслойная лицензия (Extended для игр).;pass 2
+S03-027;S03. Аватары, тела, воплощение;MetaPerson / Avatar SDK;инфраструктура (аватары);жив;Д;Selfie→ригнутый full-body, Unity/Unreal/Web SDK.;pass 2
+S03-028;S03. Аватары, тела, воплощение;Avaturn;инфраструктура (аватары);жив;Д;Selfie→аватар, Unity/Unreal/Web SDK.;pass 2
+S03-029;S03. Аватары, тела, воплощение;NVIDIA Audio2Face;SDK;жив;Д;С 30.10.2026 бесплатен: SDK и плагины UE5/Maya под MIT, модели под Open Model License. v3.0 — 725 МБ. Audio2Emotion — отдельная лицензия.;pass 2
+S03-030;S03. Аватары, тела, воплощение;VRM / three-vrm;формат/SDK;жив;Д;Стандарт аватаров для VTuber-стеков и веба.;pass 2
+S03-031;S03. Аватары, тела, воплощение;Live2D;формат/SDK;жив;Д;2D-аватары, де-факто стандарт для anime-персон.;pass 2
+S03-032;S03. Аватары, тела, воплощение;Sesame (Maya/Miles/Simone/Charlie);продукт;жив;Д;GA 06–08.10.2026. 4 агента, у каждого своя память, права и «свой компьютер». Free 30 мин/день, Plus $20, Pro $100. Изоляция памяти — эталон.;pass 2
+S04-038;S04. Память и состояние;Caveduck — модель памяти;паттерн (продукт);жив;Д;Три ступени: Recent → Conversation Summary → Overall Narrative Summary + Character Status. LTM 500 символов, User Note 1 500→3 000.;pass 2
+S04-039;S04. Память и состояние;Paradot Memory Bank;паттерн (продукт);заморожен;Т;"Инспектируемая память по категориям — эталон прозрачности; но нельзя удалить отдельную запись, iOS снят, Android заморожен.";pass 2
+S04-040;S04. Память и состояние;Elyvie — двухуровневая память;паттерн (продукт);жив;Д;"Rolling summary + структурированные факты; отдельно на персонажа; просмотр и удаление по элементу. Без подписки.";pass 2
+S04-041;S04. Память и состояние;Nastia — memory rebuild;паттерн (продукт);жив;Д;08.02.2026 полная переделка: «v0 wasn't working as expected». Доступно только платным и только на «Memory boosted». Независимых тестов нет.;pass 2
+S04-042;S04. Память и состояние;Hi Waifu — memory gating;паттерн (продукт);жив;Т;"Бесплатная долгая память урезана в v3.9.x; «character-flash long memory» в v3.10 (02.10.2026).";pass 2
+S04-043;S04. Память и состояние;Convai — память NPC;паттерн (продукт);жив;Д;"Платная, только на платных тарифах; нет шаринга между персонажами; привязана к ID. Паттерн summarise & re-inject. Ломалась в Unreal SDK 3.6.9.";pass 2
+S04-044;S04. Память и состояние;KIDS Act ст.14 — «забывание по умолчанию»;норма;предложение;П;Запрет переносить прошлые взаимодействия несовершеннолетнего в новые по умолчанию. Память становится предметом права.;pass 2
+S05-015;S05. Оркестрация и каркасы агентов;Sesame Link;продукт (агент);жив;Д;Голосовое управление coding-агентами (Devin/Claude Code/Codex) — ранний preview.;pass 2
+S06-060;S06. Движки персонажа: NPC, RPG, GM, симуляции;Charisma.ai;SDK/редактор;жив;Д;"Нода-граф + генеративный слой. PRO $5/50 000 кредитов (~200 мин). Позиция CEO: «Final Draft для интерактивных историй»; LLM опциональна.";pass 2
+S06-061;S06. Движки персонажа: NPC, RPG, GM, симуляции;chasmAI;исследование/прототип;жив;Д;Witness memory + rollback.;pass 2
+S07-022;S07. Форматы, карточки, авторские инструменты;CHARX / CharX;формат;жив;Д;"Формат RisuAI; декораторы и ассеты.";pass 2
+S07-023;S07. Форматы, карточки, авторские инструменты;World Info / Lorebook;формат;жив;Д;"Механика лора; конвертеры ST ⇄ JAI.";pass 2
+S08-028;S08. Фронтенды и локальные клиенты;DeepSeek Harness (DSH);продукт (self-host);жив;Д;"Event-sourced sessions; RP-плагины DSH Tavern / dsh-NextTavern.";pass 2
+S09-055;S09. Hosted-платформы: UGC и каталоги;Smirks and Pangs Acquisition LLC;юрлицо;жив;П;"Покупатель платформы C.AI; за ним Octave Fund I (Jeremy Giffon). Образован 13.11.2026.";pass 2
+S09-056;S09. Hosted-платформы: UGC и каталоги;Immersive Holdings LLC;юрлицо;жив;П;Резервный покупатель C.AI — $22,5 млн.;pass 2
+S09-057;S09. Hosted-платформы: UGC и каталоги;Yodayo / Moescape;продукт (hosted);заморожен;П;"Явный запрет NSFW; трафик упал вдвое; Moescape — тот же бэкенд.";pass 2
+S09-058;S09. Hosted-платформы: UGC и каталоги;Charapu / 캬라푸;продукт (hosted);жив;П;"Wrtn для Японии; 16+.";pass 2
+S09-059;S09. Hosted-платформы: UGC и каталоги;Yandex Alisa — AI-персонажи;продукт (hosted);жив;П;"19.06.2026: 30 компаньонов в Алисе AI + создание своих; запоминают темы; проект Лаборатории ИИ-экспериментов. Официальные персонажи блогеров/брендов.";pass 2
+S09-060;S09. Hosted-платформы: UGC и каталоги;GigaChat;продукт (hosted);жив;П;"Сбер. GigaChat 3.5 Ultra 06.07.2026; данные в РФ, 152-ФЗ, ФСТЭК. Freemium 365 млн токенов. RAG-персонажи не специализированы.";pass 2
+S09-061;S09. Hosted-платформы: UGC и каталоги;SYNTX.AI;продукт (hosted);не проверено;—;"RU, доступ без VPN, оплата картой РФ; заявлен конструктор диалога. Первичных источников не собрано.";pass 2
+S09-062;S09. Hosted-платформы: UGC и каталоги;MashaGPT;продукт (hosted);не проверено;—;RU-агрегатор с русским интерфейсом.;pass 2
+S09-063;S09. Hosted-платформы: UGC и каталоги;byUs / Kanana / Adot;продукт (hosted);не проверено;—;Корейские продукты (SKT/Kakao/др.), требуют проверки.;pass 2
+S09-064;S09. Hosted-платформы: UGC и каталоги;Nectar AI / OurDream / Fantasy.ai / DreamGF / FantasyGF / HeyGF / SweetDream / HoneyChat / GirlfriendGPT / Muah / Kupid / Secrets / Tipsy / Lucid Dreams / PromptChan / Intimate / Desire / Anima / Kajiwoto / Bloom / BabeChat / Polyverse / Rofan AI;продукт (hosted);не проверено;—;"Из инвентаря pass 1 (категории B/C); первичные источники не собраны. Требуют отдельного прохода.";pass 2
+S09-065;S09. Hosted-платформы: UGC и каталоги;Pi AI;продукт (hosted);жив;—;"Inflection; упомянут в обзорах, не профилирован.";pass 2
+S12-001;S12. Право и регулирование;Китай: 《人工智能拟人化互动服务管理暂行办法》;закон;в силе;П;Принят 02.02.2026, опубликован 10.04.2026, в силе 15.07.2026. CAC+NDRC+MIIT+MPS+SAMR. 4 главы / 32 статьи. Первый в мире национальный закон об AI-компаньонах.;pass 1
+S12-002;S12. Право и регулирование;ЕС: AI Act ст. 50;закон;в силе;П;"50(1) раскрытие чат-бота, 50(2) машинная маркировка + детекция, 50(3) эмоции, 50(4) дипфейки. С 02.08.2026; маркировка для старых систем — с 02.12.2026. Штраф до €15 млн/3%.";pass 1
+S12-003;S12. Право и регулирование;ЕС: Digital Omnibus (рег. 2026/1744);закон;в силе;П;"В силе 27.07.2026. Высокориск отложен на 02.12.2027 и 02.08.2028. Новая ст. 5(1)(ba) с 02.12.2026 — запрет интимного контента реальных лиц без согласия; штраф до €35 млн/7%.";pass 1
+S12-004;S12. Право и регулирование;ЕС: KIDS Act (предложение);предложение;предложение;П;17.09.2026. Ст. 14: запрет реляционного дизайна, «забывание по умолчанию», доступ <13 только через родителей. До 6% оборота. Не принят.;pass 1
+S12-005;S12. Право и регулирование;Италия: Garante vs Luka Inc.;прецедент;завершено;П;Штраф €5 млн (05.2025) — нет законного основания, слабая политика, нет проверки возраста. Единственное применённое наказание в категории.;pass 1
+S12-006;S12. Право и регулирование;BEUC × SciencesPo: доклад о AI-компаньонах;исследование;опубликовано;П;05.2026. Тесты Replika, C.AI, My AI. Вывод: ст. 5 AI Act плохо применима — вред накопительный, а не дискретный.;pass 1
+S12-007;S12. Право и регулирование;РФ: закон «О поддержке развития технологий ИИ»;закон;в силе;П;С 01.09.2026 статусы «суверенная»/«национальная» для моделей от 1 млрд параметров.;pass 1
+S12-008;S12. Право и регулирование;РФ: 152-ФЗ;закон;в силе;П;"Требование локальных серверов; GigaChat — единственный, кто держит данные в РФ.";pass 1
+S12-009;S12. Право и регулирование;США: иски и FTC;иск;активно;П;"Иски по чатам C.AI; запрос FTC (сентябрь 2025); позиция 40 генпрокуроров по продаже C.AI (03.12.2026).";pass 1
+S12-010;S12. Право и регулирование;Япония: саморегулирование и возрастные рейтинги;норма;в силе;П;"Нет спец. закона; Cotomo 9+, Zeta 13+, Charapu 16+. Likeness-права не урегулированы для AI-образов (OSHIAI).";pass 1
+S13-015;S13. Метрики, бенчмарки, датасеты;Mana RP Bench;бенчмарк;жив;П;2 246 слепых голосов, 40 моделей, обновление 04.12.2026. Bradley–Terry, центр 1200. Отдельно Refusal Rate. Единственный источник без LLM-судьи.;pass 1
+S13-016;S13. Метрики, бенчмарки, датасеты;MiniMax Role-Play Bench;бенчмарк;жив;Д;16 измерений, 100-ходовые сессии, 100 настроек CN + 100 EN, 3 повтора. M2-her 84,65 (#1). Вендор = участник.;pass 1
+S13-017;S13. Метрики, бенчмарки, датасеты;RP-Bench (lazyweasel);бенчмарк;жив;Д;Доказал: LLM-судья согласуется с людьми 38,7%, расходится 50,7%. Детекторы слопа не значимы.;pass 1
+S13-018;S13. Метрики, бенчмарки, датасеты;AI Roleplay Bench;бенчмарк;жив;П;"Сентябрь 2026: 14 моделей, 10 категорий, 840 ответов. Kimi K3 86,3; GLM-5.3 Flash Strict Voice 98,3 / Robustness 56,7.";pass 1
+S13-019;S13. Метрики, бенчмарки, датасеты;HER (arXiv 2601.21459);исследование;опубликовано;Д;"Human-like Reasoning and RL for role-playing; описывает протокол MiniMax RPB.";pass 1
+S13-020;S13. Метрики, бенчмарки, датасеты;LongMemEval / LoCoMo / BEAM / PersonaMem / FAMA;бенчмарк;жив;—;"Метрики памяти; из инвентаря pass 1, детально не разобраны.";pass 1
+S14-001;S14. Экономика и рынок;Appfigures / Decrypt: расходы H1 2026;данные;опубликовано;П;≈$328 млн мировых расходов на companion-приложения ($162,8 млн romance/adult + $164,8 млн general). Категория шире, чем H1-2025 ($82 млн) — не 4× рост.;pass 1
+S14-002;S14. Экономика и рынок;ainewground market map;каталог;жив;П;"140 игроков, данные на 13.10.2026; источник рейтингов JP.";pass 1
+S14-003;S14. Экономика и рынок;Grand View Research (прогноз);прогноз;—;—;>$140 млрд к 2030 при ~31% CAGR — прогноз, а не измерение.;pass 1
+S14-004;S14. Экономика и рынок;Толан/Portola — экономика;данные;жив;П;250 тыс. MAU, ARR «двухзначные миллионы», 70% женщин, 40% родителей, 30-дневное удержание +115% г/г.;pass 1
+S14-005;S14. Экономика и рынок;Character.AI — экономика;данные;жив;П;"Убыток $8–9 млн/мес при ~20 млн MAU; продажа за ≈$32 млн — это меньше годового убытка×0,5.";pass 1
+S15-011;S15. Риски, закрытия, архив;Grok Companion Mode (xAI);закрытие;закрыт;П;"3D-компаньоны отключены после 07.09.2026; персонажи → «Animates». В июле 2025 вывели Grok в #1 бесплатных в JP.";pass 1
+S15-012;S15. Риски, закрытия, архив;Caryn, Dot, Backyard, Replica — общий паттерн;наблюдение;—;П;"Тихие смерти без экспорта и уведомления; китайский закон впервые вводит обязанность предупреждать (ст. 20).";pass 1
