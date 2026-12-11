@@ -27,8 +27,22 @@
         "@bestrp/plugin-world": "workspace:*",
       },
     },
+    "packages/plugin-context": {
+      "name": "@bestrp/plugin-context",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+      },
+    },
     "packages/plugin-db": {
       "name": "@bestrp/plugin-db",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+      },
+    },
+    "packages/plugin-models": {
+      "name": "@bestrp/plugin-models",
       "version": "0.1.0",
       "dependencies": {
         "@bestrp/core": "workspace:*",
@@ -55,7 +69,11 @@
 
     "@bestrp/plugin-branches": ["@bestrp/plugin-branches@workspace:packages/plugin-branches"],
 
+    "@bestrp/plugin-context": ["@bestrp/plugin-context@workspace:packages/plugin-context"],
+
     "@bestrp/plugin-db": ["@bestrp/plugin-db@workspace:packages/plugin-db"],
+
+    "@bestrp/plugin-models": ["@bestrp/plugin-models@workspace:packages/plugin-models"],
 
     "@bestrp/plugin-world": ["@bestrp/plugin-world@workspace:packages/plugin-world"],
 
