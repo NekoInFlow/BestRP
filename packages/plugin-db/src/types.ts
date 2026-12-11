@@ -137,6 +137,7 @@ export interface DbService {
 
   addFact(input: AddFactInput): FactRecord;
   getFactById(factId: string, branchId?: string): FactRecord | null;
+  listActiveFacts(storyId: string, branchId: string): FactRecord[];
   invalidateFact(factId: string, options: { branchId: string; reason?: string; seq?: number }): void;
   searchFacts(input: SearchFactsInput): FactRecord[];
   searchFactsAsDirector(input: SearchFactsDirectorInput): FactRecord[];

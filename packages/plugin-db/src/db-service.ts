@@ -409,6 +409,35 @@ export class SqliteDbService implements DbService {
     };
   }
 
+  listActiveFacts(storyId: string, branchId: string): FactRecord[] {
+    const ancestry = this.getBranchAncestry(branchId);
+    if (ancestry.length === 0) return [];
+
+    const branchClause = ancestry.map(() => '(f.branch_id = ? AND f.created_seq <= ?)').join(' OR ');
+    const invClause = ancestry.map(() => '(fi.branch_id = ? AND fi.seq <= ?)').join(' OR ');
+    const params: (string | number)[] = [storyId];
+    for (const s of ancestry) params.push(s.branchId, s.maxSeq);
+    for (const s of ancestry) params.push(s.branchId, s.maxSeq);
+
+    const rows = this.db
+      .query<FactRow, (string | number)[]>(
+        `SELECT f.id, f.story_id, f.branch_id, f.created_seq, f.content, f.fact_type, f.trust_level,
+                f.lifecycle, f.is_public, f.invalidated_at_seq, f.invalidation_reason, f.created_at
+         FROM facts f
+         WHERE f.story_id = ?
+           AND f.lifecycle = 'active'
+           AND (${branchClause})
+           AND NOT EXISTS (
+             SELECT 1 FROM fact_invalidations fi
+             WHERE fi.fact_id = f.id AND (${invClause})
+           )
+         ORDER BY f.created_at DESC`,
+      )
+      .all(...params);
+
+    return rows.map(mapFact);
+  }
+
   invalidateFact(
     factId: string,
     options: { branchId: string; reason?: string; seq?: number },

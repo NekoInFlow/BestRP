@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BestRP — Выбор дизайна интерфейса (Шаг 1.5)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --shell-bg: #111316;
+      --shell-surface: #181b20;
+      --shell-border: #2a2f38;
+      --shell-text: #e6e8ec;
+      --shell-muted: #9aa2b1;
+      --shell-accent: #c9a25e;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--shell-bg);
+      color: var(--shell-text);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top switcher bar */
+    .picker-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--shell-surface);
+      border-bottom: 1px solid var(--shell-border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .picker-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .picker-title h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .picker-title p {
+      font-size: 12px;
+      color: var(--shell-muted);
+    }
+
+    .picker-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .picker-btn {
+      appearance: none;
+      background: transparent;
+      color: var(--shell-text);
+      border: 1px solid var(--shell-border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .picker-btn:hover { background: rgba(255,255,255,0.04); }
+    .picker-btn[aria-selected="true"] {
+      background: #252a33;
+      border-color: var(--shell-accent);
+      color: #ffffff;
+    }
+    .picker-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.08);
+    }
+    .picker-btn[aria-selected="true"] .picker-letter {
+      background: var(--shell-accent);
+      color: #141619;
+    }
+
+    /* Rationale strip */
+    .variant-banner {
+      padding: 10px 20px;
+      background: #14171c;
+      border-bottom: 1px solid var(--shell-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .variant-banner strong { color: #ffffff; font-weight: 600; }
+    .variant-banner span { color: var(--shell-muted); }
+
+    /* Mockup viewport frame */
+    .stage {
+      flex: 1;
+      padding: 18px 20px 28px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: 1360px;
+      min-height: 680px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--shell-border);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    /* =====================================================================
+       THEME A: Ночная хроника (Warm Charcoal + Alabaster + Muted Brass)
+       ===================================================================== */
+    .theme-a {
+      --bg: #141619;
+      --surface: #1b1e23;
+      --surface-2: #22262d;
+      --border: #2c313a;
+      --fg: #e8e6e1;
+      --muted: #9fa4ae;
+      --accent: #c9a25e;
+      --accent-fg: #141619;
+      --accent-soft: rgba(201, 162, 94, 0.12);
+      --ok: #68b087;
+      --prose-font: Georgia, "Times New Roman", serif;
+      --prose-size: 16px;
+      --prose-lh: 1.72;
+    }
+
+    /* =====================================================================
+       THEME B: Бумага и тушь (Warm Archival Paper + Charcoal + Terracotta)
+       ===================================================================== */
+    .theme-b {
+      --bg: #f6f3ec;
+      --surface: #efeae0;
+      --surface-2: #e6dfd2;
+      --border: #d5ccb9;
+      --fg: #1f1e1b;
+      --muted: #5c574d;
+      --accent: #9e3a2b;
+      --accent-fg: #faf8f4;
+      --accent-soft: rgba(158, 58, 43, 0.10);
+      --ok: #2e6f4a;
+      --prose-font: Georgia, "Times New Roman", serif;
+      --prose-size: 16.5px;
+      --prose-lh: 1.78;
+    }
+
+    /* =====================================================================
+       THEME C: Командный стол (Deep Graphite + Cool Bone + Steel Teal)
+       ===================================================================== */
+    .theme-c {
+      --bg: #0f1318;
+      --surface: #151b22;
+      --surface-2: #1c242e;
+      --border: #273240;
+      --fg: #e4e8ee;
+      --muted: #95a3b5;
+      --accent: #4e9a9c;
+      --accent-fg: #0b1114;
+      --accent-soft: rgba(78, 154, 156, 0.14);
+      --ok: #5cad85;
+      --prose-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      --prose-size: 15px;
+      --prose-lh: 1.65;
+    }
+
+    .app-frame {
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    /* App topbar */
+    .app-top {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .world-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .world-pill strong { color: var(--fg); font-weight: 600; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip-btn {
+      padding: 5px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--fg);
+    }
+
+    /* Main layout grids */
+    .app-body {
+      display: grid;
+      min-height: 620px;
+    }
+    .layout-a { grid-template-columns: 230px minmax(0, 1fr) 310px; }
+    .layout-b { grid-template-columns: minmax(0, 1fr) 330px; }
+    .layout-c { grid-template-columns: 250px minmax(0, 1fr) 340px; }
+
+    @media (max-width: 980px) {
+      .layout-a, .layout-b, .layout-c { grid-template-columns: 1fr; }
+    }
+
+    /* Left sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      font-size: 13px;
+    }
+    .sec-head {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .branch-item {
+      padding: 7px 9px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 4px;
+    }
+    .branch-item.active {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+    .branch-name { font-weight: 500; font-size: 13px; color: var(--fg); }
+    .branch-meta { font-size: 12px; color: var(--muted); }
+
+    .plugin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .plugin-row:last-child { border-bottom: none; }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    /* Center story column */
+    .story-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      min-width: 0;
+    }
+
+    .scene-strip {
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .scene-strip strong { color: var(--fg); font-weight: 600; }
+
+    .story-feed {
+      flex: 1;
+      padding: 26px 28px;
+      max-width: 740px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .layout-b .story-feed { max-width: 680px; padding: 34px 36px; }
+
+    .turn-block { display: flex; flex-direction: column; gap: 6px; }
+    .turn-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .turn-prose {
+      font-family: var(--prose-font);
+      font-size: var(--prose-size);
+      line-height: var(--prose-lh);
+      color: var(--fg);
+    }
+    .turn-player {
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--fg);
+    }
+    .dice-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dice-note strong { color: var(--fg); }
+
+    .delta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .delta-tag {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* Input bar */
+    .composer {
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      background: var(--surface);
+    }
+    .composer-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .composer-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: var(--fg);
+      font-size: 14px;
+    }
+    .composer-send {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Right Director Panel */
+    .director {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 12px;
+    }
+    .dir-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .dir-tab {
+      text-align: center;
+      padding: 5px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .dir-tab.active {
+      background: var(--surface-2);
+      color: var(--fg);
+    }
+    .dir-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .kv-row span:first-child { color: var(--muted); }
+    .kv-row span:last-child { color: var(--fg); font-weight: 500; }
+
+    .bar-track {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--surface-2);
+      overflow: hidden;
+      display: flex;
+      gap: 1px;
+    }
+    .bar-seg-1 { background: var(--ok); width: 68%; }
+    .bar-seg-2 { background: var(--accent); width: 20%; }
+    .bar-seg-3 { background: var(--muted); width: 12%; }
+
+    .dir-action {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    svg.ico {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="picker-bar">
+    <div class="picker-title">
+      <h1>Выбор визуального стиля интерфейса (Шаг 1.5)</h1>
+      <p>Переключай варианты А / Б / В сверху и сравни на одном живом экране мира «Портовый город».</p>
+    </div>
+    <div class="picker-tabs" role="tablist">
+      <button type="button" class="picker-btn" data-v="a" aria-selected="true">
+        <span class="picker-letter">А</span> Ночная хроника
+      </button>
+      <button type="button" class="picker-btn" data-v="b" aria-selected="false">
+        <span class="picker-letter">Б</span> Бумага и тушь
+      </button>
+      <button type="button" class="picker-btn" data-v="c" aria-selected="false">
+        <span class="picker-letter">В</span> Командный стол
+      </button>
+    </div>
+  </header>
+
+  <div class="variant-banner">
+    <div><strong id="v-name">Вариант А — Ночная хроника</strong> · <span id="v-desc">Тёплый тёмный графит, книжная антиква в истории, спокойный латунный акцент.</span></div>
+    <span id="v-best">Лучше всего: для долгого вечернего чтения + ненавязчивый Пульт Режиссёра сбоку.</span>
+  </div>
+
+  <main class="stage">
+    <div id="frame" class="app-frame theme-a">
+      <!-- App Topbar -->
+      <div class="app-top">
+        <div class="app-brand">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Портовый город</span>
+          <span class="world-pill">День 1, <strong>20:30</strong> · Таверна «Три короны»</span>
+        </div>
+        <div class="top-actions">
+          <span class="chip-btn">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+            Ветка: Мирный путь
+          </span>
+          <span class="chip-btn active">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Пульт Режиссёра
+          </span>
+          <span class="chip-btn">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Модели
+          </span>
+        </div>
+      </div>
+
+      <!-- App Body -->
+      <div id="body-grid" class="app-body layout-a">
+        <!-- Left Sidebar (hidden in Book-focused B) -->
+        <aside id="left-sidebar" class="sidebar">
+          <div>
+            <div class="sec-head">
+              <span>Ветки времени</span>
+              <span>+ Ответвить</span>
+            </div>
+            <div class="branch-item active">
+              <span class="branch-name">Мирный путь</span>
+              <span class="branch-meta">Ход 4 · от главной (ход 1)</span>
+            </div>
+            <div class="branch-item">
+              <span class="branch-name">Путь кражи</span>
+              <span class="branch-meta">Ход 4 · склады, ночь</span>
+            </div>
+            <div class="branch-item">
+              <span class="branch-name">Главная (начало)</span>
+              <span class="branch-meta">Ход 1 · причал</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-head"><span>Активные плагины (6)</span></div>
+            <div class="plugin-row"><span><span class="status-dot"></span>db (SQLite + FTS5)</span><span>ядро</span></div>
+            <div class="plugin-row"><span><span class="status-dot"></span>world + валидатор</span><span>строгий</span></div>
+            <div class="plugin-row"><span><span class="status-dot"></span>branches (откат)</span><span>0 утечек</span></div>
+            <div class="plugin-row"><span><span class="status-dot"></span>models + context</span><span>кэш 76%</span></div>
+            <div class="plugin-row"><span><span class="status-dot"></span>dice (внешний)</span><span>plugins/</span></div>
+          </div>
+        </aside>
+
+        <!-- Center Story Feed -->
+        <section class="story-pane">
+          <div id="studio-strip" class="scene-strip" style="display:none;">
+            <span>Выходы: <strong>Причал</strong> · <strong>Северные ворота</strong></span>
+            <span>Рядом: <strong>Мария</strong> (доверие +20)</span>
+            <span>Кэш: <strong>76%</strong> · Ход: <strong>$0.008</strong></span>
+          </div>
+
+          <div class="story-feed">
+            <article class="turn-block">
+              <div class="turn-meta">
+                <span>Ход 3 · День 1, 20:15</span>
+                <span>Таверна «Три короны»</span>
+              </div>
+              <p class="turn-prose">
+                Скрип дубовой двери заглушил шум прибоя. В зале пахло печёным хлебом, смолой и мокрой шерстью. Мария подняла взгляд от счётов, сразу заметив тяжёлую связку у тебя на поясе, и тихо прикрыла конторскую книгу.
+              </p>
+            </article>
+
+            <article class="turn-block">
+              <div class="turn-meta"><span>Твоё действие</span></div>
+              <div class="turn-player">
+                Кладу медный ключ на стойку перед Марией и вполголоса спрашиваю, знает ли советник Вельд о ночном грузе.
+              </div>
+              <div class="dice-note">
+                <span>Внешний плагин <strong>dice</strong></span>
+                <span>·</span>
+                <span>Бросок d20 (Проницательность): <strong>16</strong></span>
+              </div>
+            </article>
+
+            <article class="turn-block">
+              <div class="turn-meta">
+                <span>Ход 4 · День 1, 20:30</span>
+                <span>Писатель · 1.2с · кэш-префикс сохранён</span>
+              </div>
+              <p class="turn-prose">
+                Мария на секунду замерла, накрыв ключ ладонью так быстро, будто он обжигал дерево. Она оглянула полупустой зал, убедилась, что у окна сидит лишь сонный боцман, и наклонилась ближе через стойку: «Вельд ищет этот ключ со вчерашней бури. Хорошо, что ты принёс его сюда, а не к северным воротам».
+              </p>
+              <div class="delta-strip">
+                <span class="delta-tag">Медный ключ → Мария</span>
+                <span class="delta-tag">Доверие Марии: +20</span>
+                <span class="delta-tag">Время: +15 мин</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="composer">
+            <div class="composer-inner">
+              <input class="composer-input" type="text" readonly value="Что делает твой персонаж дальше?.." aria-label="Поле действия игрока" />
+              <button type="button" class="composer-send">Отправить</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Director Panel -->
+        <aside class="director">
+          <div class="dir-tabs">
+            <span class="dir-tab active">Мир</span>
+            <span class="dir-tab">Факты</span>
+            <span class="dir-tab">Промпт</span>
+          </div>
+
+          <div class="dir-card">
+            <div class="sec-head" style="margin-bottom:2px;"><span>Паспорт сцены</span><span>Строгий канон</span></div>
+            <div class="kv-row"><span>Локация</span><span>Таверна «Три короны»</span></div>
+            <div class="kv-row"><span>Часы мира</span><span>День 1, 20:30</span></div>
+            <div class="kv-row"><span>Выходы</span><span>Причал, Северные ворота</span></div>
+            <div class="kv-row"><span>Предметы</span><span>Медный ключ (у Марии)</span></div>
+          </div>
+
+          <div class="dir-card">
+            <div class="sec-head" style="margin-bottom:2px;"><span>Тайны (видимость AD-6)</span></div>
+            <div class="kv-row"><span>Мария знает</span><span>Тайник за бочкой</span></div>
+            <div class="kv-row"><span>Вельд видит</span><span>Ничего (отрезано до поиска)</span></div>
+          </div>
+
+          <div class="dir-card">
+            <div class="sec-head" style="margin-bottom:2px;"><span>Инспектор промпта и цены</span><span>$0.008</span></div>
+            <div class="bar-track" aria-label="Структура токенов промпта">
+              <span class="bar-seg-1"></span>
+              <span class="bar-seg-2"></span>
+              <span class="bar-seg-3"></span>
+            </div>
+            <div class="kv-row"><span>Вечный кэш-префикс</span><span>76% (стабилен)</span></div>
+            <div class="kv-row"><span>История + факты</span><span>1 140 токенов (RU)</span></div>
+          </div>
+
+          <button type="button" class="dir-action">+ Правка Режиссёра (факт / предмет / перенос)</button>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const VARIANTS = {
+      a: {
+        cls: 'theme-a',
+        layout: 'layout-a',
+        showLeft: true,
+        showStrip: false,
+        name: 'Вариант А — Ночная хроника',
+        desc: 'Тёплый тёмный графит, книжная антиква в тексте истории, сдержанный латунный акцент.',
+        best: 'Для долгого вечернего чтения: взгляд отдыхает на истории, ветки слева, Режиссёр справа.'
+      },
+      b: {
+        cls: 'theme-b',
+        layout: 'layout-b',
+        showLeft: false,
+        showStrip: false,
+        name: 'Вариант Б — Бумага и тушь',
+        desc: 'Светлая тёплая книжная бумага, глубокая тушь, терракотовая закладка и широкие поля.',
+        best: 'Ощущается как настоящая живая книга, а не чат; ветки и настройки убраны в аккуратную верхнюю строку.'
+      },
+      c: {
+        cls: 'theme-c',
+        layout: 'layout-c',
+        showLeft: true,
+        showStrip: true,
+        name: 'Вариант В — Командный стол',
+        desc: 'Строгий студийный графит, чёткий гротеск, строка выходов/кэша/цены прямо над сценой.',
+        best: 'Для тех, кто любит видеть всю механику живого мира, выходы и Пульт Режиссёра на одном экране.'
+      }
+    };
+
+    const frame = document.getElementById('frame');
+    const bodyGrid = document.getElementById('body-grid');
+    const leftSidebar = document.getElementById('left-sidebar');
+    const studioStrip = document.getElementById('studio-strip');
+    const btns = document.querySelectorAll('.picker-btn');
+
+    function setVariant(key) {
+      const v = VARIANTS[key];
+      frame.className = 'app-frame ' + v.cls;
+      bodyGrid.className = 'app-body ' + v.layout;
+      leftSidebar.style.display = v.showLeft ? 'flex' : 'none';
+      studioStrip.style.display = v.showStrip ? 'flex' : 'none';
+
+      document.getElementById('v-name').textContent = v.name;
+      document.getElementById('v-desc').textContent = v.desc;
+      document.getElementById('v-best').textContent = v.best;
+
+      btns.forEach(b => b.setAttribute('aria-selected', b.dataset.v === key ? 'true' : 'false'));
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => setVariant(b.dataset.v)));
+  </script>
+</body>
+</html>

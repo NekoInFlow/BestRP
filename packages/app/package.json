@@ -1,0 +1,16 @@
+{
+  "name": "@bestrp/app",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@bestrp/core": "workspace:*",
+    "@bestrp/plugin-db": "workspace:*",
+    "@bestrp/plugin-world": "workspace:*",
+    "@bestrp/plugin-branches": "workspace:*",
+    "@bestrp/plugin-models": "workspace:*",
+    "@bestrp/plugin-context": "workspace:*",
+    "@bestrp/plugin-server": "workspace:*",
+    "@bestrp/plugin-ui": "workspace:*"
+  }
+}

@@ -1,0 +1,60 @@
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { EngineRuntime, loadExternalPlugins } from '@bestrp/core';
+import { createDbPlugin } from '@bestrp/plugin-db';
+import { createWorldPlugin } from '@bestrp/plugin-world';
+import { createBranchesPlugin } from '@bestrp/plugin-branches';
+import { createModelsPlugin } from '@bestrp/plugin-models';
+import { createContextPlugin } from '@bestrp/plugin-context';
+import { createServerPlugin, type ServerService } from '@bestrp/plugin-server';
+import { createUiPlugin } from '@bestrp/plugin-ui';
+
+function resolvePluginsDir(): string {
+  const cwdPlugins = resolve(process.cwd(), 'plugins');
+  if (existsSync(cwdPlugins)) return cwdPlugins;
+  return resolve(dirname(process.execPath), 'plugins');
+}
+
+export async function startApp(options: { port?: number; dbPath?: string; pluginsDir?: string } = {}) {
+  const runtime = new EngineRuntime();
+  const port = options.port ?? Number(process.env.PORT ?? 3777);
+  const dbPath = options.dbPath ?? process.env.BESTRP_DB ?? 'data/bestrp.sqlite';
+  const pluginsDir = options.pluginsDir ?? resolvePluginsDir();
+
+  await runtime.register(createDbPlugin(), { dbPath });
+  await runtime.register(createWorldPlugin());
+  await runtime.register(createBranchesPlugin());
+  await runtime.register(createModelsPlugin());
+  await runtime.register(createContextPlugin());
+  await runtime.register(
+    createServerPlugin({
+      port,
+      host: '127.0.0.1',
+      getPluginRecords: () => runtime.getPlugins(),
+    }),
+  );
+  await runtime.register(createUiPlugin());
+
+  const extReport = await loadExternalPlugins(runtime, pluginsDir);
+  await runtime.start();
+
+  const server = runtime.ctx.reflect.get('server', false) as ServerService;
+  return { runtime, server, extReport, pluginsDir };
+}
+
+if (import.meta.main) {
+  const { runtime, server, extReport, pluginsDir } = await startApp();
+  console.log(`BestRP запущен: ${server.getUrl()}`);
+  console.log(`Папка внешних плагинов: ${pluginsDir}`);
+  console.log(`Загружено внешних плагинов: ${extReport.loaded.join(', ') || 'нет'}`);
+  if (extReport.failed.length > 0) {
+    console.warn('Ошибки внешних плагинов:', extReport.failed);
+  }
+
+  const shutdown = async () => {
+    await runtime.stop();
+    process.exit(0);
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
