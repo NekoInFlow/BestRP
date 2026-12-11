@@ -1,5 +1,12 @@
 import type { Context } from 'cordis';
 
+/** Extensible service map augmented by plugins via `declare module '@bestrp/core'`. */
+export interface BestRPServices {}
+
+declare module 'cordis' {
+  interface Context extends BestRPServices {}
+}
+
 export type RuntimeState = 'idle' | 'starting' | 'running' | 'stopping' | 'stopped' | 'error';
 
 export type PluginLifecycleStatus = 'registered' | 'active' | 'failed' | 'stopped';

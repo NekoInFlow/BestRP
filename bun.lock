@@ -16,6 +16,13 @@
         "cordis": "4.0.0-rc.15",
       },
     },
+    "packages/plugin-db": {
+      "name": "@bestrp/plugin-db",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+      },
+    },
     "plugins/dice": {
       "name": "bestrp-plugin-dice",
       "version": "0.1.0",
@@ -26,6 +33,8 @@
   },
   "packages": {
     "@bestrp/core": ["@bestrp/core@workspace:packages/core"],
+
+    "@bestrp/plugin-db": ["@bestrp/plugin-db@workspace:packages/plugin-db"],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

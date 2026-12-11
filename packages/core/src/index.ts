@@ -12,6 +12,7 @@ export { EngineRuntime, validateManifest, type EngineRuntimeOptions } from './ru
 export { loadExternalPlugins } from './loader';
 export type {
   BestRPPlugin,
+  BestRPServices,
   EmitInput,
   EventEnvelope,
   EventHandler,
