@@ -121,6 +121,21 @@
         "@bestrp/plugin-world": "workspace:*",
       },
     },
+    "packages/plugin-simulation": {
+      "name": "@bestrp/plugin-simulation",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+        "@bestrp/plugin-context": "workspace:*",
+        "@bestrp/plugin-db": "workspace:*",
+        "@bestrp/plugin-memory": "workspace:*",
+        "@bestrp/plugin-schedules": "workspace:*",
+        "@bestrp/plugin-world": "workspace:*",
+      },
+      "devDependencies": {
+        "@bestrp/plugin-branches": "workspace:*",
+      },
+    },
     "packages/plugin-turn": {
       "name": "@bestrp/plugin-turn",
       "version": "0.1.0",
@@ -191,6 +206,8 @@
     "@bestrp/plugin-schedules": ["@bestrp/plugin-schedules@workspace:packages/plugin-schedules"],
 
     "@bestrp/plugin-server": ["@bestrp/plugin-server@workspace:packages/plugin-server"],
+
+    "@bestrp/plugin-simulation": ["@bestrp/plugin-simulation@workspace:packages/plugin-simulation"],
 
     "@bestrp/plugin-turn": ["@bestrp/plugin-turn@workspace:packages/plugin-turn"],
 
