@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BestRP — Живой паспорт проекта</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #131519;
+      --surface: #1b1e24;
+      --surface-2: #22262e;
+      --border: #2d323d;
+      --fg: #ebe9e4;
+      --muted: #9ea4b0;
+      --accent: #c9a25e;
+      --accent-soft: rgba(201, 162, 94, 0.12);
+      --ok: #68b087;
+      --ok-soft: rgba(104, 176, 135, 0.12);
+      --warn: #d4a359;
+      --warn-soft: rgba(212, 163, 89, 0.12);
+    }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      padding: 32px 20px 64px;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin-top: 6px;
+      max-width: 680px;
+      font-size: 14px;
+    }
+    .stamp {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      white-space: nowrap;
+    }
+
+    /* Metrics strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .metric-val {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+    }
+    .metric-val.ok { color: var(--ok); }
+    .metric-val.accent { color: var(--accent); }
+    .metric-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Section chrome */
+    section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sec-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    h2 {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .sec-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Waves timeline */
+    .waves {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+    }
+    .wave {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wave.done { border-color: rgba(104, 176, 135, 0.4); }
+    .wave.next { border-color: rgba(201, 162, 94, 0.55); }
+    .wave-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+    .badge.ok { color: var(--ok); background: var(--ok-soft); border-color: rgba(104, 176, 135, 0.35); }
+    .badge.next { color: var(--accent); background: var(--accent-soft); border-color: rgba(201, 162, 94, 0.4); }
+    .wave h3 { font-size: 14px; font-weight: 600; }
+    .wave p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    /* Interactive plugin map */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .arch-grid { grid-template-columns: 1fr; }
+    }
+    .layers {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .layer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .layer-head {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+    .plugin-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      appearance: none;
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+    .dot.ext { background: var(--accent); }
+
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 16px;
+    }
+    .insp-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .insp-title { font-size: 18px; font-weight: 600; }
+    .insp-pkg { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; color: var(--muted); }
+    .insp-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .insp-box strong { display: block; font-size: 11px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+    /* Two-column cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel h3 { font-size: 15px; font-weight: 600; }
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      list-style: none;
+    }
+    .steps li {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .steps li b { color: var(--fg); font-weight: 600; }
+
+    /* Rules & Tests tables */
+    .tests-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .test-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .test-card.pass { border-color: rgba(104, 176, 135, 0.35); }
+    .test-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .test-desc { font-size: 12px; color: var(--muted); }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+    }
+    .rule-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .rule-item b { color: var(--fg); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      color: var(--fg);
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>BestRP — Живой паспорт проекта</h1>
+        <p class="subtitle">
+          Локальная платформа для сторителлинга, где <strong>персонажи живут в мире</strong>, а не мир крутится вокруг одного чата. Всё построено из независимых плагинов и собирается в один файл <code>BestRP.exe</code>.
+        </p>
+      </div>
+      <div class="stamp">Обновлено: 11.12.2026 · Коммит 7f2dfb7</div>
+    </header>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-val ok">3 из 5</div>
+        <div class="metric-lbl">Волны закрыты (фундамент, мозг, живой мир)</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val accent">15</div>
+        <div class="metric-lbl">Активных плагинов (14 встроенных + 1 внешний)</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val ok">67 / 67</div>
+        <div class="metric-lbl">Автотестов пройдено (557 проверок, 0 ошибок TS)</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val ok">7 из 10</div>
+        <div class="metric-lbl">Тестов корпуса закрыто (#1–#6 и #8)</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">110.4 МБ</div>
+        <div class="metric-lbl">Готовый единый файл dist/BestRP.exe</div>
+      </div>
+    </div>
+
+    <section>
+      <div class="sec-title">
+        <h2>Дорожная карта по волнам</h2>
+        <span class="sec-note">Самое тяжёлое (ядро, память, откаты, симуляция) уже построено — впереди лицо продукта</span>
+      </div>
+      <div class="waves">
+        <div class="wave done">
+          <div class="wave-top"><span>Волна 1</span><span class="badge ok">Готово</span></div>
+          <h3>Ядро и фундамент</h3>
+          <p>Cordis 4, шина, SQLite с русским поиском, валидатор канона, честный откат веток, 2-слотовые модели, кэш промпта, первый .exe.</p>
+        </div>
+        <div class="wave done">
+          <div class="wave-top"><span>Волна 2</span><span class="badge ok">Готово</span></div>
+          <h3>Мозг и контент</h3>
+          <p>Стриминг + фоновый разбор хода, живой лорбук, 5 состояний знания (AD-6), карточки PNG/JSON без скриптов, Мастер Миров (3 пресета + 1 фраза).</p>
+        </div>
+        <div class="wave done">
+          <div class="wave-top"><span>Волна 3</span><span class="badge ok">Готово</span></div>
+          <h3>«Мир живёт сам»</h3>
+          <p>Русское время, маршруты NPC по дорогам, 6 осей характера и голос, 6 полос исхода, анти-дедлок карма, столкновения и слухи за $0.</p>
+        </div>
+        <div class="wave next">
+          <div class="wave-top"><span>Волна 4</span><span class="badge next">Следующая</span></div>
+          <h3>Лицо, удобство и Соавтор</h3>
+          <p>Чистый книжный режим игрока, боковое окно «Соавтор (ИИ)», скрытый Пульт Режиссёра, правка/свайп/откат ходов, визуальная карта мира.</p>
+        </div>
+        <div class="wave">
+          <div class="wave-top"><span>Волна 5</span><span class="badge">Дальше</span></div>
+          <h3>Надёжность и плагины</h3>
+          <p>Экспорт/бэкап миров (Тест #7), прямые адаптеры Claude/Gemini/Ollama, портреты с эмоциями, звук, достижения, прогон 100 ходов.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title">
+        <h2>Карта всех 15 работающих плагинов</h2>
+        <span class="sec-note">Нажми на любой плагин, чтобы прочитать простым языком, зачем он нужен игроку</span>
+      </div>
+      <div class="arch-grid">
+        <div class="layers" id="layers-root"></div>
+        <aside class="inspector" id="inspector"></aside>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title">
+        <h2>Как работает платформа внутри</h2>
+        <span class="sec-note">Два главных цикла: твой ход и жизнь мира за кадром</span>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Цикл хода игрока (2 слота ИИ)</h3>
+          <ol class="steps">
+            <li><b>1. Сбор сцены и памяти:</b> Лорбук и память (строго с AD-6 до поиска) + сводка «За кадром» + речевые подсказки NPC на сцене + внешние плагины (кубик).</li>
+            <li><b>2. Кэш-промпт:</b> Неизменный верх остаётся побайтово прежним (×3 экономия), инструкции строго внизу.</li>
+            <li><b>3. Мгновенный стрим (Writer):</b> Художественный ответ сразу печатается игроку.</li>
+            <li><b>4. Фоновый разбор (Worker + TaskGuard):</b> Дешёвая модель извлекает события и факты → валидатор (AD-3) → запись только в активную ветку.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>Цикл «Мир живёт сам» ($0 на ИИ)</h3>
+          <ol class="steps">
+            <li><b>1. Часы мира:</b> Кнопки «+1 ч / +4 ч / До утра» двигают игровое время через валидатор.</li>
+            <li><b>2. Шаги по дорогам (schedules):</b> NPC не телепортируются, а реально идут по графу локаций — их можно перехватить по пути.</li>
+            <li><b>3. Цели и конфликты (simulation):</b> Не больше 10 тиков даже за 30 дней; 6 полос исхода, карма против зависаний, арбитр столкновений.</li>
+            <li><b>4. Слухи с AD-6:</b> Факты <code>knows</code> передаются в одной комнате (с искажением во 2-м пересказе), а личные секреты <code>hides</code> никогда не утекают.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title">
+        <h2>Утверждённая идея интерфейса для Волны 4</h2>
+        <span class="sec-note">Снять техническую рутину с игрока, оставив полный контроль за одним кликом</span>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>По умолчанию — Чистый режим игрока</h3>
+          <ol class="steps">
+            <li><b>Никакой «кабины самолёта»:</b> на экране только красивая история, лёгкая полоска сцены (где ты · кто рядом · часы) и кнопки правки/свайпа прямо на ходе.</li>
+            <li><b>Боковое окно «Соавтор (ИИ)»:</b> пишешь обычными словами, что хочешь изменить в мире или лоре — рабочий ИИ собирает правку через валидатор (AD-3).</li>
+            <li><b>Защита от ошибок:</b> перед записью показывается короткая карточка «Вот что изменится → Применить / Отмена», плюс честный откат на шаг назад.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>За переключателем — Пульт Режиссёра</h3>
+          <ol class="steps">
+            <li><b>Все 5 вкладок сохраняются:</b> Мир, Жизнь (цели, карма, слухи), Лорбук, Факты (AD-5/AD-6) и Инспектор промпта.</li>
+            <li><b>Полный контроль:</b> ручные переносы, переключение строгого/мягкого канона, просмотр всех 15+ плагинов и расхода токенов.</li>
+            <li><b>Не мешает играть:</b> включается по желанию в один клик, когда хочется заглянуть «под капот».</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title">
+        <h2>Матрица 10 тестов корпуса (файл 07 §4)</h2>
+        <span class="sec-note">7 из 10 доказаны автотестами; оставшиеся 3 — бэкапы (Волна 5) и прогоны на живой облачной модели</span>
+      </div>
+      <div class="tests-grid" id="tests-root"></div>
+    </section>
+
+    <section>
+      <div class="sec-title">
+        <h2>7 нерушимых архитектурных правил (AD-1..AD-7)</h2>
+        <span class="sec-note">Фундамент, который не даёт проекту превратиться в неразбираемый клубок</span>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-item"><b>AD-1:</b> Только <code>plugin:db</code> трогает SQLite. Остальные 14 плагинов работают через его API.</div>
+        <div class="rule-item"><b>AD-2:</b> Плагины не лезут в чужие файлы, таблицы и DOM — связь только через типизированные контракты.</div>
+        <div class="rule-item"><b>AD-3:</b> Нейросеть никогда не пишет в канон напрямую — всегда <code>предложение → валидация → запись</code>.</div>
+        <div class="rule-item"><b>AD-4:</b> Три независимые оси памяти: тип факта ≠ уровень доверия ≠ жизненный цикл.</div>
+        <div class="rule-item"><b>AD-5:</b> Инвалидация вместо удаления: история фактов не затирается, а отменяется локально в ветке.</div>
+        <div class="rule-item"><b>AD-6:</b> Секреты отсекаются ДО поиска — поисковик даже не видит чужих тайн.</div>
+        <div class="rule-item"><b>AD-7:</b> Один язык (TypeScript), один рантайм (Bun), один файл (<code>BestRP.exe</code>).</div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Текстовая версия: <code>docs/PROJECT-PASSPORT.md</code></span>
+      <span>Сборка: <code>dist/BestRP.exe</code> · Правила: <code>AGENTS.md</code></span>
+    </footer>
+  </div>
+
+  <script>
+    const LAYERS = [
+      {
+        title: 'Ядро и фундамент (Волна 1)',
+        items: [
+          {
+            id: 'core',
+            name: 'Микро-ядро + CoreBus',
+            pkg: 'packages/core',
+            ext: false,
+            forPlayer: 'Запускает все плагины, изолирует ошибки (падение кубика не роняет мир) и позволяет подключать сторонние плагины из папки plugins/ без пересборки .exe.',
+            inside: 'Cordis 4.0.0-rc.15 с 2-фазной проверкой активации, типизированная шина событий и асинхронных хуков, загрузчик внешних плагинов без node_modules.',
+            corpus: 'Принцип VS Code / DSH + уроки архива rp-engine'
+          },
+          {
+            id: 'db',
+            name: 'db · База SQLite',
+            pkg: 'packages/plugin-db',
+            ext: false,
+            forPlayer: 'Хранит все миры, ветки, факты и настройки в одном локальном файле. Русский поиск находит нужные воспоминания независимо от окончаний, а API-ключи надёжно спрятаны на сервере.',
+            inside: 'Единственный владелец SQLite (AD-1), WAL, вложенные SAVEPOINT-транзакции, русский стеммер (recall 0.93), AD-5 таблица инвалидаций, AD-6 pre-filter до FTS5.',
+            corpus: '16_РУССКИЙ_ЯЗЫК.md [Р], AD-1/4/5/6'
+          },
+          {
+            id: 'world',
+            name: 'world · Валидатор мира',
+            pkg: 'packages/plugin-world',
+            ext: false,
+            forPlayer: 'Не даёт нейросети телепортировать персонажей сквозь стены, выдумывать предметы из воздуха или ломать сюжетную логику. Все изменения мира проверяются и воспроизводятся из лога.',
+            inside: '6 сущностей LAE + часы мира, 7 узких событий, строгий валидатор (extra=forbid, строгий/мягкий режим, clamp отношений), проекция сцены скрывает чужие предметы.',
+            corpus: '08_РАЗБОР_LAE_ПОЛНЫЙ.md [Р], Тест #5'
+          },
+          {
+            id: 'branches',
+            name: 'branches · Честные ветки',
+            pkg: 'packages/plugin-branches',
+            ext: false,
+            forPlayer: 'Можно в любой момент отмотать историю, пойти другим путём и вернуться назад — ни одна тайна или фоновая запись ИИ из альтернативного будущего не просочится назад.',
+            inside: 'Префиксные хеши веток Pyre (pathHash), контрольные точки (checkpoints) и TaskGuard со счётчиком поколений и AbortController.',
+            corpus: '17_РАЗБОР_PYRE_И_CHASM.md [О], Тест #4'
+          },
+          {
+            id: 'models',
+            name: 'models · Шлюз моделей',
+            pkg: 'packages/plugin-models',
+            ext: false,
+            forPlayer: 'Позволяет подключить любую OpenAI-совместимую модель (OpenRouter, OpenAI, локальную Ollama): сильную для прозы и дешёвую для фоновой работы, с прозрачным учётом цены в долларах.',
+            inside: '2+ слота (writer/worker), стриминг SSE с защитой от обрыва Bun #48008, 1-shot починка JSON (temp=0.2), русская оценка токенов (~2.2 симв./токен).',
+            corpus: '29_СТОИМОСТЬ_И_ЗАДЕРЖКА.md [З], 16_РУССКИЙ_ЯЗЫК.md [Р]'
+          },
+          {
+            id: 'context',
+            name: 'context · Сборщик промпта',
+            pkg: 'packages/plugin-context',
+            ext: false,
+            forPlayer: 'Экономит деньги на облачных моделях (кэш промпта работает стабильно между ходами) и не даёт длинной истории вытеснить важные правила и свежую сцену.',
+            inside: '3 уровня: побайтово неизменный верхний кэш-префикс, квоты 70% / 25-50-25, защита новейшей сводки, управляющие инструкции строго в конце, хук turn:before_prompt.',
+            corpus: '24_СБОРКА_ПРОМПТА_SILLYTAVERN.md [О], 29 [З]'
+          }
+        ]
+      },
+      {
+        title: 'Мозг, память и контент (Волна 2)',
+        items: [
+          {
+            id: 'turn',
+            name: 'turn · Оркестратор хода',
+            pkg: 'packages/plugin-turn',
+            ext: false,
+            forPlayer: 'Текст начинает печататься сразу без пауз, а обновление мира и памяти происходит незаметно следом — с защитой от противоречий и переключения веток.',
+            inside: 'Стрим writer → фоновый worker под TaskGuard → сухая проверка валидатором с 1 починкой → русская замена фактов (AD-5) и запись свидетелей (AD-6).',
+            corpus: '29_СТОИМОСТЬ_И_ЗАДЕРЖКА.md [З], 16 [Р]'
+          },
+          {
+            id: 'lorebook',
+            name: 'lorebook · Лорбук',
+            pkg: 'packages/plugin-lorebook',
+            ext: false,
+            forPlayer: 'Справочник мира автоматически подкладывает нужные статьи, когда в сцене всплывают связанные слова на русском, но прячет секретные статьи от тех, кто их не знает.',
+            inside: 'Русские корни, вторичные ключи (and_any/not_any), 2 позиции (кэш/сцена), ограниченная рекурсия (глубина 3), бюджет токенов, AD-6 viewerFilter до поиска.',
+            corpus: '18_ЛОРБУКИ_SILLYTAVERN.md [О]'
+          },
+          {
+            id: 'memory',
+            name: 'memory · Память и секреты',
+            pkg: 'packages/plugin-memory',
+            ext: false,
+            forPlayer: 'Персонажи помнят давние события и НЕ знают чужих тайн. На общей встрече один NPC может знать секрет, другой подозревать, а третий — ошибаться.',
+            inside: '5 состояний знания (knows/unknown/suspects/false_belief/hides), цепочка sourceHolder, периодические Pyre-сводки и отложенные callback-воспоминания.',
+            corpus: '28_ИЗОЛЯЦИЯ_ЗНАНИЯ.md [О], Тесты #2 и #3'
+          },
+          {
+            id: 'cards',
+            name: 'cards · Карточки PNG/JSON',
+            pkg: 'packages/plugin-cards',
+            ext: false,
+            forPlayer: 'Можно перенести любимых персонажей из SillyTavern (PNG и JSON) вместе с их лорбуком, при этом любые опасные скрипты автоматически вырезаются.',
+            inside: 'Бинарный парсер/писатель PNG tEXt (ccv3/chara) с CRC32 без сторонних библиотек, поддержка v1/v2/v3, санитайзер script/iframe/onerror/regex_scripts.',
+            corpus: '31_CAVEDUCK_HIDDENDOOR.md [З], Тесты #1 и #8'
+          },
+          {
+            id: 'wizard',
+            name: 'wizard · Мастер Миров',
+            pkg: 'packages/plugin-wizard',
+            ext: false,
+            forPlayer: 'Игрок никогда не начинает с пустого экрана: можно за 1 клик запустить один из 3 проработанных миров на русском или описать идею одной фразой.',
+            inside: '3 встроенных мира (Портовый город, Северный рубеж, Станция «Горизонт-7»), генерация мира по 1 фразе через валидатор AD-3, хук wizard:before_commit.',
+            corpus: 'Запрос владельца «без чистого листа» + AD-3'
+          }
+        ]
+      },
+      {
+        title: '«Мир живёт сам» (Волна 3)',
+        items: [
+          {
+            id: 'schedules',
+            name: 'schedules · Расписания и пути',
+            pkg: 'packages/plugin-schedules',
+            ext: false,
+            forPlayer: 'У персонажей есть распорядок дня и встречи («вечером», «через 2 часа»). Они реально идут по дорогам между локациями — их можно перехватить в пути.',
+            inside: 'Словарь русского/английского времени как данные, разбор действий travel(to=..., at=...), поиск маршрута BFS, пошаговые move_actor с откатом по веткам.',
+            corpus: '19_РАЗБОР_CHASM_ДЕЙСТВИЯ.md [О]'
+          },
+          {
+            id: 'simulation',
+            name: 'simulation · Автономия и слухи',
+            pkg: 'packages/plugin-simulation',
+            ext: false,
+            forPlayer: 'Пока время идёт, мир живёт сам за $0: NPC двигают свои цели, конфликтуют, копят карму после неудач и обмениваются слухами (которые могут искажаться), не выдавая личных тайн.',
+            inside: '6 осей личности (дрейф <= ±1) + речевой гид, 6 полос исхода, карма (+2 до +6), лимит 3 NPC и <= 10 тиков, арбитр конфликтов, AD-6 слухи, врезка в промпт.',
+            corpus: '11_РАЗБОР_NARRATIVE_ENGINE.md [О], Тест #6'
+          }
+        ]
+      },
+      {
+        title: 'Оболочка и внешние плагины',
+        items: [
+          {
+            id: 'server',
+            name: 'server · Локальный сервер',
+            pkg: 'packages/plugin-server',
+            ext: false,
+            forPlayer: 'Связывает браузер с ядром, стримит ответы в реальном времени и не содержит внутри HTML (сам интерфейс подключается как отдельный плагин).',
+            inside: 'Bun.serve (idleTimeout 255s), REST + SSE API для ходов, веток, Мастера, карточек, промотки времени и настроек моделей, слот setUiProvider().',
+            corpus: 'AD-2 («даже интерфейс — плагин»)'
+          },
+          {
+            id: 'ui',
+            name: 'ui · Веб-интерфейс (черновик)',
+            pkg: 'packages/plugin-ui',
+            ext: false,
+            forPlayer: 'Текущий рабочий интерфейс для проверки всех функций: лента, часы и промотка времени, ветки, Мастер Миров, импорт карточек и 5 вкладок Режиссёра. В Волне 4 станет красивым и минималистичным.',
+            inside: 'Подключается в server через UiProvider. Ноль внешних CDN, 0 ошибок impeccable detect. В Волне 4 разделится на Чистый режим игрока + скрытый Пульт.',
+            corpus: 'Волна 4 — редизайн по мокапам владельца'
+          },
+          {
+            id: 'dice',
+            name: 'dice · Кубик d20 (внешний)',
+            pkg: 'plugins/dice',
+            ext: true,
+            forPlayer: 'Доказывает на деле, что любой сторонний плагин в папке plugins/ рядом с BestRP.exe подхватывается автоматически и умеет влиять на ход игры.',
+            inside: 'Ноль рантайм-импортов (работает рядом с .exe без node_modules), хук turn:before_prompt, сервис dice, событие dice.rolled.',
+            corpus: 'Проверка архитектуры «Всё — плагин»'
+          }
+        ]
+      }
+    ];
+
+    const TESTS = [
+      { n: 1, title: 'Карточка туда-обратно', pass: true, note: 'PNG/JSON CCv3 + встроенный лорбук без потерь' },
+      { n: 2, title: 'Длинная память', pass: true, note: 'Pyre-сводки, callback-факты, русская замена AD-5' },
+      { n: 3, title: 'Изоляция секретов', pass: true, note: '3 NPC, тайна одному, общая встреча: 0 утечек' },
+      { n: 4, title: 'Честный откат ветки', pass: true, note: '2 реальности + фоновый воркер + 10 переключений: 0 утечек' },
+      { n: 5, title: 'Целостность мира', pass: true, note: '20 злых дельт пойманы валидатором LAE' },
+      { n: 6, title: 'Автономная жизнь', pass: true, note: 'Прыжок 30 дней: $0 LLM, <= 10 тиков, карма, слухи' },
+      { n: 7, title: 'Надёжность и бэкап', pass: false, note: 'Впереди (Волна 5): экспорт мира, автобэкап, краш-тест' },
+      { n: 8, title: 'Безопасность', pass: true, note: 'Вырезание скриптов из карточек, ключи только на сервере' },
+      { n: 9, title: 'Качество прозы (100 ходов)', pass: false, note: 'Впереди: живой прогон с облачной моделью после UI' },
+      { n: 10, title: 'Стоимость и задержка', pass: false, note: 'Впереди: замеры живого кэша и 2-слотового хода' }
+    ];
+
+    let selectedId = 'simulation';
+
+    function renderArchitecture() {
+      const root = document.getElementById('layers-root');
+      root.innerHTML = '';
+      let activeItem = null;
+
+      LAYERS.forEach(function (layer) {
+        const box = document.createElement('div');
+        box.className = 'layer';
+        const head = document.createElement('div');
+        head.className = 'layer-head';
+        head.textContent = layer.title;
+        box.appendChild(head);
+
+        const chips = document.createElement('div');
+        chips.className = 'plugin-chips';
+        layer.items.forEach(function (item) {
+          if (item.id === selectedId) activeItem = item;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip' + (item.id === selectedId ? ' selected' : '');
+          btn.innerHTML = '<span class="dot' + (item.ext ? ' ext' : '') + '"></span><span>' + item.name + '</span>';
+          btn.addEventListener('click', function () {
+            selectedId = item.id;
+            renderArchitecture();
+          });
+          chips.appendChild(btn);
+        });
+        box.appendChild(chips);
+        root.appendChild(box);
+      });
+
+      const insp = document.getElementById('inspector');
+      if (activeItem) {
+        insp.innerHTML =
+          '<div class="insp-kicker">' + (activeItem.ext ? 'Внешний плагин (папка plugins/)' : 'Встроенный модуль ядра/плагин') + '</div>' +
+          '<div class="insp-title">' + activeItem.name + '</div>' +
+          '<div class="insp-pkg">' + activeItem.pkg + '</div>' +
+          '<div class="insp-box"><strong>Что даёт игроку</strong>' + activeItem.forPlayer + '</div>' +
+          '<div class="insp-box"><strong>Как устроено внутри</strong>' + activeItem.inside + '</div>' +
+          '<div class="insp-box"><strong>Опора на исследования</strong>' + activeItem.corpus + '</div>';
+      }
+    }
+
+    function renderTests() {
+      const root = document.getElementById('tests-root');
+      root.innerHTML = TESTS.map(function (t) {
+        return '<div class="test-card' + (t.pass ? ' pass' : '') + '">' +
+          '<div class="test-head"><span>№' + t.n + ' · ' + t.title + '</span>' +
+          '<span class="badge ' + (t.pass ? 'ok' : '') + '">' + (t.pass ? 'Пройден' : 'Впереди') + '</span></div>' +
+          '<div class="test-desc">' + t.note + '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    renderArchitecture();
+    renderTests();
+  </script>
+</body>
+</html>
