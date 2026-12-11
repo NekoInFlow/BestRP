@@ -14,6 +14,11 @@
     "@bestrp/plugin-lorebook": "workspace:*",
     "@bestrp/plugin-cards": "workspace:*",
     "@bestrp/plugin-wizard": "workspace:*",
-    "@bestrp/plugin-turn": "workspace:*"
+    "@bestrp/plugin-turn": "workspace:*",
+    "@bestrp/plugin-schedules": "workspace:*",
+    "@bestrp/plugin-simulation": "workspace:*"
+  },
+  "devDependencies": {
+    "@bestrp/plugin-memory": "workspace:*"
   }
 }

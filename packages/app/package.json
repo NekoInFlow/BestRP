@@ -15,6 +15,8 @@
     "@bestrp/plugin-cards": "workspace:*",
     "@bestrp/plugin-wizard": "workspace:*",
     "@bestrp/plugin-turn": "workspace:*",
+    "@bestrp/plugin-schedules": "workspace:*",
+    "@bestrp/plugin-simulation": "workspace:*",
     "@bestrp/plugin-server": "workspace:*",
     "@bestrp/plugin-ui": "workspace:*"
   }

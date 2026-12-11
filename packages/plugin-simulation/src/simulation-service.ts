@@ -365,7 +365,7 @@ export class SimulationServiceImpl implements SimulationService {
         kind: 'rumor',
         actorIds: [rumor.fromActorId, rumor.toActorId],
         visibility: rumor.distorted ? 'report' : 'hidden',
-        summary: `Слух в «${locName}»: ${fromName} поделился с ${toName} («${rumor.factExcerpt}») — ${rumor.note}`,
+        summary: `Слух в «${locName}»: ${fromName} передал(а) ${toName} («${rumor.factExcerpt}») — ${rumor.note}`,
         surfacedToPlayer: false,
       });
     }
@@ -516,7 +516,11 @@ export class SimulationServiceImpl implements SimulationService {
             if (!fact || fact.lifecycle !== 'active') continue;
 
             // Determine epistemic fidelity along the rumor chain (07 §1 п. 3.1–3.2)
-            const isSecondHand = rec.sourceHolder !== null || rec.epistemicState === 'suspects';
+            const isSecondHand =
+              (rec.sourceHolder !== null &&
+                rec.sourceHolder !== 'self' &&
+                rec.sourceHolder !== 'world_init') ||
+              rec.epistemicState === 'suspects';
             const lowComposure = (speakerProfile?.hex.composure ?? 0) <= -1;
 
             let resultingState: EpistemicState = 'suspects';

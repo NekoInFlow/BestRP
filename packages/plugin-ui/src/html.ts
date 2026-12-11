@@ -250,6 +250,39 @@ export function renderNightChronicleHtml(): string {
       font-size: 14px;
       color: var(--fg);
     }
+    .turn-system {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+      white-space: pre-line;
+    }
+    .time-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .time-controls .btn {
+      justify-content: center;
+      padding: 6px 6px;
+    }
+    .sim-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .sim-bar-fill {
+      height: 100%;
+      background: var(--accent);
+    }
     .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .tag {
       font-size: 12px;
@@ -300,8 +333,8 @@ export function renderNightChronicleHtml(): string {
     .director.hidden { display: none; }
     .dir-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 3px;
       background: var(--bg);
       padding: 3px;
       border-radius: 6px;
@@ -311,11 +344,14 @@ export function renderNightChronicleHtml(): string {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 6px;
+      padding: 6px 2px;
       border-radius: 4px;
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .dir-tab.active { background: var(--surface-2); color: var(--fg); }
 
@@ -446,6 +482,21 @@ export function renderNightChronicleHtml(): string {
       <aside class="sidebar">
         <div>
           <div class="sec-head">
+            <span>Часы и жизнь мира</span>
+            <span id="sidebar-clock">—</span>
+          </div>
+          <p class="notice">
+            Промотка времени двигает NPC по расписанию, цели и слухи за кадром без траты токенов.
+          </p>
+          <div class="time-controls">
+            <button id="wait-1h-btn" type="button" class="btn">+1 ч</button>
+            <button id="wait-4h-btn" type="button" class="btn">+4 ч</button>
+            <button id="wait-morning-btn" type="button" class="btn">До утра</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-head">
             <span>Ветки времени</span>
           </div>
           <div id="branch-list" class="branch-list"></div>
@@ -500,6 +551,7 @@ export function renderNightChronicleHtml(): string {
       <aside id="director-panel" class="director">
         <div class="dir-tabs" role="tablist">
           <button type="button" class="dir-tab active" data-tab="world">Мир</button>
+          <button type="button" class="dir-tab" data-tab="sim">Жизнь</button>
           <button type="button" class="dir-tab" data-tab="lore">Лорбук</button>
           <button type="button" class="dir-tab" data-tab="facts">Факты</button>
           <button type="button" class="dir-tab" data-tab="prompt">Промпт</button>
@@ -528,7 +580,25 @@ export function renderNightChronicleHtml(): string {
                 <button id="dir-move-btn" type="button" class="btn">Перенести</button>
               </div>
             </div>
-            <button id="dir-time-btn" type="button" class="btn">+60 минут к игровым часам</button>
+            <button id="dir-time-btn" type="button" class="btn">+60 минут (живой тик мира)</button>
+          </div>
+        </div>
+
+        <div id="tab-sim" style="display:none;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:0;">
+              <span>Живые NPC и расписание</span>
+              <span id="sim-ticks-badge">0 тиков</span>
+            </div>
+            <div id="dir-sim-npcs" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:0;"><span>Цели, 6 полос и карма</span></div>
+            <div id="dir-sim-goals" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:0;"><span>Хроника за кадром и слухи (AD-6)</span></div>
+            <div id="dir-sim-chronicle" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
         </div>
 
@@ -784,6 +854,10 @@ export function renderNightChronicleHtml(): string {
           art.innerHTML =
             '<div class="turn-meta"><span>Твоё действие · шаг ' + t.seq + '</span></div>' +
             '<div class="turn-user">' + escapeHtml(t.text) + '</div>';
+        } else if (t.role === 'system') {
+          art.innerHTML =
+            '<div class="turn-meta"><span>Хроника мира · шаг ' + t.seq + '</span><span>за кадром · $0</span></div>' +
+            '<div class="turn-system">' + escapeHtml(t.text) + '</div>';
         } else {
           let tagsHtml = '';
           if (t.diceNote) {
@@ -823,9 +897,12 @@ export function renderNightChronicleHtml(): string {
       const hero = ws.actors[ws.playerActorId];
       const loc = ws.locations[hero.locationId];
       const kv = document.getElementById('dir-world-kv');
+      const clockLabel = 'День ' + ws.clock.day + ', ' + pad2(ws.clock.hour) + ':' + pad2(ws.clock.minute);
+      const sidebarClockEl = document.getElementById('sidebar-clock');
+      if (sidebarClockEl) sidebarClockEl.textContent = clockLabel;
       kv.innerHTML =
         kvRow('Локация', loc.name) +
-        kvRow('Часы', 'День ' + ws.clock.day + ', ' + pad2(ws.clock.hour) + ':' + pad2(ws.clock.minute)) +
+        kvRow('Часы', clockLabel) +
         kvRow('Здоровье героя', String(hero.stats.hp)) +
         kvRow('Квест', ws.quests.warehouse_key ? ws.quests.warehouse_key.status : '—');
 
@@ -848,6 +925,55 @@ export function renderNightChronicleHtml(): string {
         if (l.id === hero.locationId) opt.selected = true;
         sel.appendChild(opt);
       });
+
+      // Simulation tab (Wave 3)
+      const sim = state.simulation;
+      const simTicks = document.getElementById('sim-ticks-badge');
+      const simNpcs = document.getElementById('dir-sim-npcs');
+      const simGoals = document.getElementById('dir-sim-goals');
+      const simChron = document.getElementById('dir-sim-chronicle');
+      if (sim && simNpcs && simGoals && simChron) {
+        simTicks.textContent = String(sim.totalTicksRun || 0) + ' тиков';
+        simNpcs.innerHTML = (sim.profiles || []).map(function (p) {
+          const routine = (sim.routines || []).find(function (r) { return r.actorId === p.actorId; });
+          const nextSlots = routine ? routine.slots.map(function (s) { return pad2(s.startHour) + ':00 ' + s.locationId; }).join(' → ') : 'без распорядка';
+          const tierRu = p.tier === 'deep' ? 'активный' : 'фоновый';
+          return '<div class="fact-item">' +
+            '<div class="fact-top"><span>' + escapeHtml(p.actorName) + '</span><span>' + escapeHtml(p.locationName + ' · ' + tierRu) + '</span></div>' +
+            '<div style="color:var(--muted);font-size:12px;">Маршрут: ' + escapeHtml(nextSlots) + '</div>' +
+            (p.voiceCues && p.voiceCues.length ? ('<div style="color:var(--muted);font-size:12px;">' + escapeHtml(p.voiceCues[0]) + '</div>') : '') +
+            '</div>';
+        }).join('') || '<div class="notice">Нет профилей NPC.</div>';
+
+        simGoals.innerHTML = (sim.goals || []).map(function (g) {
+          const pct = Math.min(100, Math.round((g.progress / Math.max(1, g.quota)) * 100));
+          const karmaBadge = g.karma > 0 ? (' · карма +' + g.karma) : '';
+          const statusRu = g.status === 'completed' ? 'выполнена' : (g.progress + '/' + g.quota + karmaBadge);
+          return '<div class="fact-item">' +
+            '<div class="fact-top"><span>' + escapeHtml(g.actorName) + '</span><span>' + escapeHtml(statusRu) + '</span></div>' +
+            '<div>' + escapeHtml(g.title) + '</div>' +
+            '<div class="sim-bar"><div class="sim-bar-fill" style="width:' + pct + '%"></div></div>' +
+            '</div>';
+        }).join('') || '<div class="notice">Активных целей пока нет.</div>';
+
+        const chronItems = (sim.chronicle || []).slice(0, 10).map(function (e) {
+          const c = e.atClock;
+          const timeTag = 'Д' + c.day + ' ' + pad2(c.hour) + ':' + pad2(c.minute);
+          const visTag = e.visibility === 'direct' ? 'видно' : (e.visibility === 'report' ? 'сводка' : 'скрыто');
+          return '<div class="fact-item">' +
+            '<div class="fact-top"><span>' + escapeHtml(timeTag) + '</span><span>' + escapeHtml(visTag) + '</span></div>' +
+            '<div>' + escapeHtml(e.summary) + '</div>' +
+            '</div>';
+        });
+        const rumorItems = (sim.rumors || []).slice(0, 5).map(function (r) {
+          const stRu = r.resultingState === 'false_belief' ? 'искажён' : (r.resultingState === 'suspects' ? 'подозревает' : 'знает');
+          return '<div class="fact-item">' +
+            '<div class="fact-top"><span>Слух: ' + escapeHtml(r.fromActorId + ' → ' + r.toActorId) + '</span><span>' + escapeHtml(stRu) + '</span></div>' +
+            '<div>' + escapeHtml(r.factExcerpt) + '</div>' +
+            '</div>';
+        });
+        simChron.innerHTML = (chronItems.concat(rumorItems)).join('') || '<div class="notice">Нажми «+1 ч» или «+4 ч» слева, чтобы мир прожил время без тебя.</div>';
+      }
 
       // Lorebook tab
       const lList = document.getElementById('dir-lore-list');
@@ -1019,6 +1145,7 @@ export function renderNightChronicleHtml(): string {
           b.classList.toggle('active', b.dataset.tab === activeDirTab);
         });
         document.getElementById('tab-world').style.display = activeDirTab === 'world' ? 'flex' : 'none';
+        document.getElementById('tab-sim').style.display = activeDirTab === 'sim' ? 'flex' : 'none';
         document.getElementById('tab-lore').style.display = activeDirTab === 'lore' ? 'flex' : 'none';
         document.getElementById('tab-facts').style.display = activeDirTab === 'facts' ? 'flex' : 'none';
         document.getElementById('tab-prompt').style.display = activeDirTab === 'prompt' ? 'flex' : 'none';
@@ -1056,17 +1183,47 @@ export function renderNightChronicleHtml(): string {
       await loadBootstrap(state.story.id, state.activeBranchId);
     });
 
-    // Director advance clock +60m
-    document.getElementById('dir-time-btn').addEventListener('click', async function () {
-      await apiJson('/api/stories/' + encodeURIComponent(state.story.id) + '/director/events', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          branchId: state.activeBranchId,
-          events: [{ kind: 'advance_time', minutes: 60, reason: 'Перемотка часов Режиссёром' }],
-        }),
+    // Living world advance helper (Wave 3)
+    async function advanceLivingWorld(payload) {
+      if (!state || streaming) return;
+      const btns = ['wait-1h-btn', 'wait-4h-btn', 'wait-morning-btn', 'dir-time-btn'];
+      btns.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.disabled = true;
       });
-      await loadBootstrap(state.story.id, state.activeBranchId);
+      try {
+        const res = await apiJson('/api/stories/' + encodeURIComponent(state.story.id) + '/world/advance', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(Object.assign({ branchId: state.activeBranchId }, payload)),
+        });
+        if (res.bootstrap) {
+          state = res.bootstrap;
+          renderAll();
+        } else {
+          await loadBootstrap(state.story.id, state.activeBranchId);
+        }
+      } finally {
+        btns.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.disabled = false;
+        });
+      }
+    }
+
+    document.getElementById('wait-1h-btn').addEventListener('click', function () {
+      advanceLivingWorld({ minutes: 60, reason: 'Игрок выждал 1 час' });
+    });
+    document.getElementById('wait-4h-btn').addEventListener('click', function () {
+      advanceLivingWorld({ minutes: 240, reason: 'Игрок выждал 4 часа' });
+    });
+    document.getElementById('wait-morning-btn').addEventListener('click', function () {
+      advanceLivingWorld({ untilHour: 8, reason: 'Игрок дождался утра' });
+    });
+
+    // Director advance clock +60m (runs full living simulation tick!)
+    document.getElementById('dir-time-btn').addEventListener('click', function () {
+      advanceLivingWorld({ minutes: 60, reason: 'Перемотка часов Режиссёром (+60 мин)' });
     });
 
     // Director add fact

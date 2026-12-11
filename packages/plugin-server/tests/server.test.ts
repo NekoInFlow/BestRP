@@ -6,6 +6,9 @@ import { createWorldPlugin } from '@bestrp/plugin-world';
 import { createBranchesPlugin } from '@bestrp/plugin-branches';
 import { createModelsPlugin } from '@bestrp/plugin-models';
 import { createContextPlugin } from '@bestrp/plugin-context';
+import { createMemoryPlugin } from '@bestrp/plugin-memory';
+import { createSchedulesPlugin } from '@bestrp/plugin-schedules';
+import { createSimulationPlugin } from '@bestrp/plugin-simulation';
 import { createServerPlugin, type ServerService } from '../src/index';
 
 const runtimes: EngineRuntime[] = [];
@@ -19,6 +22,9 @@ async function bootTestServer() {
   await runtime.register(createBranchesPlugin());
   await runtime.register(createModelsPlugin());
   await runtime.register(createContextPlugin());
+  await runtime.register(createMemoryPlugin());
+  await runtime.register(createSchedulesPlugin());
+  await runtime.register(createSimulationPlugin());
   await runtime.register(
     createServerPlugin({
       port: 0,
@@ -178,5 +184,43 @@ describe('plugin:server — HTTP/SSE API, Port City bootstrap, branches, Directo
     const bootAfter = JSON.parse(bootAfterRaw);
     expect(bootAfter.modelSlots.writer.hasApiKey).toBe(true);
     expect(bootAfter.modelSlots.writer.model).toBe('gpt-4o-mini');
+  });
+
+  test('Wave 3 HTTP API: /world/advance advances clock, moves NPCs, records off-screen feed entry with $0 LLM cost', async () => {
+    const { baseUrl } = await bootTestServer();
+    const boot = (await (await fetch(`${baseUrl}/api/bootstrap`)).json()) as {
+      story: { id: string };
+      activeBranchId: string;
+      simulation: { profiles: unknown[] };
+    };
+    expect(boot.simulation).toBeDefined();
+    expect(boot.simulation.profiles.length).toBeGreaterThanOrEqual(3);
+
+    const advRes = await fetch(`${baseUrl}/api/stories/${boot.story.id}/world/advance`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ branchId: boot.activeBranchId, minutes: 120, reason: 'HTTP тест перемотки' }),
+    });
+    expect(advRes.status).toBe(200);
+    const advJson = (await advRes.json()) as {
+      ok: boolean;
+      result: { llmCalls: number; costUsd: number; moves: unknown[] };
+      bootstrap: { turns: Array<{ role: string }> };
+    };
+    expect(advJson.ok).toBe(true);
+    expect(advJson.result.llmCalls).toBe(0);
+    expect(advJson.result.costUsd).toBe(0);
+    expect(advJson.result.moves.length).toBeGreaterThan(0);
+    expect(advJson.bootstrap.turns.some((t) => t.role === 'system')).toBe(true);
+
+    const simRes = (await (
+      await fetch(`${baseUrl}/api/stories/${boot.story.id}/simulation?branchId=${boot.activeBranchId}`)
+    ).json()) as {
+      ok: boolean;
+      simulation: { totalTicksRun: number; chronicle: unknown[] };
+    };
+    expect(simRes.ok).toBe(true);
+    expect(simRes.simulation.totalTicksRun).toBeGreaterThan(0);
+    expect(simRes.simulation.chronicle.length).toBeGreaterThan(0);
   });
 });

@@ -11,6 +11,8 @@ import { createMemoryPlugin } from '@bestrp/plugin-memory';
 import { createCardsPlugin } from '@bestrp/plugin-cards';
 import { createWizardPlugin } from '@bestrp/plugin-wizard';
 import { createTurnPlugin } from '@bestrp/plugin-turn';
+import { createSchedulesPlugin } from '@bestrp/plugin-schedules';
+import { createSimulationPlugin } from '@bestrp/plugin-simulation';
 import { createServerPlugin, type ServerService } from '@bestrp/plugin-server';
 import { createUiPlugin } from '@bestrp/plugin-ui';
 
@@ -36,6 +38,8 @@ export async function startApp(options: { port?: number; dbPath?: string; plugin
   await runtime.register(createCardsPlugin());
   await runtime.register(createWizardPlugin());
   await runtime.register(createTurnPlugin());
+  await runtime.register(createSchedulesPlugin());
+  await runtime.register(createSimulationPlugin());
   await runtime.register(
     createServerPlugin({
       port,

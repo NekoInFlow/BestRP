@@ -7,6 +7,7 @@ import type { CardsService } from '@bestrp/plugin-cards';
 import type { WizardService } from '@bestrp/plugin-wizard';
 import type { ModelService } from '@bestrp/plugin-models';
 import type { TurnService } from '@bestrp/plugin-turn';
+import type { SimulationService } from '@bestrp/plugin-simulation';
 import {
   buildStateProjection,
   type ValidationMode,
@@ -155,6 +156,16 @@ export class BunServerService implements ServerService {
       branchId: main.id,
       content: 'Мария прячет старый ключ от погреба за дубовой бочкой и не доверяет советнику Вельду',
       factType: 'character',
+      trustLevel: 'witnessed',
+      isPublic: false,
+      knowledge: [{ holderId: 'maria', epistemicState: 'hides', sourceHolder: 'self' }],
+    });
+
+    this.deps.db.addFact({
+      storyId: story.id,
+      branchId: main.id,
+      content: 'Этой ночью к северному причалу должна подойти торговая шхуна без ходовых огней',
+      factType: 'event',
       trustLevel: 'witnessed',
       isPublic: false,
       knowledge: [{ holderId: 'maria', epistemicState: 'knows', sourceHolder: 'self' }],
@@ -456,6 +467,73 @@ export class BunServerService implements ServerService {
             reason: body.reason ?? 'Отменено Режиссёром',
           });
           return jsonResponse({ ok: true, facts: this.listDirectorFacts(storyId, branchId) });
+        }
+
+        if (req.method === 'GET' && rest === 'simulation') {
+          const sim = this.deps.scope.optional<SimulationService>('simulation');
+          if (!sim) return jsonResponse({ error: 'Simulation plugin is not mounted' }, 503);
+          const branchId =
+            url.searchParams.get('branchId') ??
+            this.deps.branches.getActiveBranchId(storyId) ??
+            this.deps.db.getMainBranch(storyId)!.id;
+          return jsonResponse({ ok: true, simulation: sim.getSnapshot(storyId, branchId) });
+        }
+
+        if (req.method === 'POST' && rest === 'world/advance') {
+          const sim = this.deps.scope.optional<SimulationService>('simulation');
+          if (!sim) return jsonResponse({ error: 'Simulation plugin is not mounted' }, 503);
+          const body = (await req.json().catch(() => ({}))) as {
+            branchId?: string;
+            minutes?: number;
+            untilHour?: number;
+            reason?: string;
+          };
+          const branchId =
+            body.branchId ??
+            this.deps.branches.getActiveBranchId(storyId) ??
+            this.deps.db.getMainBranch(storyId)!.id;
+
+          let minutes = typeof body.minutes === 'number' && Number.isFinite(body.minutes) ? body.minutes : 60;
+          if (typeof body.untilHour === 'number' && Number.isFinite(body.untilHour)) {
+            const currentClock = this.deps.world.getWorldState(storyId, branchId).clock;
+            const nowMinOfDay = currentClock.hour * 60 + currentClock.minute;
+            const targetMinOfDay = Math.max(0, Math.min(23, Math.floor(body.untilHour))) * 60;
+            minutes = targetMinOfDay > nowMinOfDay ? targetMinOfDay - nowMinOfDay : 24 * 60 - nowMinOfDay + targetMinOfDay;
+          }
+
+          const result = await sim.advanceWorld(storyId, branchId, Math.max(1, Math.round(minutes)), {
+            reason: body.reason,
+          });
+
+          const visibleLines = result.newEvents
+            .filter((e) => e.visibility === 'direct' || e.visibility === 'report')
+            .slice(-4)
+            .map((e) => '• ' + e.summary);
+          const pad = (n: number) => String(n).padStart(2, '0');
+          const header = `Прошло времени: +${result.elapsedMinutes} мин (День ${result.currentClock.day}, ${pad(result.currentClock.hour)}:${pad(result.currentClock.minute)}).`;
+          const feedText =
+            visibleLines.length > 0
+              ? `${header}\n${visibleLines.join('\n')}`
+              : `${header}\nМир спокойно живёт своей жизнью за кадром.`;
+
+          this.deps.db.appendEvent({
+            storyId,
+            branchId,
+            kind: 'narrative',
+            actorId: null,
+            payload: {
+              role: 'system',
+              text: feedText,
+              mode: 'demo',
+              costUsd: 0,
+            } satisfies NarrativeTurnPayload,
+          });
+
+          return jsonResponse({
+            ok: true,
+            result,
+            bootstrap: this.buildBootstrapPayload(storyId, branchId),
+          });
         }
       }
 
@@ -759,6 +837,7 @@ export class BunServerService implements ServerService {
     const facts = this.listDirectorFacts(story.id, activeBranchId);
     const lorebook = this.deps.scope.optional<LorebookService>('lorebook');
     const wizard = this.deps.scope.optional<WizardService>('wizard');
+    const simulation = this.deps.scope.optional<SimulationService>('simulation');
 
     return {
       story,
@@ -771,6 +850,7 @@ export class BunServerService implements ServerService {
       facts,
       loreEntries: lorebook ? lorebook.listEntries(story.id, activeBranchId) : [],
       wizardPresets: wizard ? wizard.listPresets() : [],
+      simulation: simulation ? simulation.getSnapshot(story.id, activeBranchId) : null,
       validatorMode: this.validatorMode,
       plugins: this.options.getPluginRecords ? this.options.getPluginRecords() : [],
       modelSlots: {

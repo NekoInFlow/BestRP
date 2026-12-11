@@ -158,8 +158,8 @@ export class WizardServiceImpl implements WizardService {
           !f.isPublic && f.holders
             ? f.holders.map((h) => ({
                 holderId: h,
-                epistemicState: 'knows' as const,
-                sourceHolder: 'world_init',
+                epistemicState: 'hides' as const,
+                sourceHolder: 'self',
               }))
             : undefined,
       });
