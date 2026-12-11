@@ -3,6 +3,7 @@ import type { DbService, FactRecord } from '@bestrp/plugin-db';
 import type { BranchService } from '@bestrp/plugin-branches';
 import type { CompiledPrompt, ContextService, PromptBlockBreakdown } from '@bestrp/plugin-context';
 import type { ModelService } from '@bestrp/plugin-models';
+import type { TurnService } from '@bestrp/plugin-turn';
 import {
   buildStateProjection,
   type ValidationMode,
@@ -360,7 +361,74 @@ export class BunServerService implements ServerService {
       this.deps.branches.getActiveBranchId(storyId) ??
       this.deps.db.getMainBranch(storyId)!.id;
 
-    // Persist user action in append-only event log
+    const writerSlot = this.deps.models.getSlotConfig('writer');
+    const useCloud = Boolean(writerSlot?.hasApiKey);
+    const turnService = this.deps.scope.optional<TurnService>('turn');
+
+    // Step 2.1: When cloud model + plugin:turn are active, use real 2-slot streaming (Writer + Worker)
+    if (useCloud && turnService) {
+      const encoder = new TextEncoder();
+      const recentHistory = this.extractNarrativeTurns(storyId, branchId).map((t) => ({
+        role: t.role,
+        content: t.text,
+      }));
+      const sse = new ReadableStream({
+        start: async (controller) => {
+          const send = (event: string, data: unknown) => {
+            controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+          };
+          try {
+            const turnRes = await turnService.executeTurn({
+              storyId,
+              branchId,
+              action,
+              systemMain: PORT_CITY_SYSTEM_MAIN,
+              worldInfoBefore: PORT_CITY_LORE_BEFORE,
+              characterCards: PORT_CITY_CHARACTERS,
+              recentHistory: [...recentHistory, { role: 'user', content: action }],
+              validatorMode: this.validatorMode,
+              rollDice: body.rollDice,
+              signal,
+              onDelta(chunk) {
+                send('delta', { text: chunk });
+              },
+            });
+
+            if (turnRes.diceNote) {
+              send('dice', { line: turnRes.diceNote });
+            }
+            this.lastPromptMeta = {
+              immutablePrefixHash: turnRes.compiledPrompt.immutablePrefixHash,
+              totalTokens: turnRes.compiledPrompt.totalTokens,
+              availableBudget: turnRes.compiledPrompt.availableBudget,
+              breakdown: turnRes.compiledPrompt.breakdown,
+            };
+
+            const workerOutcome = await turnRes.workerPromise;
+            send('done', {
+              bootstrap: this.buildBootstrapPayload(storyId, branchId),
+              validationOk: workerOutcome.status === 'committed' && workerOutcome.errors.length === 0,
+              validationErrors: workerOutcome.errors,
+              validationWarnings: workerOutcome.warnings,
+              workerStatus: workerOutcome.status,
+            });
+          } catch (err) {
+            send('error', { message: err instanceof Error ? err.message : String(err) });
+          } finally {
+            controller.close();
+          }
+        },
+      });
+      return new Response(sse, {
+        status: 200,
+        headers: {
+          'content-type': 'text/event-stream; charset=utf-8',
+          'cache-control': 'no-cache',
+        },
+      });
+    }
+
+    // Persist user action in append-only event log (demo fallback path)
     this.deps.db.appendEvent({
       storyId,
       branchId,
@@ -416,8 +484,6 @@ export class BunServerService implements ServerService {
       .map((m) => m.content)
       .find((c) => c.includes('[Бросок d'));
 
-    const writerSlot = this.deps.models.getSlotConfig('writer');
-    const useCloud = Boolean(writerSlot?.hasApiKey);
     const guard = this.deps.branches.createTaskGuard(storyId, branchId);
 
     const encoder = new TextEncoder();

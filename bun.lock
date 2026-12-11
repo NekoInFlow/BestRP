@@ -19,6 +19,7 @@
         "@bestrp/plugin-db": "workspace:*",
         "@bestrp/plugin-models": "workspace:*",
         "@bestrp/plugin-server": "workspace:*",
+        "@bestrp/plugin-turn": "workspace:*",
         "@bestrp/plugin-ui": "workspace:*",
         "@bestrp/plugin-world": "workspace:*",
       },
@@ -71,6 +72,19 @@
         "@bestrp/plugin-context": "workspace:*",
         "@bestrp/plugin-db": "workspace:*",
         "@bestrp/plugin-models": "workspace:*",
+        "@bestrp/plugin-turn": "workspace:*",
+        "@bestrp/plugin-world": "workspace:*",
+      },
+    },
+    "packages/plugin-turn": {
+      "name": "@bestrp/plugin-turn",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+        "@bestrp/plugin-branches": "workspace:*",
+        "@bestrp/plugin-context": "workspace:*",
+        "@bestrp/plugin-db": "workspace:*",
+        "@bestrp/plugin-models": "workspace:*",
         "@bestrp/plugin-world": "workspace:*",
       },
     },
@@ -112,6 +126,8 @@
     "@bestrp/plugin-models": ["@bestrp/plugin-models@workspace:packages/plugin-models"],
 
     "@bestrp/plugin-server": ["@bestrp/plugin-server@workspace:packages/plugin-server"],
+
+    "@bestrp/plugin-turn": ["@bestrp/plugin-turn@workspace:packages/plugin-turn"],
 
     "@bestrp/plugin-ui": ["@bestrp/plugin-ui@workspace:packages/plugin-ui"],
 
