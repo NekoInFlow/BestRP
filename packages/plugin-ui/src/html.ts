@@ -300,7 +300,7 @@ export function renderNightChronicleHtml(): string {
     .director.hidden { display: none; }
     .dir-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       background: var(--bg);
       padding: 3px;
@@ -399,6 +399,20 @@ export function renderNightChronicleHtml(): string {
       font-size: 12px;
       color: var(--muted);
     }
+    .preset-card {
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--fg);
+    }
+    .preset-card:hover { border-color: var(--accent); background: var(--surface-2); }
+    .preset-meta { font-size: 12px; color: var(--muted); }
     svg.ico {
       width: 14px;
       height: 14px;
@@ -416,13 +430,15 @@ export function renderNightChronicleHtml(): string {
     <header class="topbar">
       <div class="brand">
         <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span id="story-title">Портовый город</span>
+        <select id="world-select" class="select" style="width:auto;min-width:170px;padding:4px 8px;font-weight:600;" aria-label="Выбор мира"></select>
         <span id="world-pill" class="world-pill">Загрузка...</span>
       </div>
       <div class="top-actions">
         <span id="mode-pill" class="world-pill">Демо-режим (без API-ключа)</span>
-        <button id="toggle-director-btn" type="button" class="btn active">Пульт Режиссёра</button>
-        <button id="open-models-btn" type="button" class="btn">Настройки моделей</button>
+        <button id="open-wizard-btn" type="button" class="btn primary">+ Мастер Миров</button>
+        <button id="open-cards-btn" type="button" class="btn">Импорт карточки</button>
+        <button id="toggle-director-btn" type="button" class="btn active">Режиссёр</button>
+        <button id="open-models-btn" type="button" class="btn">Модели</button>
       </div>
     </header>
 
@@ -484,6 +500,7 @@ export function renderNightChronicleHtml(): string {
       <aside id="director-panel" class="director">
         <div class="dir-tabs" role="tablist">
           <button type="button" class="dir-tab active" data-tab="world">Мир</button>
+          <button type="button" class="dir-tab" data-tab="lore">Лорбук</button>
           <button type="button" class="dir-tab" data-tab="facts">Факты</button>
           <button type="button" class="dir-tab" data-tab="prompt">Промпт</button>
         </div>
@@ -515,6 +532,23 @@ export function renderNightChronicleHtml(): string {
           </div>
         </div>
 
+        <div id="tab-lore" style="display:none;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:0;"><span>Новая запись лорбука</span></div>
+            <input id="new-lore-title" class="input" type="text" placeholder="Название записи..." />
+            <input id="new-lore-keys" class="input" type="text" placeholder="Ключевые слова через запятую (напр.: маяк, туман)" />
+            <input id="new-lore-content" class="input" type="text" placeholder="Текст лора..." />
+            <div class="inline-form" style="margin-top:0;">
+              <select id="new-lore-pos" class="select">
+                <option value="after">По триггеру (ближе к сцене)</option>
+                <option value="before">Фон мира (в вечный кэш)</option>
+              </select>
+              <button id="add-lore-btn" type="button" class="btn primary">Добавить</button>
+            </div>
+          </div>
+          <div id="dir-lore-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
         <div id="tab-facts" style="display:none;flex-direction:column;gap:10px;">
           <div class="card">
             <div class="sec-head" style="margin-bottom:0;"><span>Добавить факт / секрет (AD-6)</span></div>
@@ -539,6 +573,51 @@ export function renderNightChronicleHtml(): string {
           <div id="dir-prompt-blocks" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
       </aside>
+    </div>
+  </div>
+
+  <!-- AI World Wizard modal -->
+  <div id="wizard-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wizard-modal-title">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-head">
+        <span id="wizard-modal-title">AI-Мастер Миров — без чистого листа</span>
+        <button id="close-wizard-btn" type="button" class="btn">Закрыть</button>
+      </div>
+      <div class="field">
+        <label for="wiz-hero">Имя твоего героя</label>
+        <input id="wiz-hero" class="input" type="text" value="Герой" placeholder="Имя героя..." />
+      </div>
+      <div class="field">
+        <label for="wiz-idea">Создать свой мир из 1 фразы идеи (ИИ при наличии ключа или автосборка)</label>
+        <div class="inline-form" style="margin-top:2px;">
+          <input id="wiz-idea" class="input" type="text" placeholder="Например: Нуарный город часовщиков, где остановились все часы..." />
+          <button id="wiz-idea-btn" type="button" class="btn primary">Собрать мир</button>
+        </div>
+      </div>
+      <div class="sec-head" style="margin-bottom:0;"><span>Или запусти готовый проработанный пресет (карта + жители + лорбук + тайны)</span></div>
+      <div id="wiz-presets" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="wiz-status" class="notice" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Character Card Import modal -->
+  <div id="cards-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cards-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="cards-modal-title">Импорт карточки PNG v2 / CCv3 / JSON</span>
+        <button id="close-cards-btn" type="button" class="btn">Закрыть</button>
+      </div>
+      <p class="notice">
+        Поддерживаются карточки из SillyTavern (PNG и JSON). Встроенные скрипты автоматически вырезаются (Тест №8), а встроенный лорбук переносится в этот мир.
+      </p>
+      <div class="field">
+        <label for="card-file">Выберите файл карточки (.png или .json)</label>
+        <input id="card-file" class="input" type="file" accept=".png,.json" />
+      </div>
+      <div id="card-status" class="notice" style="display:none;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="import-card-btn" type="button" class="btn primary">Импортировать в мир</button>
+      </div>
     </div>
   </div>
 
@@ -607,7 +686,15 @@ export function renderNightChronicleHtml(): string {
       const proj = state.projection;
       const clockStr = 'День ' + ws.clock.day + ', ' + pad2(ws.clock.hour) + ':' + pad2(ws.clock.minute);
 
-      document.getElementById('story-title').textContent = state.story.title;
+      const worldSel = document.getElementById('world-select');
+      worldSel.innerHTML = '';
+      (state.stories || [state.story]).forEach(function (st) {
+        const opt = document.createElement('option');
+        opt.value = st.id;
+        opt.textContent = st.title;
+        if (st.id === state.story.id) opt.selected = true;
+        worldSel.appendChild(opt);
+      });
       document.getElementById('world-pill').innerHTML =
         clockStr + ' · <strong>' + escapeHtml(proj.location.name) + '</strong>';
 
@@ -760,6 +847,21 @@ export function renderNightChronicleHtml(): string {
         opt.textContent = l.name + ' (' + l.id + ')';
         if (l.id === hero.locationId) opt.selected = true;
         sel.appendChild(opt);
+      });
+
+      // Lorebook tab
+      const lList = document.getElementById('dir-lore-list');
+      lList.innerHTML = '';
+      (state.loreEntries || []).forEach(function (entry) {
+        const div = document.createElement('div');
+        div.className = 'fact-item';
+        const posLabel = entry.constant ? 'Постоянный фон (кэш)' : (entry.position === 'before' ? 'Фон (кэш)' : 'Триггер (сцена)');
+        const secLabel = (entry.viewerFilter && entry.viewerFilter.length > 0) ? (' · Секрет: ' + entry.viewerFilter.join(', ')) : '';
+        div.innerHTML =
+          '<div class="fact-top"><span>' + escapeHtml(entry.title) + '</span><span>' + escapeHtml(posLabel + secLabel) + '</span></div>' +
+          '<div style="color:var(--muted);">Ключи: ' + escapeHtml((entry.keys || []).join(', ') || 'всегда') + '</div>' +
+          '<div>' + escapeHtml(entry.content) + '</div>';
+        lList.appendChild(div);
       });
 
       // Facts tab
@@ -917,6 +1019,7 @@ export function renderNightChronicleHtml(): string {
           b.classList.toggle('active', b.dataset.tab === activeDirTab);
         });
         document.getElementById('tab-world').style.display = activeDirTab === 'world' ? 'flex' : 'none';
+        document.getElementById('tab-lore').style.display = activeDirTab === 'lore' ? 'flex' : 'none';
         document.getElementById('tab-facts').style.display = activeDirTab === 'facts' ? 'flex' : 'none';
         document.getElementById('tab-prompt').style.display = activeDirTab === 'prompt' ? 'flex' : 'none';
       });
@@ -984,6 +1087,138 @@ export function renderNightChronicleHtml(): string {
       });
       inp.value = '';
       await loadBootstrap(state.story.id, state.activeBranchId);
+    });
+
+    // Multi-world switcher
+    document.getElementById('world-select').addEventListener('change', async function () {
+      if (streaming) return;
+      await loadBootstrap(this.value);
+    });
+
+    // Director add lorebook entry
+    document.getElementById('add-lore-btn').addEventListener('click', async function () {
+      const title = document.getElementById('new-lore-title').value.trim();
+      const keysRaw = document.getElementById('new-lore-keys').value.trim();
+      const content = document.getElementById('new-lore-content').value.trim();
+      const position = document.getElementById('new-lore-pos').value;
+      if (!content) return;
+      const keys = keysRaw ? keysRaw.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
+      await apiJson('/api/stories/' + encodeURIComponent(state.story.id) + '/director/lore', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          branchId: state.activeBranchId,
+          title: title || 'Запись лорбука',
+          keys: keys,
+          content: content,
+          position: position,
+          constant: keys.length === 0,
+        }),
+      });
+      document.getElementById('new-lore-title').value = '';
+      document.getElementById('new-lore-keys').value = '';
+      document.getElementById('new-lore-content').value = '';
+      await loadBootstrap(state.story.id, state.activeBranchId);
+    });
+
+    // AI World Wizard modal
+    function renderWizardPresets() {
+      const box = document.getElementById('wiz-presets');
+      box.innerHTML = '';
+      (state.wizardPresets || []).forEach(function (p) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-card';
+        btn.innerHTML =
+          '<div style="display:flex;justify-content:space-between;gap:8px;"><strong>' + escapeHtml(p.title) + '</strong><span class="preset-meta">' + escapeHtml(p.genre) + '</span></div>' +
+          '<div class="preset-meta">' + escapeHtml(p.tagline) + ' (' + p.locationsCount + ' лок., ' + p.actorsCount + ' жит.)</div>';
+        btn.addEventListener('click', async function () {
+          const stEl = document.getElementById('wiz-status');
+          stEl.style.display = 'block';
+          stEl.textContent = 'Собираю мир «' + p.title + '»...';
+          const res = await apiJson('/api/wizard/preset', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ presetId: p.id, heroName: document.getElementById('wiz-hero').value.trim() }),
+          });
+          state = res.bootstrap;
+          stEl.style.display = 'none';
+          document.getElementById('wizard-modal').classList.remove('open');
+          renderAll();
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    document.getElementById('open-wizard-btn').addEventListener('click', function () {
+      renderWizardPresets();
+      document.getElementById('wizard-modal').classList.add('open');
+    });
+    document.getElementById('close-wizard-btn').addEventListener('click', function () {
+      document.getElementById('wizard-modal').classList.remove('open');
+    });
+    document.getElementById('wiz-idea-btn').addEventListener('click', async function () {
+      const idea = document.getElementById('wiz-idea').value.trim();
+      if (!idea) return;
+      const stEl = document.getElementById('wiz-status');
+      stEl.style.display = 'block';
+      stEl.textContent = 'Мастер Миров собирает локации, жителей, лорбук и тайны...';
+      try {
+        const res = await apiJson('/api/wizard/idea', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ idea: idea, heroName: document.getElementById('wiz-hero').value.trim() }),
+        });
+        state = res.bootstrap;
+        document.getElementById('wiz-idea').value = '';
+        stEl.style.display = 'none';
+        document.getElementById('wizard-modal').classList.remove('open');
+        renderAll();
+      } catch (err) {
+        stEl.textContent = 'Ошибка: ' + err.message;
+      }
+    });
+
+    // Character Card Import modal
+    document.getElementById('open-cards-btn').addEventListener('click', function () {
+      document.getElementById('card-status').style.display = 'none';
+      document.getElementById('cards-modal').classList.add('open');
+    });
+    document.getElementById('close-cards-btn').addEventListener('click', function () {
+      document.getElementById('cards-modal').classList.remove('open');
+    });
+    document.getElementById('import-card-btn').addEventListener('click', async function () {
+      const fileInput = document.getElementById('card-file');
+      const file = fileInput.files && fileInput.files[0];
+      const stEl = document.getElementById('card-status');
+      if (!file) {
+        stEl.style.display = 'block';
+        stEl.textContent = 'Выберите .png или .json файл карточки.';
+        return;
+      }
+      stEl.style.display = 'block';
+      stEl.textContent = 'Проверяю и очищаю карточку...';
+      try {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        const b64 = btoa(bin);
+        const res = await apiJson('/api/stories/' + encodeURIComponent(state.story.id) + '/cards/import', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            branchId: state.activeBranchId,
+            filename: file.name,
+            base64Data: b64,
+          }),
+        });
+        state = res.bootstrap;
+        stEl.textContent = 'Импортирован персонаж «' + res.summary.name + '» (записей лорбука: ' + res.summary.lorebookEntriesImported + (res.warnings.length ? (', вырезано скриптов: ' + res.warnings.length) : '') + ').';
+        renderAll();
+      } catch (err) {
+        stEl.textContent = 'Ошибка импорта: ' + err.message;
+      }
     });
 
     // Models modal

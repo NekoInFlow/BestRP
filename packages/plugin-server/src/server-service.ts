@@ -2,6 +2,9 @@ import type { PluginScope } from '@bestrp/core';
 import type { DbService, FactRecord } from '@bestrp/plugin-db';
 import type { BranchService } from '@bestrp/plugin-branches';
 import type { CompiledPrompt, ContextService, PromptBlockBreakdown } from '@bestrp/plugin-context';
+import type { LorebookService, LoreEntry } from '@bestrp/plugin-lorebook';
+import type { CardsService } from '@bestrp/plugin-cards';
+import type { WizardService } from '@bestrp/plugin-wizard';
 import type { ModelService } from '@bestrp/plugin-models';
 import type { TurnService } from '@bestrp/plugin-turn';
 import {
@@ -226,6 +229,40 @@ export class BunServerService implements ServerService {
         return jsonResponse({ ok: true, validatorMode: this.validatorMode });
       }
 
+      if (req.method === 'POST' && pathname === '/api/wizard/preset') {
+        const wizard = this.deps.scope.optional<WizardService>('wizard');
+        if (!wizard) return jsonResponse({ error: 'Wizard plugin is not mounted' }, 503);
+        const body = (await req.json()) as { presetId?: string; customTitle?: string; heroName?: string };
+        const created = await wizard.createFromPreset({
+          presetId: body.presetId ?? 'noir-port',
+          customTitle: body.customTitle,
+          heroName: body.heroName,
+        });
+        return jsonResponse({
+          ok: true,
+          created,
+          bootstrap: this.buildBootstrapPayload(created.storyId, created.branchId),
+        });
+      }
+
+      if (req.method === 'POST' && pathname === '/api/wizard/idea') {
+        const wizard = this.deps.scope.optional<WizardService>('wizard');
+        if (!wizard) return jsonResponse({ error: 'Wizard plugin is not mounted' }, 503);
+        const body = (await req.json()) as { idea?: string; heroName?: string };
+        if (!body.idea || !body.idea.trim()) {
+          return jsonResponse({ error: 'idea is required' }, 400);
+        }
+        const created = await wizard.generateFromIdea({
+          idea: body.idea.trim(),
+          heroName: body.heroName,
+        });
+        return jsonResponse({
+          ok: true,
+          created,
+          bootstrap: this.buildBootstrapPayload(created.storyId, created.branchId),
+        });
+      }
+
       // Story-scoped endpoints: /api/stories/:storyId/...
       const storyMatch = pathname.match(/^\/api\/stories\/([^/]+)\/(.+)$/);
       if (storyMatch) {
@@ -320,6 +357,89 @@ export class BunServerService implements ServerService {
           return jsonResponse({ ok: true, fact, facts: this.listDirectorFacts(storyId, branchId) });
         }
 
+        if (req.method === 'POST' && rest === 'cards/import') {
+          const cards = this.deps.scope.optional<CardsService>('cards');
+          if (!cards) return jsonResponse({ error: 'Cards plugin is not mounted' }, 503);
+          const body = (await req.json()) as {
+            branchId?: string;
+            filename?: string;
+            base64Data?: string;
+            rawJson?: string;
+          };
+          const branchId =
+            body.branchId ??
+            this.deps.branches.getActiveBranchId(storyId) ??
+            this.deps.db.getMainBranch(storyId)!.id;
+
+          let parsed;
+          if (body.base64Data && (body.filename?.toLowerCase().endsWith('.png') ?? false)) {
+            const bytes = new Uint8Array(Buffer.from(body.base64Data, 'base64'));
+            parsed = cards.parsePng(bytes);
+          } else if (body.rawJson) {
+            parsed = cards.parseJson(body.rawJson);
+          } else if (body.base64Data) {
+            const text = Buffer.from(body.base64Data, 'base64').toString('utf8');
+            parsed = cards.parseJson(text);
+          } else {
+            return jsonResponse({ error: 'Provide rawJson or base64Data' }, 400);
+          }
+
+          const summary = cards.importIntoStory(storyId, branchId, parsed.card);
+          this.deps.db.addFact({
+            storyId,
+            branchId,
+            content: `Персонаж «${summary.name}»: ${summary.description.slice(0, 320)}`,
+            factType: 'character',
+            trustLevel: 'canon',
+            isPublic: true,
+          });
+
+          return jsonResponse({
+            ok: true,
+            summary,
+            warnings: parsed.warnings,
+            bootstrap: this.buildBootstrapPayload(storyId, branchId),
+          });
+        }
+
+        if (req.method === 'POST' && rest === 'director/lore') {
+          const lorebook = this.deps.scope.optional<LorebookService>('lorebook');
+          if (!lorebook) return jsonResponse({ error: 'Lorebook plugin is not mounted' }, 503);
+          const body = (await req.json()) as {
+            branchId?: string;
+            title?: string;
+            keys?: string[];
+            content?: string;
+            position?: 'before' | 'after';
+            constant?: boolean;
+            viewerFilter?: string[];
+          };
+          const branchId =
+            body.branchId ??
+            this.deps.branches.getActiveBranchId(storyId) ??
+            this.deps.db.getMainBranch(storyId)!.id;
+          if (!body.content || !body.content.trim()) {
+            return jsonResponse({ error: 'content is required' }, 400);
+          }
+
+          const entry: LoreEntry = {
+            id: `dir_lore_${crypto.randomUUID().slice(0, 8)}`,
+            title: body.title?.trim() || 'Запись лорбука',
+            keys: Array.isArray(body.keys) ? body.keys.filter(Boolean) : [],
+            content: body.content.trim(),
+            position: body.position === 'before' ? 'before' : 'after',
+            constant: Boolean(body.constant),
+            order: 70,
+            viewerFilter: body.viewerFilter && body.viewerFilter.length > 0 ? body.viewerFilter : undefined,
+          };
+          lorebook.upsertEntry(storyId, branchId, entry);
+          return jsonResponse({
+            ok: true,
+            entry,
+            loreEntries: lorebook.listEntries(storyId, branchId),
+          });
+        }
+
         const invMatch = rest.match(/^director\/facts\/([^/]+)\/invalidate$/);
         if (req.method === 'POST' && invMatch) {
           const factId = decodeURIComponent(invMatch[1]!);
@@ -364,6 +484,18 @@ export class BunServerService implements ServerService {
     const writerSlot = this.deps.models.getSlotConfig('writer');
     const useCloud = Boolean(writerSlot?.hasApiKey);
     const turnService = this.deps.scope.optional<TurnService>('turn');
+    const lorebook = this.deps.scope.optional<LorebookService>('lorebook');
+    const statePreview = this.deps.world.getWorldState(storyId, branchId);
+    const evaluatedLore = lorebook
+      ? lorebook.evaluate({
+          storyId,
+          branchId,
+          viewerId: statePreview.playerActorId,
+          scanText: action,
+        })
+      : { before: [], after: [], activatedIds: [] };
+    const dynamicLoreBefore = evaluatedLore.before.map((e) => e.content).join('\n\n') || PORT_CITY_LORE_BEFORE;
+    const dynamicLoreAfter = evaluatedLore.after.map((e) => e.content);
 
     // Step 2.1: When cloud model + plugin:turn are active, use real 2-slot streaming (Writer + Worker)
     if (useCloud && turnService) {
@@ -383,7 +515,8 @@ export class BunServerService implements ServerService {
               branchId,
               action,
               systemMain: PORT_CITY_SYSTEM_MAIN,
-              worldInfoBefore: PORT_CITY_LORE_BEFORE,
+              worldInfoBefore: dynamicLoreBefore,
+              worldInfoAfter: dynamicLoreAfter,
               characterCards: PORT_CITY_CHARACTERS,
               recentHistory: [...recentHistory, { role: 'user', content: action }],
               validatorMode: this.validatorMode,
@@ -460,7 +593,8 @@ export class BunServerService implements ServerService {
       maxContextTokens: 8192,
       maxResponseTokens: 800,
       systemMain: PORT_CITY_SYSTEM_MAIN,
-      worldInfoBefore: PORT_CITY_LORE_BEFORE,
+      worldInfoBefore: dynamicLoreBefore,
+      worldInfoAfter: dynamicLoreAfter,
       characterCards: PORT_CITY_CHARACTERS,
       stateProjection: formatProjectionText(projection),
       recalledFacts,
@@ -623,15 +757,20 @@ export class BunServerService implements ServerService {
     const turns = this.extractNarrativeTurns(story.id, activeBranchId);
     const branches = this.deps.db.listBranches(story.id);
     const facts = this.listDirectorFacts(story.id, activeBranchId);
+    const lorebook = this.deps.scope.optional<LorebookService>('lorebook');
+    const wizard = this.deps.scope.optional<WizardService>('wizard');
 
     return {
       story,
+      stories: this.deps.db.listStories(),
       activeBranchId,
       branches,
       worldState,
       projection,
       turns,
       facts,
+      loreEntries: lorebook ? lorebook.listEntries(story.id, activeBranchId) : [],
+      wizardPresets: wizard ? wizard.listPresets() : [],
       validatorMode: this.validatorMode,
       plugins: this.options.getPluginRecords ? this.options.getPluginRecords() : [],
       modelSlots: {

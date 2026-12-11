@@ -15,6 +15,7 @@
       "dependencies": {
         "@bestrp/core": "workspace:*",
         "@bestrp/plugin-branches": "workspace:*",
+        "@bestrp/plugin-cards": "workspace:*",
         "@bestrp/plugin-context": "workspace:*",
         "@bestrp/plugin-db": "workspace:*",
         "@bestrp/plugin-lorebook": "workspace:*",
@@ -23,6 +24,7 @@
         "@bestrp/plugin-server": "workspace:*",
         "@bestrp/plugin-turn": "workspace:*",
         "@bestrp/plugin-ui": "workspace:*",
+        "@bestrp/plugin-wizard": "workspace:*",
         "@bestrp/plugin-world": "workspace:*",
       },
     },
@@ -97,10 +99,13 @@
       "dependencies": {
         "@bestrp/core": "workspace:*",
         "@bestrp/plugin-branches": "workspace:*",
+        "@bestrp/plugin-cards": "workspace:*",
         "@bestrp/plugin-context": "workspace:*",
         "@bestrp/plugin-db": "workspace:*",
+        "@bestrp/plugin-lorebook": "workspace:*",
         "@bestrp/plugin-models": "workspace:*",
         "@bestrp/plugin-turn": "workspace:*",
+        "@bestrp/plugin-wizard": "workspace:*",
         "@bestrp/plugin-world": "workspace:*",
       },
     },
@@ -122,6 +127,18 @@
       "dependencies": {
         "@bestrp/core": "workspace:*",
         "@bestrp/plugin-server": "workspace:*",
+      },
+    },
+    "packages/plugin-wizard": {
+      "name": "@bestrp/plugin-wizard",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+        "@bestrp/plugin-branches": "workspace:*",
+        "@bestrp/plugin-db": "workspace:*",
+        "@bestrp/plugin-lorebook": "workspace:*",
+        "@bestrp/plugin-models": "workspace:*",
+        "@bestrp/plugin-world": "workspace:*",
       },
     },
     "packages/plugin-world": {
@@ -164,6 +181,8 @@
     "@bestrp/plugin-turn": ["@bestrp/plugin-turn@workspace:packages/plugin-turn"],
 
     "@bestrp/plugin-ui": ["@bestrp/plugin-ui@workspace:packages/plugin-ui"],
+
+    "@bestrp/plugin-wizard": ["@bestrp/plugin-wizard@workspace:packages/plugin-wizard"],
 
     "@bestrp/plugin-world": ["@bestrp/plugin-world@workspace:packages/plugin-world"],
 
