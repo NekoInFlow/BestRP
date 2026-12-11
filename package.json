@@ -7,6 +7,8 @@
     "plugins/*"
   ],
   "scripts": {
+    "start": "bun run packages/app/src/index.ts",
+    "build:exe": "bun build --compile packages/app/src/index.ts --outfile dist/BestRP.exe",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
