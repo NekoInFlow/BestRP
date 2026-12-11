@@ -10,6 +10,8 @@
     "@bestrp/plugin-branches": "workspace:*",
     "@bestrp/plugin-models": "workspace:*",
     "@bestrp/plugin-context": "workspace:*",
+    "@bestrp/plugin-lorebook": "workspace:*",
+    "@bestrp/plugin-memory": "workspace:*",
     "@bestrp/plugin-turn": "workspace:*",
     "@bestrp/plugin-server": "workspace:*",
     "@bestrp/plugin-ui": "workspace:*"

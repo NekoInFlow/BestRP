@@ -50,6 +50,20 @@ export interface KnowledgeInput {
   readonly contradictsCanon?: boolean;
 }
 
+export interface FactKnowledgeRecord {
+  readonly id: string;
+  readonly factId: string;
+  readonly storyId: string;
+  readonly branchId: string;
+  readonly holderId: string;
+  readonly epistemicState: EpistemicState;
+  readonly sourceHolder: string | null;
+  readonly sourceEventId: string | null;
+  readonly contradictsCanon: boolean;
+  readonly learnedAtSeq: number;
+  readonly createdAt: number;
+}
+
 export interface FactRecord {
   readonly id: string;
   readonly storyId: string;
@@ -139,6 +153,17 @@ export interface DbService {
   getFactById(factId: string, branchId?: string): FactRecord | null;
   listActiveFacts(storyId: string, branchId: string): FactRecord[];
   invalidateFact(factId: string, options: { branchId: string; reason?: string; seq?: number }): void;
+  setFactKnowledge(input: {
+    storyId: string;
+    branchId: string;
+    factId: string;
+    holderId: string;
+    epistemicState: EpistemicState;
+    sourceHolder?: string;
+    sourceEventId?: string;
+    contradictsCanon?: boolean;
+  }): FactKnowledgeRecord;
+  listKnowledgeForViewer(storyId: string, branchId: string, holderId: string): FactKnowledgeRecord[];
   searchFacts(input: SearchFactsInput): FactRecord[];
   searchFactsAsDirector(input: SearchFactsDirectorInput): FactRecord[];
 

@@ -6,6 +6,8 @@ import { createWorldPlugin } from '@bestrp/plugin-world';
 import { createBranchesPlugin } from '@bestrp/plugin-branches';
 import { createModelsPlugin } from '@bestrp/plugin-models';
 import { createContextPlugin } from '@bestrp/plugin-context';
+import { createLorebookPlugin } from '@bestrp/plugin-lorebook';
+import { createMemoryPlugin } from '@bestrp/plugin-memory';
 import { createTurnPlugin } from '@bestrp/plugin-turn';
 import { createServerPlugin, type ServerService } from '@bestrp/plugin-server';
 import { createUiPlugin } from '@bestrp/plugin-ui';
@@ -27,6 +29,8 @@ export async function startApp(options: { port?: number; dbPath?: string; plugin
   await runtime.register(createBranchesPlugin());
   await runtime.register(createModelsPlugin());
   await runtime.register(createContextPlugin());
+  await runtime.register(createLorebookPlugin());
+  await runtime.register(createMemoryPlugin());
   await runtime.register(createTurnPlugin());
   await runtime.register(
     createServerPlugin({

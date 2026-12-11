@@ -8,7 +8,9 @@ import type {
   BranchAncestrySlice,
   BranchRecord,
   DbService,
+  EpistemicState,
   EventRecord,
+  FactKnowledgeRecord,
   FactRecord,
   FactType,
   PluginDataWriteInput,
@@ -454,6 +456,117 @@ export class SqliteDbService implements DbService {
          VALUES (?, ?, ?, ?, ?, ?)`,
       )
       .run(crypto.randomUUID(), factId, options.branchId, seq, options.reason ?? null, Date.now());
+  }
+
+  setFactKnowledge(input: {
+    storyId: string;
+    branchId: string;
+    factId: string;
+    holderId: string;
+    epistemicState: EpistemicState;
+    sourceHolder?: string;
+    sourceEventId?: string;
+    contradictsCanon?: boolean;
+  }): FactKnowledgeRecord {
+    const branch = this.getBranch(input.branchId);
+    if (!branch) {
+      throw new Error(`Branch "${input.branchId}" not found`);
+    }
+    const now = Date.now();
+    const id = crypto.randomUUID();
+    const learnedAtSeq = branch.headSeq;
+
+    this.db
+      .query(
+        `INSERT INTO fact_knowledge
+           (id, fact_id, story_id, branch_id, holder_id, epistemic_state, source_holder, source_event_id, contradicts_canon, learned_at_seq, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        id,
+        input.factId,
+        input.storyId,
+        input.branchId,
+        input.holderId,
+        input.epistemicState,
+        input.sourceHolder ?? null,
+        input.sourceEventId ?? null,
+        input.contradictsCanon ? 1 : 0,
+        learnedAtSeq,
+        now,
+      );
+
+    return {
+      id,
+      factId: input.factId,
+      storyId: input.storyId,
+      branchId: input.branchId,
+      holderId: input.holderId,
+      epistemicState: input.epistemicState,
+      sourceHolder: input.sourceHolder ?? null,
+      sourceEventId: input.sourceEventId ?? null,
+      contradictsCanon: Boolean(input.contradictsCanon),
+      learnedAtSeq,
+      createdAt: now,
+    };
+  }
+
+  listKnowledgeForViewer(
+    storyId: string,
+    branchId: string,
+    holderId: string,
+  ): FactKnowledgeRecord[] {
+    const ancestry = this.getBranchAncestry(branchId);
+    if (ancestry.length === 0) return [];
+
+    // Resolve latest knowledge record per fact_id walking leaf -> root
+    const latestByFact = new Map<string, FactKnowledgeRecord>();
+    for (const slice of ancestry) {
+      const rows = this.db
+        .query<
+          {
+            id: string;
+            fact_id: string;
+            story_id: string;
+            branch_id: string;
+            holder_id: string;
+            epistemic_state: string;
+            source_holder: string | null;
+            source_event_id: string | null;
+            contradicts_canon: number;
+            learned_at_seq: number;
+            created_at: number;
+          },
+          [string, string, string, number]
+        >(
+          `SELECT id, fact_id, story_id, branch_id, holder_id, epistemic_state, source_holder,
+                  source_event_id, contradicts_canon, learned_at_seq, created_at
+           FROM fact_knowledge
+           WHERE story_id = ? AND branch_id = ? AND holder_id = ? AND learned_at_seq <= ?
+           ORDER BY learned_at_seq DESC, created_at DESC`,
+        )
+        .all(storyId, slice.branchId, holderId, slice.maxSeq);
+
+      for (const r of rows) {
+        if (!latestByFact.has(r.fact_id)) {
+          latestByFact.set(r.fact_id, {
+            id: r.id,
+            factId: r.fact_id,
+            storyId: r.story_id,
+            branchId: r.branch_id,
+            holderId: r.holder_id,
+            epistemicState: r.epistemic_state as EpistemicState,
+            sourceHolder: r.source_holder,
+            sourceEventId: r.source_event_id,
+            contradictsCanon: r.contradicts_canon === 1,
+            learnedAtSeq: r.learned_at_seq,
+            createdAt: r.created_at,
+          });
+        }
+      }
+    }
+
+    return [...latestByFact.values()];
   }
 
   searchFacts(input: SearchFactsInput): FactRecord[] {

@@ -52,6 +52,7 @@ export type {
   DbService,
   EpistemicState,
   EventRecord,
+  FactKnowledgeRecord,
   FactRecord,
   FactType,
   KnowledgeInput,

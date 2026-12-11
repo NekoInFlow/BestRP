@@ -17,6 +17,8 @@
         "@bestrp/plugin-branches": "workspace:*",
         "@bestrp/plugin-context": "workspace:*",
         "@bestrp/plugin-db": "workspace:*",
+        "@bestrp/plugin-lorebook": "workspace:*",
+        "@bestrp/plugin-memory": "workspace:*",
         "@bestrp/plugin-models": "workspace:*",
         "@bestrp/plugin-server": "workspace:*",
         "@bestrp/plugin-turn": "workspace:*",
@@ -54,6 +56,23 @@
       "version": "0.1.0",
       "dependencies": {
         "@bestrp/core": "workspace:*",
+      },
+    },
+    "packages/plugin-lorebook": {
+      "name": "@bestrp/plugin-lorebook",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+        "@bestrp/plugin-db": "workspace:*",
+      },
+    },
+    "packages/plugin-memory": {
+      "name": "@bestrp/plugin-memory",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+        "@bestrp/plugin-branches": "workspace:*",
+        "@bestrp/plugin-db": "workspace:*",
       },
     },
     "packages/plugin-models": {
@@ -122,6 +141,10 @@
     "@bestrp/plugin-context": ["@bestrp/plugin-context@workspace:packages/plugin-context"],
 
     "@bestrp/plugin-db": ["@bestrp/plugin-db@workspace:packages/plugin-db"],
+
+    "@bestrp/plugin-lorebook": ["@bestrp/plugin-lorebook@workspace:packages/plugin-lorebook"],
+
+    "@bestrp/plugin-memory": ["@bestrp/plugin-memory@workspace:packages/plugin-memory"],
 
     "@bestrp/plugin-models": ["@bestrp/plugin-models@workspace:packages/plugin-models"],
 
