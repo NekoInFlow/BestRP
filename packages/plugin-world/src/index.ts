@@ -1,0 +1,62 @@
+import { definePlugin, type BestRPPlugin } from '@bestrp/core';
+import type { WorldService } from './types';
+import { EventSourcedWorldService } from './world-service';
+
+declare module '@bestrp/core' {
+  interface BestRPServices {
+    world: WorldService;
+  }
+}
+
+export function createWorldPlugin(): BestRPPlugin {
+  return definePlugin({
+    manifest: {
+      id: 'world',
+      name: 'Сердце мира и валидатор канона',
+      version: '0.1.0',
+      description: 'Онтология живого мира, строгий валидатор канона (AD-3) и проекция состояния.',
+      inject: ['db'],
+    },
+    apply(ctx, scope) {
+      const service = new EventSourcedWorldService(ctx.db, scope);
+      scope.provide('world', service);
+    },
+  });
+}
+
+export { buildStateProjection } from './projection';
+export {
+  DEFAULT_VALIDATOR_LIMITS,
+  advanceClock,
+  canonicalJson,
+  cloneWorldState,
+  isNoopEvent,
+  validateAndApplyEvent,
+  validateWorldState,
+} from './validator';
+export { EventSourcedWorldService } from './world-service';
+export type {
+  Actor,
+  AdjustRelationshipEvent,
+  AdjustStatEvent,
+  AdvanceTimeEvent,
+  ApplyProposalResult,
+  FlagScalar,
+  Item,
+  ItemHolderType,
+  Location,
+  MoveActorEvent,
+  ProposalSource,
+  ProposeAndApplyInput,
+  Quest,
+  SetFlagEvent,
+  SetQuestStatusEvent,
+  StateProjection,
+  TransferItemEvent,
+  ValidationMode,
+  ValidatorLimits,
+  WorldClock,
+  WorldDeltaEvent,
+  WorldService,
+  WorldState,
+} from './types';

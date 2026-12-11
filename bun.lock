@@ -16,11 +16,30 @@
         "cordis": "4.0.0-rc.15",
       },
     },
+    "packages/plugin-branches": {
+      "name": "@bestrp/plugin-branches",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+        "@bestrp/plugin-db": "workspace:*",
+      },
+      "devDependencies": {
+        "@bestrp/plugin-world": "workspace:*",
+      },
+    },
     "packages/plugin-db": {
       "name": "@bestrp/plugin-db",
       "version": "0.1.0",
       "dependencies": {
         "@bestrp/core": "workspace:*",
+      },
+    },
+    "packages/plugin-world": {
+      "name": "@bestrp/plugin-world",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+        "@bestrp/plugin-db": "workspace:*",
       },
     },
     "plugins/dice": {
@@ -34,7 +53,11 @@
   "packages": {
     "@bestrp/core": ["@bestrp/core@workspace:packages/core"],
 
+    "@bestrp/plugin-branches": ["@bestrp/plugin-branches@workspace:packages/plugin-branches"],
+
     "@bestrp/plugin-db": ["@bestrp/plugin-db@workspace:packages/plugin-db"],
+
+    "@bestrp/plugin-world": ["@bestrp/plugin-world@workspace:packages/plugin-world"],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

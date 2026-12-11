@@ -1,0 +1,449 @@
+import type {
+  AdjustRelationshipEvent,
+  AdjustStatEvent,
+  AdvanceTimeEvent,
+  FlagScalar,
+  ItemHolderType,
+  MoveActorEvent,
+  ProposalSource,
+  SetFlagEvent,
+  SetQuestStatusEvent,
+  TransferItemEvent,
+  ValidatorLimits,
+  WorldClock,
+  WorldDeltaEvent,
+  WorldState,
+} from './types';
+
+export const DEFAULT_VALIDATOR_LIMITS: ValidatorLimits = {
+  statDeltaLimit: 50,
+  minStat: 0,
+  maxStat: 1000,
+  relDeltaLimit: 25,
+  minRel: -100,
+  maxRel: 100,
+  maxEventsPerTurn: 20,
+};
+
+const VALID_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
+
+const ALLOWED_KEYS: Record<WorldDeltaEvent['kind'], readonly string[]> = {
+  move_actor: ['kind', 'actorId', 'locationId', 'allowUnconnected', 'reason'],
+  transfer_item: ['kind', 'itemId', 'holderType', 'holderId', 'reason'],
+  set_flag: ['kind', 'key', 'value', 'reason'],
+  adjust_stat: ['kind', 'actorId', 'stat', 'delta', 'appliedDelta', 'reason'],
+  adjust_relationship: [
+    'kind',
+    'sourceActorId',
+    'targetActorId',
+    'dimension',
+    'delta',
+    'appliedDelta',
+    'reason',
+  ],
+  set_quest_status: ['kind', 'questId', 'status', 'reason'],
+  advance_time: ['kind', 'minutes', 'reason'],
+};
+
+/** Deterministic key-sorted JSON serialization (LAE §2.2 [Р]). */
+export function canonicalJson(value: unknown): string {
+  return JSON.stringify(sortDeep(value));
+}
+
+function sortDeep(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortDeep);
+  if (value !== null && typeof value === 'object') {
+    const sorted: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      sorted[key] = sortDeep((value as Record<string, unknown>)[key]);
+    }
+    return sorted;
+  }
+  return value;
+}
+
+export function cloneWorldState(state: WorldState): WorldState {
+  return structuredClone(state);
+}
+
+function isFiniteNumber(v: unknown): v is number {
+  return typeof v === 'number' && Number.isFinite(v);
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+export function advanceClock(clock: WorldClock, minutes: number): WorldClock {
+  const total = clock.hour * 60 + clock.minute + minutes;
+  const addedDays = Math.floor(total / 1440);
+  const rem = ((total % 1440) + 1440) % 1440;
+  return {
+    day: clock.day + addedDays,
+    hour: Math.floor(rem / 60),
+    minute: rem % 60,
+  };
+}
+
+/** Full state invariant check called BEFORE and AFTER every event (LAE §4.1 [Р]). */
+export function validateWorldState(
+  state: WorldState,
+  limits: ValidatorLimits = DEFAULT_VALIDATOR_LIMITS,
+): string[] {
+  const errors: string[] = [];
+
+  if (state.schemaVersion !== 1) {
+    errors.push(`Unsupported schemaVersion: ${String(state.schemaVersion)}`);
+  }
+
+  const { clock } = state;
+  if (
+    !clock ||
+    !Number.isInteger(clock.day) ||
+    clock.day < 1 ||
+    !Number.isInteger(clock.hour) ||
+    clock.hour < 0 ||
+    clock.hour > 23 ||
+    !Number.isInteger(clock.minute) ||
+    clock.minute < 0 ||
+    clock.minute > 59
+  ) {
+    errors.push('Invalid world clock');
+  }
+
+  const player = state.actors[state.playerActorId];
+  if (!player || !player.isPlayer) {
+    errors.push(`Player actor "${state.playerActorId}" missing or isPlayer !== true`);
+  }
+
+  for (const [key, loc] of Object.entries(state.locations)) {
+    if (loc.id !== key) errors.push(`Location key "${key}" does not match id "${loc.id}"`);
+    for (const conn of loc.connections) {
+      if (!state.locations[conn]) {
+        errors.push(`Location "${loc.id}" connects to non-existent location "${conn}"`);
+      }
+    }
+  }
+
+  for (const [key, actor] of Object.entries(state.actors)) {
+    if (actor.id !== key) errors.push(`Actor key "${key}" does not match id "${actor.id}"`);
+    if (!state.locations[actor.locationId]) {
+      errors.push(`Actor "${actor.id}" is in non-existent location "${actor.locationId}"`);
+    }
+    for (const [statName, statVal] of Object.entries(actor.stats)) {
+      if (!isFiniteNumber(statVal)) {
+        errors.push(`Actor "${actor.id}" stat "${statName}" is not a finite number`);
+      }
+    }
+    for (const [targetId, dims] of Object.entries(actor.relationships)) {
+      if (!state.actors[targetId]) {
+        errors.push(`Actor "${actor.id}" has relationship to non-existent actor "${targetId}"`);
+      }
+      for (const [dim, val] of Object.entries(dims)) {
+        if (!Number.isInteger(val) || val < limits.minRel || val > limits.maxRel) {
+          errors.push(`Actor "${actor.id}" relationship "${targetId}.${dim}" out of bounds: ${String(val)}`);
+        }
+      }
+    }
+  }
+
+  for (const [key, item] of Object.entries(state.items)) {
+    if (item.id !== key) errors.push(`Item key "${key}" does not match id "${item.id}"`);
+    if (item.holderType === 'none') {
+      if (item.holderId !== null) {
+        errors.push(`Item "${item.id}" has holderType="none" but non-null holderId`);
+      }
+    } else if (item.holderType === 'actor') {
+      if (!item.holderId || !state.actors[item.holderId]) {
+        errors.push(`Item "${item.id}" held by non-existent actor "${String(item.holderId)}"`);
+      }
+    } else if (item.holderType === 'location') {
+      if (!item.holderId || !state.locations[item.holderId]) {
+        errors.push(`Item "${item.id}" placed in non-existent location "${String(item.holderId)}"`);
+      }
+    } else {
+      errors.push(`Item "${item.id}" has invalid holderType "${String(item.holderType)}"`);
+    }
+  }
+
+  for (const [key, quest] of Object.entries(state.quests)) {
+    if (quest.id !== key) errors.push(`Quest key "${key}" does not match id "${quest.id}"`);
+    if (!quest.allowedStatuses.includes(quest.status)) {
+      errors.push(`Quest "${quest.id}" status "${quest.status}" not in allowedStatuses`);
+    }
+  }
+
+  for (const [flagKey, flagVal] of Object.entries(state.flags)) {
+    if (!VALID_ID_RE.test(flagKey)) {
+      errors.push(`Invalid flag key "${flagKey}"`);
+    }
+    const t = typeof flagVal;
+    if (t !== 'string' && t !== 'boolean' && !(t === 'number' && Number.isFinite(flagVal))) {
+      errors.push(`Invalid flag value for "${flagKey}"`);
+    }
+  }
+
+  return errors;
+}
+
+export function isNoopEvent(state: WorldState, evt: WorldDeltaEvent): boolean {
+  switch (evt.kind) {
+    case 'move_actor':
+      return state.actors[evt.actorId]?.locationId === evt.locationId;
+    case 'transfer_item': {
+      const item = state.items[evt.itemId];
+      return item?.holderType === evt.holderType && item?.holderId === evt.holderId;
+    }
+    case 'set_flag':
+      return state.flags[evt.key] === evt.value;
+    case 'set_quest_status':
+      return state.quests[evt.questId]?.status === evt.status;
+    case 'adjust_stat':
+    case 'adjust_relationship':
+      return evt.delta === 0;
+    case 'advance_time':
+      return false;
+  }
+}
+
+export interface ValidateEventResult {
+  readonly ok: boolean;
+  readonly normalizedEvent?: WorldDeltaEvent;
+  readonly error?: string;
+}
+
+/**
+ * Validates a single proposed event against `state` and applies it to `state` in place
+ * if valid (caller passes a working clone). Enforces LAE rules: extra=forbid, reason required,
+ * allowUnconnected blocked for LLM, clamp + appliedDelta.
+ */
+export function validateAndApplyEvent(
+  state: WorldState,
+  raw: unknown,
+  source: ProposalSource,
+  limits: ValidatorLimits = DEFAULT_VALIDATOR_LIMITS,
+): ValidateEventResult {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: 'Event must be a plain object' };
+  }
+
+  const obj = raw as Record<string, unknown>;
+  const kind = obj.kind;
+  if (typeof kind !== 'string' || !(kind in ALLOWED_KEYS)) {
+    return { ok: false, error: `Unknown event kind "${String(kind)}"` };
+  }
+
+  // extra="forbid": reject any unknown fields
+  const allowed = ALLOWED_KEYS[kind as WorldDeltaEvent['kind']];
+  for (const key of Object.keys(obj)) {
+    if (!allowed.includes(key)) {
+      return { ok: false, error: `Forbidden extra field "${key}" on ${kind}` };
+    }
+  }
+
+  // Required non-empty reason (1..2000 chars)
+  if (typeof obj.reason !== 'string' || obj.reason.trim().length === 0 || obj.reason.length > 2000) {
+    return { ok: false, error: `${kind}: reason must be a non-empty string (<= 2000 chars)` };
+  }
+  const reason = obj.reason.trim();
+
+  switch (kind as WorldDeltaEvent['kind']) {
+    case 'move_actor': {
+      const actorId = obj.actorId;
+      const locationId = obj.locationId;
+      const allowUnconnected = obj.allowUnconnected === true;
+
+      if (obj.allowUnconnected !== undefined && typeof obj.allowUnconnected !== 'boolean') {
+        return { ok: false, error: 'move_actor: allowUnconnected must be boolean' };
+      }
+      if (allowUnconnected && source === 'llm') {
+        return { ok: false, error: 'move_actor: allowUnconnected is forbidden for LLM proposals' };
+      }
+      if (typeof actorId !== 'string' || !state.actors[actorId]) {
+        return { ok: false, error: `move_actor: actor "${String(actorId)}" does not exist` };
+      }
+      if (typeof locationId !== 'string' || !state.locations[locationId]) {
+        return { ok: false, error: `move_actor: location "${String(locationId)}" does not exist` };
+      }
+
+      const actor = state.actors[actorId]!;
+      const currentLoc = state.locations[actor.locationId]!;
+      if (actor.locationId !== locationId && !allowUnconnected && !currentLoc.connections.includes(locationId)) {
+        return {
+          ok: false,
+          error: `move_actor: "${locationId}" is not connected to "${currentLoc.id}"`,
+        };
+      }
+
+      actor.locationId = locationId;
+      const evt: MoveActorEvent = {
+        kind: 'move_actor',
+        actorId,
+        locationId,
+        ...(allowUnconnected ? { allowUnconnected: true } : {}),
+        reason,
+      };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'transfer_item': {
+      const itemId = obj.itemId;
+      const holderType = obj.holderType as ItemHolderType;
+      const holderId = obj.holderId === undefined ? null : obj.holderId;
+
+      if (typeof itemId !== 'string' || !state.items[itemId]) {
+        return { ok: false, error: `transfer_item: item "${String(itemId)}" does not exist` };
+      }
+      if (holderType !== 'actor' && holderType !== 'location' && holderType !== 'none') {
+        return { ok: false, error: `transfer_item: invalid holderType "${String(holderType)}"` };
+      }
+      if (holderType === 'none') {
+        if (holderId !== null) {
+          return { ok: false, error: 'transfer_item: holderId must be null when holderType="none"' };
+        }
+      } else if (holderType === 'actor') {
+        if (typeof holderId !== 'string' || !state.actors[holderId]) {
+          return { ok: false, error: `transfer_item: actor "${String(holderId)}" does not exist` };
+        }
+      } else {
+        if (typeof holderId !== 'string' || !state.locations[holderId]) {
+          return { ok: false, error: `transfer_item: location "${String(holderId)}" does not exist` };
+        }
+      }
+
+      const item = state.items[itemId]!;
+      item.holderType = holderType;
+      item.holderId = holderType === 'none' ? null : (holderId as string);
+      const evt: TransferItemEvent = {
+        kind: 'transfer_item',
+        itemId,
+        holderType,
+        holderId: item.holderId,
+        reason,
+      };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'set_flag': {
+      const key = obj.key;
+      const value = obj.value;
+      if (typeof key !== 'string' || !VALID_ID_RE.test(key)) {
+        return { ok: false, error: `set_flag: invalid flag key "${String(key)}"` };
+      }
+      const t = typeof value;
+      if (t !== 'string' && t !== 'boolean' && !(t === 'number' && Number.isFinite(value))) {
+        return { ok: false, error: `set_flag: value must be string, boolean, or finite number` };
+      }
+      state.flags[key] = value as FlagScalar;
+      const evt: SetFlagEvent = { kind: 'set_flag', key, value: value as FlagScalar, reason };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'adjust_stat': {
+      const actorId = obj.actorId;
+      const stat = obj.stat;
+      const delta = obj.delta;
+
+      if (typeof actorId !== 'string' || !state.actors[actorId]) {
+        return { ok: false, error: `adjust_stat: actor "${String(actorId)}" does not exist` };
+      }
+      const actor = state.actors[actorId]!;
+      if (typeof stat !== 'string' || !(stat in actor.stats)) {
+        return { ok: false, error: `adjust_stat: stat "${String(stat)}" does not exist on "${actorId}"` };
+      }
+      if (!isFiniteNumber(delta)) {
+        return { ok: false, error: 'adjust_stat: delta must be a finite number (not bool/NaN/Inf)' };
+      }
+      if (source === 'llm' && Math.abs(delta) > limits.statDeltaLimit) {
+        return { ok: false, error: `adjust_stat: |delta| exceeds limit (${limits.statDeltaLimit})` };
+      }
+
+      const current = actor.stats[stat]!;
+      const next = clamp(current + delta, limits.minStat, limits.maxStat);
+      const appliedDelta = next - current;
+      actor.stats[stat] = next;
+
+      const evt: AdjustStatEvent = {
+        kind: 'adjust_stat',
+        actorId,
+        stat,
+        delta,
+        appliedDelta,
+        reason,
+      };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'adjust_relationship': {
+      const sourceActorId = obj.sourceActorId;
+      const targetActorId = obj.targetActorId;
+      const dimension = obj.dimension;
+      const delta = obj.delta;
+
+      if (typeof sourceActorId !== 'string' || !state.actors[sourceActorId]) {
+        return { ok: false, error: `adjust_relationship: source "${String(sourceActorId)}" does not exist` };
+      }
+      if (typeof targetActorId !== 'string' || !state.actors[targetActorId]) {
+        return { ok: false, error: `adjust_relationship: target "${String(targetActorId)}" does not exist` };
+      }
+      if (sourceActorId === targetActorId) {
+        return { ok: false, error: 'adjust_relationship: source and target cannot be the same actor' };
+      }
+      if (typeof dimension !== 'string' || !VALID_ID_RE.test(dimension)) {
+        return { ok: false, error: `adjust_relationship: invalid dimension "${String(dimension)}"` };
+      }
+      if (!isFiniteNumber(delta) || !Number.isInteger(delta)) {
+        return { ok: false, error: 'adjust_relationship: delta must be a finite integer' };
+      }
+      if (source === 'llm' && Math.abs(delta) > limits.relDeltaLimit) {
+        return { ok: false, error: `adjust_relationship: |delta| exceeds limit (${limits.relDeltaLimit})` };
+      }
+
+      const actor = state.actors[sourceActorId]!;
+      const relMap = (actor.relationships[targetActorId] ??= {});
+      const current = relMap[dimension] ?? 0;
+      const next = clamp(current + delta, limits.minRel, limits.maxRel);
+      const appliedDelta = next - current;
+      relMap[dimension] = next;
+
+      const evt: AdjustRelationshipEvent = {
+        kind: 'adjust_relationship',
+        sourceActorId,
+        targetActorId,
+        dimension,
+        delta,
+        appliedDelta,
+        reason,
+      };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'set_quest_status': {
+      const questId = obj.questId;
+      const status = obj.status;
+      if (typeof questId !== 'string' || !state.quests[questId]) {
+        return { ok: false, error: `set_quest_status: quest "${String(questId)}" does not exist` };
+      }
+      const quest = state.quests[questId]!;
+      if (typeof status !== 'string' || !quest.allowedStatuses.includes(status)) {
+        return {
+          ok: false,
+          error: `set_quest_status: "${String(status)}" not in allowedStatuses for "${questId}"`,
+        };
+      }
+      quest.status = status;
+      const evt: SetQuestStatusEvent = { kind: 'set_quest_status', questId, status, reason };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'advance_time': {
+      const minutes = obj.minutes;
+      if (!isFiniteNumber(minutes) || !Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
+        return { ok: false, error: 'advance_time: minutes must be an integer between 1 and 1440' };
+      }
+      state.clock = advanceClock(state.clock, minutes);
+      const evt: AdvanceTimeEvent = { kind: 'advance_time', minutes, reason };
+      return { ok: true, normalizedEvent: evt };
+    }
+  }
+}
