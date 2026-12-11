@@ -93,6 +93,18 @@
         "@bestrp/core": "workspace:*",
       },
     },
+    "packages/plugin-schedules": {
+      "name": "@bestrp/plugin-schedules",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+        "@bestrp/plugin-db": "workspace:*",
+        "@bestrp/plugin-world": "workspace:*",
+      },
+      "devDependencies": {
+        "@bestrp/plugin-branches": "workspace:*",
+      },
+    },
     "packages/plugin-server": {
       "name": "@bestrp/plugin-server",
       "version": "0.1.0",
@@ -175,6 +187,8 @@
     "@bestrp/plugin-memory": ["@bestrp/plugin-memory@workspace:packages/plugin-memory"],
 
     "@bestrp/plugin-models": ["@bestrp/plugin-models@workspace:packages/plugin-models"],
+
+    "@bestrp/plugin-schedules": ["@bestrp/plugin-schedules@workspace:packages/plugin-schedules"],
 
     "@bestrp/plugin-server": ["@bestrp/plugin-server@workspace:packages/plugin-server"],
 
