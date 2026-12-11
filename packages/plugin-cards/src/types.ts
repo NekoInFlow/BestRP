@@ -1,0 +1,63 @@
+export interface CharacterBookEntry {
+  readonly id?: string | number;
+  readonly keys: readonly string[];
+  readonly secondary_keys?: readonly string[];
+  readonly content: string;
+  readonly enabled?: boolean;
+  readonly insertion_order?: number;
+  readonly constant?: boolean;
+  readonly position?: 'before_char' | 'after_char' | string;
+  readonly name?: string;
+  readonly comment?: string;
+}
+
+export interface CharacterBook {
+  readonly name?: string;
+  readonly description?: string;
+  readonly entries: readonly CharacterBookEntry[];
+}
+
+export interface CharacterCardData {
+  readonly name: string;
+  readonly description: string;
+  readonly personality: string;
+  readonly scenario: string;
+  readonly first_mes: string;
+  readonly mes_example: string;
+  readonly alternate_greetings?: readonly string[];
+  readonly system_prompt?: string;
+  readonly post_history_instructions?: string;
+  readonly creator_notes?: string;
+  readonly tags?: readonly string[];
+  readonly creator?: string;
+  readonly character_version?: string;
+  readonly character_book?: CharacterBook;
+  readonly extensions?: Record<string, unknown>;
+}
+
+export interface CharacterCardV3 {
+  readonly spec: 'chara_card_v3' | 'chara_card_v2';
+  readonly spec_version: string;
+  readonly data: CharacterCardData;
+}
+
+export interface ParsedCardResult {
+  readonly card: CharacterCardV3;
+  readonly warnings: string[];
+}
+
+export interface ImportedCardSummary {
+  readonly actorId: string;
+  readonly name: string;
+  readonly description: string;
+  readonly greeting: string;
+  readonly lorebookEntriesImported: number;
+}
+
+export interface CardsService {
+  parseJson(rawJson: string): ParsedCardResult;
+  parsePng(bytes: Uint8Array): ParsedCardResult;
+  exportJson(card: CharacterCardV3): string;
+  exportPng(card: CharacterCardV3, basePng?: Uint8Array): Uint8Array;
+  importIntoStory(storyId: string, branchId: string, card: CharacterCardV3): ImportedCardSummary;
+}

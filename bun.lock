@@ -44,6 +44,15 @@
         "@bestrp/plugin-world": "workspace:*",
       },
     },
+    "packages/plugin-cards": {
+      "name": "@bestrp/plugin-cards",
+      "version": "0.1.0",
+      "dependencies": {
+        "@bestrp/core": "workspace:*",
+        "@bestrp/plugin-db": "workspace:*",
+        "@bestrp/plugin-lorebook": "workspace:*",
+      },
+    },
     "packages/plugin-context": {
       "name": "@bestrp/plugin-context",
       "version": "0.1.0",
@@ -137,6 +146,8 @@
     "@bestrp/core": ["@bestrp/core@workspace:packages/core"],
 
     "@bestrp/plugin-branches": ["@bestrp/plugin-branches@workspace:packages/plugin-branches"],
+
+    "@bestrp/plugin-cards": ["@bestrp/plugin-cards@workspace:packages/plugin-cards"],
 
     "@bestrp/plugin-context": ["@bestrp/plugin-context@workspace:packages/plugin-context"],
 
