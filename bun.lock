@@ -149,8 +149,10 @@
       "dependencies": {
         "@bestrp/core": "workspace:*",
         "@bestrp/plugin-branches": "workspace:*",
+        "@bestrp/plugin-cards": "workspace:*",
         "@bestrp/plugin-context": "workspace:*",
         "@bestrp/plugin-db": "workspace:*",
+        "@bestrp/plugin-lorebook": "workspace:*",
         "@bestrp/plugin-memory": "workspace:*",
         "@bestrp/plugin-models": "workspace:*",
         "@bestrp/plugin-world": "workspace:*",

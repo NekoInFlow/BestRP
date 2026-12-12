@@ -1,5 +1,5 @@
 import type { EpistemicState, FactKnowledgeRecord, FactRecord } from '@bestrp/plugin-db';
-import type { BranchCheckpoint } from '@bestrp/plugin-branches';
+import type { BranchCheckpoint, CheckpointSections } from '@bestrp/plugin-branches';
 
 export interface RecordKnowledgeInput {
   readonly storyId: string;
@@ -33,11 +33,18 @@ export interface PerspectiveMemoryResult {
   readonly promptLines: string[];
 }
 
+export interface DetailedSummaryResult {
+  readonly sections: CheckpointSections;
+}
+
+export type SummarizeResult = string | DetailedSummaryResult;
+
 export interface MaybeCheckpointInput {
   readonly storyId: string;
   readonly branchId: string;
   readonly everyNTurns: number;
-  readonly summarize: (recentTexts: string[]) => string | Promise<string>;
+  /** Строка — старый путь (склейка). Объект — сводка из 8 секций NextTavern. */
+  readonly summarize: (recentTexts: string[]) => SummarizeResult | Promise<SummarizeResult>;
 }
 
 export interface RecallForTurnResult {

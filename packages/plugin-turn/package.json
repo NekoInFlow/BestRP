@@ -11,6 +11,8 @@
     "@bestrp/plugin-branches": "workspace:*",
     "@bestrp/plugin-models": "workspace:*",
     "@bestrp/plugin-context": "workspace:*",
-    "@bestrp/plugin-memory": "workspace:*"
+    "@bestrp/plugin-memory": "workspace:*",
+    "@bestrp/plugin-cards": "workspace:*",
+    "@bestrp/plugin-lorebook": "workspace:*"
   }
 }

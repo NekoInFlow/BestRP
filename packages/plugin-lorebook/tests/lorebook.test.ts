@@ -106,3 +106,43 @@ describe('plugin:lorebook — Russian stemming, bounded recursion, before/after 
     expect(mariaRes.after.map((e) => e.id)).toEqual(['tavern', 'maria', 'maria-secret']);
   });
 });
+
+describe('Закон мира — постоянная запись лорбука (09-PLAN 2.5)', () => {
+  test('закон без ключей попадает в промпт всегда, даже когда о нём не говорят', async () => {
+    const { lorebook, story, main } = await bootLorebook();
+
+    lorebook.upsertEntry(story.id, main.id, {
+      id: 'law-no-magic',
+      title: 'Закон мира',
+      keys: [],
+      content: 'В этом мире магии нет и не было.',
+      position: 'before',
+      constant: true,
+      kind: 'law',
+      order: 200,
+    });
+
+    lorebook.upsertEntry(story.id, main.id, {
+      id: 'tavern-only',
+      title: 'Таверна',
+      keys: ['таверна'],
+      content: 'В таверне пахнет хлебом.',
+      position: 'after',
+      order: 90,
+    });
+
+    const res = lorebook.evaluate({
+      storyId: story.id,
+      branchId: main.id,
+      viewerId: 'hero',
+      scanText: 'Я иду по пустой дороге и молчу.',
+      maxRecursionDepth: 3,
+      tokenBudget: 1000,
+    });
+
+    expect(res.before.map((e) => e.id)).toContain('law-no-magic');
+    expect(res.before.find((e) => e.id === 'law-no-magic')?.kind).toBe('law');
+    // Обычная запись без совпадения по ключам не появляется
+    expect(res.after.map((e) => e.id)).not.toContain('tavern-only');
+  });
+});

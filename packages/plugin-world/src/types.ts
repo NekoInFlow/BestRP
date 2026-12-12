@@ -43,6 +43,18 @@ export interface Quest {
 
 export type FlagScalar = string | number | boolean;
 
+/**
+ * Стартовая сцена (09-PLAN 2.2). Аналог «scenario» + «first_mes» из карточек персонажей,
+ * поднятый до уровня мира: место, время, кто на сцене, 2–3 крючка и первая строка.
+ */
+export interface OpeningScene {
+  readonly locationId: string;
+  readonly clock: WorldClock;
+  readonly presentActorIds: string[];
+  readonly hooks: string[];
+  readonly firstLine: string;
+}
+
 export interface WorldState {
   readonly schemaVersion: 1;
   readonly worldId: string;
@@ -53,6 +65,8 @@ export interface WorldState {
   items: Record<string, Item>;
   quests: Record<string, Quest>;
   flags: Record<string, FlagScalar>;
+  /** Необязательна: мир без прописанного старта тоже допустим. */
+  opening?: OpeningScene;
 }
 
 export interface MoveActorEvent {
@@ -120,7 +134,64 @@ export interface AddActorEvent {
   readonly reason: string;
 }
 
+/** Структурные события (09-PLAN 2.1): мир можно достраивать после старта. */
+export interface AddLocationEvent {
+  readonly kind: 'add_location';
+  readonly locationId: string;
+  readonly name: string;
+  readonly description: string;
+  /** Существующие места, с которыми сразу связываем новое (связь в обе стороны). */
+  readonly connections?: string[];
+  readonly reason: string;
+}
+
+export interface UpdateLocationEvent {
+  readonly kind: 'update_location';
+  readonly locationId: string;
+  readonly name?: string;
+  readonly description?: string;
+  readonly reason: string;
+}
+
+export interface ConnectLocationsEvent {
+  readonly kind: 'connect_locations';
+  readonly fromId: string;
+  readonly toId: string;
+  readonly reason: string;
+}
+
+export interface AddItemEvent {
+  readonly kind: 'add_item';
+  readonly itemId: string;
+  readonly name: string;
+  readonly description: string;
+  readonly holderType: ItemHolderType;
+  readonly holderId: string | null;
+  readonly reason: string;
+}
+
+export interface AddQuestEvent {
+  readonly kind: 'add_quest';
+  readonly questId: string;
+  readonly name: string;
+  readonly description: string;
+  readonly status?: string;
+  readonly allowedStatuses?: string[];
+  readonly reason: string;
+}
+
+export interface SetOpeningEvent {
+  readonly kind: 'set_opening';
+  readonly locationId: string;
+  readonly clock: WorldClock;
+  readonly presentActorIds: string[];
+  readonly hooks: string[];
+  readonly firstLine: string;
+  readonly reason: string;
+}
+
 export type WorldDeltaEvent =
+  | SetOpeningEvent
   | MoveActorEvent
   | TransferItemEvent
   | SetFlagEvent
@@ -128,7 +199,12 @@ export type WorldDeltaEvent =
   | AdjustRelationshipEvent
   | SetQuestStatusEvent
   | AdvanceTimeEvent
-  | AddActorEvent;
+  | AddActorEvent
+  | AddLocationEvent
+  | UpdateLocationEvent
+  | ConnectLocationsEvent
+  | AddItemEvent
+  | AddQuestEvent;
 
 export type ProposalSource = 'llm' | 'director';
 export type ValidationMode = 'strict' | 'soft';
@@ -141,6 +217,10 @@ export interface ValidatorLimits {
   readonly minRel: number;
   readonly maxRel: number;
   readonly maxEventsPerTurn: number;
+  /** Флаг 1: структурные события включены (по умолчанию да). */
+  readonly structuralEvents?: boolean;
+  /** Флаг 2: структурные события может предлагать LLM (по умолчанию нет). */
+  readonly structuralFromLlm?: boolean;
 }
 
 export interface ProposeAndApplyInput {
@@ -167,6 +247,7 @@ export interface StateProjection {
   readonly actorsHere: Actor[];
   readonly visibleItems: Item[];
   readonly activeQuests: Quest[];
+  readonly opening?: OpeningScene;
   readonly validIds: {
     readonly locations: string[];
     readonly actors: string[];

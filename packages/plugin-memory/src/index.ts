@@ -24,8 +24,18 @@ export function createMemoryPlugin(): BestRPPlugin {
   });
 }
 
-export { EpistemicMemoryService } from './memory-service';
+export {
+  EpistemicMemoryService,
+  minDetailedSummaryChars,
+  parseCheckpointSections,
+  RECAP_CHAR_BUDGET,
+  RECAP_PROMPT_LIMIT,
+  renderCheckpointSections,
+  selectRecapForPrompt,
+  validateDetailedSummary,
+} from './memory-service';
 export type {
+  DetailedSummaryResult,
   HoldsResult,
   MaybeCheckpointInput,
   MemoryService,
@@ -33,4 +43,5 @@ export type {
   PerspectiveMemoryResult,
   RecallForTurnResult,
   RecordKnowledgeInput,
+  SummarizeResult,
 } from './types';

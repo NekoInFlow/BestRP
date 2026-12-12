@@ -311,12 +311,13 @@ export class SqliteDbService implements DbService {
         throw new Error(`Branch "${input.branchId}" not found`);
       }
       const createdSeq = input.createdSeq ?? branch.headSeq;
+      const validFromSeq = input.validFromSeq ?? createdSeq;
 
       this.db
         .query(
           `INSERT INTO facts
-             (id, story_id, branch_id, created_seq, content, stemmed_content, fact_type, trust_level, lifecycle, is_public, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)`,
+             (id, story_id, branch_id, created_seq, content, stemmed_content, fact_type, trust_level, lifecycle, is_public, valid_from_seq, episode_event_id, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)`,
         )
         .run(
           id,
@@ -328,6 +329,8 @@ export class SqliteDbService implements DbService {
           input.factType,
           input.trustLevel,
           input.isPublic ? 1 : 0,
+          validFromSeq,
+          input.episodeEventId ?? null,
           now,
         );
 
@@ -371,6 +374,8 @@ export class SqliteDbService implements DbService {
         isPublic: input.isPublic,
         invalidatedAtSeq: null,
         invalidationReason: null,
+        validFromSeq,
+        episodeEventId: input.episodeEventId ?? null,
         createdAt: now,
       };
     });
@@ -379,7 +384,7 @@ export class SqliteDbService implements DbService {
   getFactById(factId: string, branchId?: string): FactRecord | null {
     const row = this.db
       .query<FactRow, [string]>(
-        `SELECT id, story_id, branch_id, created_seq, content, fact_type, trust_level, lifecycle, is_public, invalidated_at_seq, invalidation_reason, created_at
+        `SELECT id, story_id, branch_id, created_seq, content, fact_type, trust_level, lifecycle, is_public, invalidated_at_seq, invalidation_reason, valid_from_seq, episode_event_id, created_at
          FROM facts WHERE id = ?`,
       )
       .get(factId);
@@ -424,11 +429,49 @@ export class SqliteDbService implements DbService {
     const rows = this.db
       .query<FactRow, (string | number)[]>(
         `SELECT f.id, f.story_id, f.branch_id, f.created_seq, f.content, f.fact_type, f.trust_level,
-                f.lifecycle, f.is_public, f.invalidated_at_seq, f.invalidation_reason, f.created_at
+                f.lifecycle, f.is_public, f.invalidated_at_seq, f.invalidation_reason, f.valid_from_seq, f.episode_event_id, f.created_at
          FROM facts f
          WHERE f.story_id = ?
            AND f.lifecycle = 'active'
            AND (${branchClause})
+           AND NOT EXISTS (
+             SELECT 1 FROM fact_invalidations fi
+             WHERE fi.fact_id = f.id AND (${invClause})
+           )
+         ORDER BY f.created_at DESC`,
+      )
+      .all(...params);
+
+    return rows.map(mapFact);
+  }
+
+  factsValidAt(input: { storyId: string; branchId: string; seq: number }): FactRecord[] {
+    const ancestry = this.getBranchAncestry(input.branchId);
+    if (ancestry.length === 0) return [];
+
+    // Каждый предок ограничен и своим концом, и запрошенным ходом.
+    const slices = ancestry.map((s) => ({
+      branchId: s.branchId,
+      maxSeq: Math.min(s.maxSeq, input.seq),
+    }));
+
+    const branchClause = slices.map(() => '(f.branch_id = ? AND f.created_seq <= ?)').join(' OR ');
+    const invClause = slices.map(() => '(fi.branch_id = ? AND fi.seq <= ?)').join(' OR ');
+
+    const params: (string | number)[] = [input.storyId];
+    for (const s of slices) params.push(s.branchId, s.maxSeq);
+    params.push(input.seq);
+    for (const s of slices) params.push(s.branchId, s.maxSeq);
+
+    const rows = this.db
+      .query<FactRow, (string | number)[]>(
+        `SELECT f.id, f.story_id, f.branch_id, f.created_seq, f.content, f.fact_type, f.trust_level,
+                f.lifecycle, f.is_public, f.invalidated_at_seq, f.invalidation_reason,
+                f.valid_from_seq, f.episode_event_id, f.created_at
+         FROM facts f
+         WHERE f.story_id = ?
+           AND (${branchClause})
+           AND f.valid_from_seq <= ?
            AND NOT EXISTS (
              SELECT 1 FROM fact_invalidations fi
              WHERE fi.fact_id = f.id AND (${invClause})
@@ -747,7 +790,7 @@ export class SqliteDbService implements DbService {
     const rows = this.db
       .query<FactRow, (string | number)[]>(
         `SELECT f.id, f.story_id, f.branch_id, f.created_seq, f.content, f.fact_type, f.trust_level,
-                f.lifecycle, f.is_public, f.invalidated_at_seq, f.invalidation_reason, f.created_at
+                f.lifecycle, f.is_public, f.invalidated_at_seq, f.invalidation_reason, f.valid_from_seq, f.episode_event_id, f.created_at
          FROM facts_fts
          JOIN facts f ON f.id = facts_fts.fact_id
          WHERE facts_fts MATCH ?
@@ -796,6 +839,8 @@ interface FactRow {
   is_public: number;
   invalidated_at_seq: number | null;
   invalidation_reason: string | null;
+  valid_from_seq: number | null;
+  episode_event_id: string | null;
   created_at: number;
 }
 
@@ -839,6 +884,8 @@ function mapFact(row: FactRow): FactRecord {
     isPublic: row.is_public === 1,
     invalidatedAtSeq: row.invalidated_at_seq,
     invalidationReason: row.invalidation_reason,
+    validFromSeq: row.valid_from_seq ?? row.created_seq,
+    episodeEventId: row.episode_event_id,
     createdAt: row.created_at,
   };
 }

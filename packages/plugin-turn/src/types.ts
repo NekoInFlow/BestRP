@@ -47,6 +47,32 @@ export interface ExecuteTurnResult {
   readonly workerPromise: Promise<WorkerOutcome>;
 }
 
+/** Сухой прогон «Пульс» (09-PLAN 2.3, приём BabeChat test chat): играем, но не записываем. */
+export interface DryRunInput {
+  readonly storyId: string;
+  readonly branchId: string;
+  readonly actions: readonly string[];
+  readonly systemMain?: string;
+  readonly maxContextTokens?: number;
+  readonly maxResponseTokens?: number;
+  readonly signal?: AbortSignal;
+}
+
+export interface DryRunTurn {
+  readonly action: string;
+  readonly text: string;
+}
+
+export interface DryRunResult {
+  readonly ok: boolean;
+  /** Почему прогон не состоялся: например, нет подключённой модели. */
+  readonly reason?: 'no_model';
+  readonly turns: DryRunTurn[];
+  /** Замечания простыми словами: «пусто», «повторяется», «никто не говорит». */
+  readonly notes: string[];
+}
+
 export interface TurnService {
   executeTurn(input: ExecuteTurnInput): Promise<ExecuteTurnResult>;
+  dryRun(input: DryRunInput): Promise<DryRunResult>;
 }

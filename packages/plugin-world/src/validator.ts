@@ -1,15 +1,22 @@
 import type {
   AddActorEvent,
+  AddItemEvent,
+  AddLocationEvent,
+  AddQuestEvent,
   AdjustRelationshipEvent,
   AdjustStatEvent,
   AdvanceTimeEvent,
   FlagScalar,
   ItemHolderType,
   MoveActorEvent,
+  OpeningScene,
   ProposalSource,
   SetFlagEvent,
+  SetOpeningEvent,
   SetQuestStatusEvent,
+  ConnectLocationsEvent,
   TransferItemEvent,
+  UpdateLocationEvent,
   ValidatorLimits,
   WorldClock,
   WorldDeltaEvent,
@@ -45,7 +52,44 @@ const ALLOWED_KEYS: Record<WorldDeltaEvent['kind'], readonly string[]> = {
   set_quest_status: ['kind', 'questId', 'status', 'reason'],
   advance_time: ['kind', 'minutes', 'reason'],
   add_actor: ['kind', 'actorId', 'name', 'locationId', 'description', 'stats', 'reason'],
+  add_location: ['kind', 'locationId', 'name', 'description', 'connections', 'reason'],
+  update_location: ['kind', 'locationId', 'name', 'description', 'reason'],
+  connect_locations: ['kind', 'fromId', 'toId', 'reason'],
+  add_item: ['kind', 'itemId', 'name', 'description', 'holderType', 'holderId', 'reason'],
+  add_quest: [
+    'kind',
+    'questId',
+    'name',
+    'description',
+    'status',
+    'allowedStatuses',
+    'reason',
+  ],
+  set_opening: [
+    'kind',
+    'locationId',
+    'clock',
+    'presentActorIds',
+    'hooks',
+    'firstLine',
+    'reason',
+  ],
 };
+
+const STRUCTURAL_KINDS: ReadonlySet<string> = new Set([
+  'add_location',
+  'update_location',
+  'connect_locations',
+  'add_item',
+  'add_quest',
+  'set_opening',
+]);
+
+/** Пределы длины текстов мира: чтобы «место на 40 000 символов» не ломало промпт. */
+const MAX_NAME_CHARS = 200;
+const MAX_DESCRIPTION_CHARS = 2000;
+
+const DEFAULT_QUEST_STATUSES = ['active', 'completed', 'failed'] as const;
 
 /** Deterministic key-sorted JSON serialization (LAE §2.2 [Р]). */
 export function canonicalJson(value: unknown): string {
@@ -70,6 +114,96 @@ export function cloneWorldState(state: WorldState): WorldState {
 
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
+}
+
+function isValidClock(clock: unknown): clock is WorldClock {
+  if (!clock || typeof clock !== 'object') return false;
+  const c = clock as Record<string, unknown>;
+  return (
+    Number.isInteger(c.day) &&
+    (c.day as number) >= 1 &&
+    Number.isInteger(c.hour) &&
+    (c.hour as number) >= 0 &&
+    (c.hour as number) <= 23 &&
+    Number.isInteger(c.minute) &&
+    (c.minute as number) >= 0 &&
+    (c.minute as number) <= 59
+  );
+}
+
+/**
+ * Проверяет стартовую сцену (09-PLAN 2.2): место существует, время корректно,
+ * присутствующие — настоящие жители, крючков 1–3, первая строка не пустая.
+ */
+export function validateOpeningScene(
+  state: WorldState,
+  raw: unknown,
+): { ok: true; value: OpeningScene } | { ok: false; error: string } {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: 'opening: must be a plain object' };
+  }
+  const o = raw as Record<string, unknown>;
+
+  const locationId = o.locationId;
+  if (typeof locationId !== 'string' || !state.locations[locationId]) {
+    return { ok: false, error: `opening: location "${String(locationId)}" does not exist` };
+  }
+  if (!isValidClock(o.clock)) {
+    return { ok: false, error: 'opening: invalid clock' };
+  }
+
+  const rawPresent = o.presentActorIds === undefined ? [] : o.presentActorIds;
+  if (!Array.isArray(rawPresent)) {
+    return { ok: false, error: 'opening: presentActorIds must be an array' };
+  }
+  const presentActorIds: string[] = [];
+  for (const id of rawPresent) {
+    if (typeof id !== 'string' || !state.actors[id]) {
+      return { ok: false, error: `opening: actor "${String(id)}" does not exist` };
+    }
+    if (!presentActorIds.includes(id)) presentActorIds.push(id);
+  }
+
+  const rawHooks = o.hooks === undefined ? [] : o.hooks;
+  if (!Array.isArray(rawHooks)) {
+    return { ok: false, error: 'opening: hooks must be an array of strings' };
+  }
+  const hooks: string[] = [];
+  for (const hook of rawHooks) {
+    if (typeof hook !== 'string' || hook.trim().length === 0) {
+      return { ok: false, error: 'opening: every hook must be a non-empty string' };
+    }
+    if (hook.trim().length > MAX_NAME_CHARS) {
+      return { ok: false, error: `opening: hook must be <= ${MAX_NAME_CHARS} chars` };
+    }
+    hooks.push(hook.trim());
+  }
+  if (hooks.length < 1 || hooks.length > 3) {
+    return { ok: false, error: 'opening: needs 1..3 hooks' };
+  }
+
+  const firstLine = typeof o.firstLine === 'string' ? o.firstLine.trim() : '';
+  if (firstLine.length === 0 || firstLine.length > MAX_DESCRIPTION_CHARS) {
+    return {
+      ok: false,
+      error: `opening: firstLine must be 1..${MAX_DESCRIPTION_CHARS} chars`,
+    };
+  }
+
+  return {
+    ok: true,
+    value: {
+      locationId,
+      clock: {
+        day: o.clock.day,
+        hour: o.clock.hour,
+        minute: o.clock.minute,
+      },
+      presentActorIds,
+      hooks,
+      firstLine,
+    },
+  };
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -98,19 +232,13 @@ export function validateWorldState(
     errors.push(`Unsupported schemaVersion: ${String(state.schemaVersion)}`);
   }
 
-  const { clock } = state;
-  if (
-    !clock ||
-    !Number.isInteger(clock.day) ||
-    clock.day < 1 ||
-    !Number.isInteger(clock.hour) ||
-    clock.hour < 0 ||
-    clock.hour > 23 ||
-    !Number.isInteger(clock.minute) ||
-    clock.minute < 0 ||
-    clock.minute > 59
-  ) {
+  if (!isValidClock(state.clock)) {
     errors.push('Invalid world clock');
+  }
+
+  if (state.opening !== undefined) {
+    const opening = validateOpeningScene(state, state.opening);
+    if (!opening.ok) errors.push(opening.error);
   }
 
   const player = state.actors[state.playerActorId];
@@ -205,7 +333,27 @@ export function isNoopEvent(state: WorldState, evt: WorldDeltaEvent): boolean {
       return evt.delta === 0;
     case 'advance_time':
     case 'add_actor':
+    case 'add_location':
+    case 'update_location':
+    case 'add_item':
+    case 'add_quest':
       return false;
+    case 'set_opening': {
+      const current = state.opening;
+      if (!current) return false;
+      return (
+        current.locationId === evt.locationId &&
+        current.firstLine === evt.firstLine &&
+        canonicalJson(current.clock) === canonicalJson(evt.clock) &&
+        canonicalJson(current.presentActorIds) === canonicalJson(evt.presentActorIds) &&
+        canonicalJson(current.hooks) === canonicalJson(evt.hooks)
+      );
+    }
+    case 'connect_locations': {
+      const from = state.locations[evt.fromId];
+      const to = state.locations[evt.toId];
+      return Boolean(from && to && from.connections.includes(evt.toId) && to.connections.includes(evt.fromId));
+    }
   }
 }
 
@@ -249,6 +397,16 @@ export function validateAndApplyEvent(
     return { ok: false, error: `${kind}: reason must be a non-empty string (<= 2000 chars)` };
   }
   const reason = obj.reason.trim();
+
+  // Два флага (09-PLAN 2.1): механизм вкл/выкл и разрешение для LLM.
+  if (STRUCTURAL_KINDS.has(kind)) {
+    if (limits.structuralEvents === false) {
+      return { ok: false, error: `${kind}: structural events are disabled` };
+    }
+    if (source === 'llm' && limits.structuralFromLlm !== true) {
+      return { ok: false, error: `${kind}: LLM proposals cannot reshape the world` };
+    }
+  }
 
   switch (kind as WorldDeltaEvent['kind']) {
     case 'move_actor': {
@@ -494,6 +652,281 @@ export function validateAndApplyEvent(
         locationId,
         description: description || 'Новый житель мира.',
         ...(Object.keys(stats).length > 0 ? { stats } : {}),
+        reason,
+      };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'add_location': {
+      const locationId = obj.locationId;
+      if (typeof locationId !== 'string' || !VALID_ID_RE.test(locationId)) {
+        return { ok: false, error: `add_location: invalid locationId "${String(locationId)}"` };
+      }
+      if (state.locations[locationId]) {
+        return { ok: false, error: `add_location: location "${locationId}" already exists` };
+      }
+      const name = typeof obj.name === 'string' ? obj.name.trim() : '';
+      if (name.length === 0 || name.length > MAX_NAME_CHARS) {
+        return { ok: false, error: `add_location: name must be 1..${MAX_NAME_CHARS} chars` };
+      }
+      const description = typeof obj.description === 'string' ? obj.description.trim() : '';
+      if (description.length > MAX_DESCRIPTION_CHARS) {
+        return {
+          ok: false,
+          error: `add_location: description must be <= ${MAX_DESCRIPTION_CHARS} chars`,
+        };
+      }
+      const rawConnections = obj.connections === undefined ? [] : obj.connections;
+      if (!Array.isArray(rawConnections)) {
+        return { ok: false, error: 'add_location: connections must be an array of ids' };
+      }
+      const connections: string[] = [];
+      for (const conn of rawConnections) {
+        if (typeof conn !== 'string' || !state.locations[conn]) {
+          return { ok: false, error: `add_location: connection "${String(conn)}" does not exist` };
+        }
+        if (conn === locationId) {
+          return { ok: false, error: 'add_location: location cannot connect to itself' };
+        }
+        if (!connections.includes(conn)) connections.push(conn);
+      }
+
+      state.locations[locationId] = {
+        id: locationId,
+        name,
+        description: description || name,
+        connections: [],
+      };
+      for (const conn of connections) {
+        state.locations[locationId]!.connections.push(conn);
+        const other = state.locations[conn]!;
+        if (!other.connections.includes(locationId)) other.connections.push(locationId);
+      }
+
+      const evt: AddLocationEvent = {
+        kind: 'add_location',
+        locationId,
+        name,
+        description: description || name,
+        ...(connections.length > 0 ? { connections } : {}),
+        reason,
+      };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'update_location': {
+      const locationId = obj.locationId;
+      if (typeof locationId !== 'string' || !state.locations[locationId]) {
+        return {
+          ok: false,
+          error: `update_location: location "${String(locationId)}" does not exist`,
+        };
+      }
+      if (obj.name === undefined && obj.description === undefined) {
+        return { ok: false, error: 'update_location: nothing to update (name/description)' };
+      }
+      const location = state.locations[locationId]!;
+      let name: string | undefined;
+      let description: string | undefined;
+
+      if (obj.name !== undefined) {
+        if (typeof obj.name !== 'string') {
+          return { ok: false, error: 'update_location: name must be a string' };
+        }
+        name = obj.name.trim();
+        if (name.length === 0 || name.length > MAX_NAME_CHARS) {
+          return {
+            ok: false,
+            error: `update_location: name must be 1..${MAX_NAME_CHARS} chars`,
+          };
+        }
+      }
+      if (obj.description !== undefined) {
+        if (typeof obj.description !== 'string') {
+          return { ok: false, error: 'update_location: description must be a string' };
+        }
+        description = obj.description.trim();
+        if (description.length > MAX_DESCRIPTION_CHARS) {
+          return {
+            ok: false,
+            error: `update_location: description must be <= ${MAX_DESCRIPTION_CHARS} chars`,
+          };
+        }
+      }
+
+      if (name !== undefined) location.name = name;
+      if (description !== undefined) location.description = description;
+
+      const evt: UpdateLocationEvent = {
+        kind: 'update_location',
+        locationId,
+        ...(name !== undefined ? { name } : {}),
+        ...(description !== undefined ? { description } : {}),
+        reason,
+      };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'connect_locations': {
+      const fromId = obj.fromId;
+      const toId = obj.toId;
+      if (typeof fromId !== 'string' || !state.locations[fromId]) {
+        return {
+          ok: false,
+          error: `connect_locations: location "${String(fromId)}" does not exist`,
+        };
+      }
+      if (typeof toId !== 'string' || !state.locations[toId]) {
+        return { ok: false, error: `connect_locations: location "${String(toId)}" does not exist` };
+      }
+      if (fromId === toId) {
+        return { ok: false, error: 'connect_locations: location cannot connect to itself' };
+      }
+
+      const from = state.locations[fromId]!;
+      const to = state.locations[toId]!;
+      if (!from.connections.includes(toId)) from.connections.push(toId);
+      if (!to.connections.includes(fromId)) to.connections.push(fromId);
+
+      const evt: ConnectLocationsEvent = {
+        kind: 'connect_locations',
+        fromId,
+        toId,
+        reason,
+      };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'add_item': {
+      const itemId = obj.itemId;
+      if (typeof itemId !== 'string' || !VALID_ID_RE.test(itemId)) {
+        return { ok: false, error: `add_item: invalid itemId "${String(itemId)}"` };
+      }
+      if (state.items[itemId]) {
+        return { ok: false, error: `add_item: item "${itemId}" already exists` };
+      }
+      const name = typeof obj.name === 'string' ? obj.name.trim() : '';
+      if (name.length === 0 || name.length > MAX_NAME_CHARS) {
+        return { ok: false, error: `add_item: name must be 1..${MAX_NAME_CHARS} chars` };
+      }
+      const description = typeof obj.description === 'string' ? obj.description.trim() : '';
+      if (description.length > MAX_DESCRIPTION_CHARS) {
+        return {
+          ok: false,
+          error: `add_item: description must be <= ${MAX_DESCRIPTION_CHARS} chars`,
+        };
+      }
+      const holderType = obj.holderType;
+      if (holderType !== 'actor' && holderType !== 'location' && holderType !== 'none') {
+        return { ok: false, error: `add_item: invalid holderType "${String(holderType)}"` };
+      }
+      const rawHolderId = obj.holderId === undefined ? null : obj.holderId;
+      let holderId: string | null = null;
+      if (holderType === 'none') {
+        if (rawHolderId !== null) {
+          return { ok: false, error: 'add_item: holderId must be null when holderType="none"' };
+        }
+      } else if (holderType === 'actor') {
+        if (typeof rawHolderId !== 'string' || !state.actors[rawHolderId]) {
+          return { ok: false, error: `add_item: actor "${String(rawHolderId)}" does not exist` };
+        }
+        holderId = rawHolderId;
+      } else {
+        if (typeof rawHolderId !== 'string' || !state.locations[rawHolderId]) {
+          return { ok: false, error: `add_item: location "${String(rawHolderId)}" does not exist` };
+        }
+        holderId = rawHolderId;
+      }
+
+      state.items[itemId] = {
+        id: itemId,
+        name,
+        description: description || name,
+        holderType,
+        holderId,
+      };
+
+      const evt: AddItemEvent = {
+        kind: 'add_item',
+        itemId,
+        name,
+        description: description || name,
+        holderType,
+        holderId,
+        reason,
+      };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'add_quest': {
+      const questId = obj.questId;
+      if (typeof questId !== 'string' || !VALID_ID_RE.test(questId)) {
+        return { ok: false, error: `add_quest: invalid questId "${String(questId)}"` };
+      }
+      if (state.quests[questId]) {
+        return { ok: false, error: `add_quest: quest "${questId}" already exists` };
+      }
+      const name = typeof obj.name === 'string' ? obj.name.trim() : '';
+      if (name.length === 0 || name.length > MAX_NAME_CHARS) {
+        return { ok: false, error: `add_quest: name must be 1..${MAX_NAME_CHARS} chars` };
+      }
+      const description = typeof obj.description === 'string' ? obj.description.trim() : '';
+      if (description.length > MAX_DESCRIPTION_CHARS) {
+        return {
+          ok: false,
+          error: `add_quest: description must be <= ${MAX_DESCRIPTION_CHARS} chars`,
+        };
+      }
+
+      let allowedStatuses: string[] = [...DEFAULT_QUEST_STATUSES];
+      if (obj.allowedStatuses !== undefined) {
+        if (!Array.isArray(obj.allowedStatuses) || obj.allowedStatuses.length === 0) {
+          return { ok: false, error: 'add_quest: allowedStatuses must be a non-empty array' };
+        }
+        allowedStatuses = [];
+        for (const st of obj.allowedStatuses) {
+          if (typeof st !== 'string' || !VALID_ID_RE.test(st)) {
+            return { ok: false, error: `add_quest: invalid status "${String(st)}"` };
+          }
+          if (!allowedStatuses.includes(st)) allowedStatuses.push(st);
+        }
+      }
+      const status = obj.status === undefined ? allowedStatuses[0]! : obj.status;
+      if (typeof status !== 'string' || !allowedStatuses.includes(status)) {
+        return { ok: false, error: `add_quest: status "${String(status)}" not in allowedStatuses` };
+      }
+
+      state.quests[questId] = {
+        id: questId,
+        name,
+        description: description || name,
+        status,
+        allowedStatuses,
+      };
+
+      const evt: AddQuestEvent = {
+        kind: 'add_quest',
+        questId,
+        name,
+        description: description || name,
+        status,
+        allowedStatuses,
+        reason,
+      };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'set_opening': {
+      const opening = validateOpeningScene(state, obj);
+      if (!opening.ok) return { ok: false, error: `set_opening: ${opening.error}` };
+      state.opening = opening.value;
+      const evt: SetOpeningEvent = {
+        kind: 'set_opening',
+        locationId: opening.value.locationId,
+        clock: opening.value.clock,
+        presentActorIds: opening.value.presentActorIds,
+        hooks: opening.value.hooks,
+        firstLine: opening.value.firstLine,
         reason,
       };
       return { ok: true, normalizedEvent: evt };

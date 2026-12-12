@@ -2,22 +2,48 @@ import type { PluginScope } from '@bestrp/core';
 import { classifyRussianFactPair, type DbService, type FactType } from '@bestrp/plugin-db';
 import type { BranchService } from '@bestrp/plugin-branches';
 import type { ContextService } from '@bestrp/plugin-context';
-import type { MemoryService } from '@bestrp/plugin-memory';
+import {
+  parseCheckpointSections,
+  validateDetailedSummary,
+  type MemoryService,
+} from '@bestrp/plugin-memory';
+import type { CheckpointSections } from '@bestrp/plugin-branches';
+import type { CardsService } from '@bestrp/plugin-cards';
 import type { ChatMessage, ModelService } from '@bestrp/plugin-models';
 import {
   buildStateProjection,
   cloneWorldState,
   validateAndApplyEvent,
+  type OpeningScene,
   type WorldDeltaEvent,
   type WorldService,
 } from '@bestrp/plugin-world';
 import type {
+  DryRunInput,
+  DryRunResult,
+  DryRunTurn,
   ExecuteTurnInput,
   ExecuteTurnResult,
   ExtractedFactProposal,
   TurnService,
   WorkerOutcome,
 } from './types';
+
+/**
+ * Промпт сводки — NextTavern, корпус 09 §8.2: восемь обязательных секций,
+ * без прозы вокруг. Названия секций — из их валидатора, не выдуманы.
+ */
+const CHECKPOINT_SUMMARY_PROMPT = `Ты — архивариус истории. Сожми фрагмент в восемь обязательных секций.
+Отвечай ровно восемью пронумерованными строками, без вступлений и выводов:
+1. Сцена и обстановка: где и когда происходит действие.
+2. Присутствующие персонажи: кто здесь.
+3. Ключевые события: что произошло.
+4. Динамика отношений: кто к кому как стал относиться.
+5. Раскрытая информация: что стало известно.
+6. Открытые нити: что осталось нерешённым.
+7. Направление игрока: чего добивается герой.
+8. Текущий момент: чем сцена закончилась.
+Пиши по-русски, коротко, только факты из текста. Не придумывай того, чего не было.`;
 
 export interface TurnDeps {
   readonly db: DbService;
@@ -55,7 +81,22 @@ export class TwoSlotTurnService implements TurnService {
 
     const stateBefore = this.deps.world.getWorldState(input.storyId, input.branchId);
     const projection = buildStateProjection(stateBefore, stateBefore.playerActorId);
-    const stateSummary = formatCompactProjection(projection);
+    const hasAssistantTurn = this.deps.db
+      .listEvents(input.storyId, input.branchId)
+      .some((e) => e.kind === 'narrative' && (e.payload as { role?: string }).role === 'assistant');
+
+    let stateSummary = formatCompactProjection(projection);
+    if (!hasAssistantTurn && projection.opening) {
+      const openingLocation =
+        stateBefore.locations[projection.opening.locationId]?.name ?? projection.opening.locationId;
+      stateSummary += `\n\n${formatOpeningBlock(projection.opening, openingLocation)}`;
+    }
+
+    const onStageIds = projection.actorsHere.filter((a) => !a.isPlayer).map((a) => a.id);
+    const cardLines = this.sheetLines(input.storyId, input.branchId, onStageIds);
+    if (cardLines.length > 0) {
+      stateSummary += `\n\nКарточки жителей в сцене:\n${cardLines.join('\n')}`;
+    }
 
     // Record user action first
     this.deps.db.appendEvent({
@@ -191,10 +232,36 @@ export class TwoSlotTurnService implements TurnService {
           storyId: input.storyId,
           branchId: input.branchId,
           everyNTurns: 6,
-          summarize: (recentTexts) =>
-            recentTexts
+          summarize: async (recentTexts) => {
+            const fallback = recentTexts
               .map((t) => (t.length > 140 ? `${t.slice(0, 140)}…` : t))
-              .join(' | '),
+              .join(' | ');
+
+            const workerReady = this.deps.models.getSlotConfig('worker')?.hasApiKey === true;
+            const writerReady = this.deps.models.getSlotConfig('writer')?.hasApiKey === true;
+            const slot = workerReady ? 'worker' : writerReady ? 'writer' : null;
+            if (!slot) return fallback;
+
+            try {
+              const res = await this.deps.models.generate({
+                slot,
+                messages: [
+                  { role: 'system', content: CHECKPOINT_SUMMARY_PROMPT },
+                  { role: 'user', content: recentTexts.join('\n\n') },
+                ],
+                temperature: 0.2,
+                maxTokens: 900,
+              });
+
+              const parsed = parseCheckpointSections(res.text);
+              const check = validateDetailedSummary(parsed, recentTexts.join('\n').length);
+              if (!check.ok) return fallback;
+
+              return { sections: parsed as CheckpointSections };
+            } catch {
+              return fallback;
+            }
+          },
         })
         .catch(() => {});
     }
@@ -221,6 +288,97 @@ export class TwoSlotTurnService implements TurnService {
       compiledPrompt,
       workerPromise,
     };
+  }
+
+  /** Карточки жителей в сцене: манера речи, цель, страх (09-PLAN 3.1/3.2). */
+  private sheetLines(storyId: string, branchId: string, actorIds: readonly string[]): string[] {
+    const cards = this.deps.scope.optional<CardsService>('cards');
+    if (!cards || actorIds.length === 0) return [];
+    try {
+      return cards.sheetPromptLines(storyId, branchId, actorIds);
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Пульс (09-PLAN 2.3, приём BabeChat test chat): два хода «как будто играю».
+   * Ничего не пишем в журнал, не трогаем мир, не запускаем фонового рабочего —
+   * только прогон через ту же сборку промпта, что и настоящий ход.
+   */
+  async dryRun(input: DryRunInput): Promise<DryRunResult> {
+    if (this.deps.models.getSlotConfig('writer')?.hasApiKey !== true) {
+      return { ok: false, reason: 'no_model', turns: [], notes: [] };
+    }
+
+    const actions = input.actions.map((a) => a.trim()).filter((a) => a.length > 0);
+    if (actions.length === 0) {
+      return { ok: true, turns: [], notes: ['Не задано ни одного действия — прогонять нечего.'] };
+    }
+
+    const state = this.deps.world.getWorldState(input.storyId, input.branchId);
+    const projection = buildStateProjection(state, state.playerActorId);
+    const storyMeta = this.deps.db.getStory(input.storyId)?.meta as
+      | { systemMain?: string }
+      | undefined;
+    const systemMain = input.systemMain ?? storyMeta?.systemMain ?? '';
+    const hasAssistantTurn = this.deps.db
+      .listEvents(input.storyId, input.branchId)
+      .some((e) => e.kind === 'narrative' && (e.payload as { role?: string }).role === 'assistant');
+
+    let stateSummary = formatCompactProjection(projection);
+    if (!hasAssistantTurn && projection.opening) {
+      const openingLocation =
+        state.locations[projection.opening.locationId]?.name ?? projection.opening.locationId;
+      stateSummary += `\n\n${formatOpeningBlock(projection.opening, openingLocation)}`;
+    }
+
+    const onStageIds = projection.actorsHere.filter((a) => !a.isPlayer).map((a) => a.id);
+    const cardLines = this.sheetLines(input.storyId, input.branchId, onStageIds);
+    if (cardLines.length > 0) {
+      stateSummary += `\n\nКарточки жителей в сцене:\n${cardLines.join('\n')}`;
+    }
+
+    const turns: DryRunTurn[] = [];
+    const history: ChatMessage[] = [];
+
+    for (const action of actions) {
+      const recalledFacts = this.deps.db
+        .searchFacts({
+          storyId: input.storyId,
+          branchId: input.branchId,
+          viewerId: state.playerActorId,
+          query: action,
+          limit: 6,
+        })
+        .map((f) => f.content);
+
+      const compiledPrompt = await this.deps.context.compilePrompt({
+        storyId: input.storyId,
+        branchId: input.branchId,
+        maxContextTokens: input.maxContextTokens ?? 8192,
+        maxResponseTokens: input.maxResponseTokens ?? 800,
+        systemMain,
+        stateProjection: stateSummary,
+        recalledFacts,
+        recentHistory: [...history, { role: 'user', content: action }],
+        controlPrompts: NARRATOR_CONTROL_PROMPT,
+        signal: input.signal,
+      });
+
+      const res = await this.deps.models.generate({
+        slot: 'writer',
+        messages: compiledPrompt.messages,
+        stream: false,
+        signal: input.signal,
+      });
+
+      const text = res.text.trim();
+      turns.push({ action, text });
+      history.push({ role: 'user', content: action }, { role: 'assistant', content: text });
+    }
+
+    return { ok: true, turns, notes: diagnoseDryTurns(turns) };
   }
 
   private async runWorkerExtraction(params: {
@@ -436,6 +594,21 @@ function emptyOutcome(
   };
 }
 
+/**
+ * Стартовая сцена в промпте первого хода (09-PLAN 2.2): место, время, кто на сцене,
+ * крючки и первая строка. Дальше она не нужна — её заменяет история ходов.
+ */
+export function formatOpeningBlock(opening: OpeningScene, locationName: string): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const lines = [
+    'Стартовая сцена (первый ход истории):',
+    `Место: ${locationName} (${opening.locationId}), день ${opening.clock.day}, ${pad(opening.clock.hour)}:${pad(opening.clock.minute)}`,
+    `Крючки: ${opening.hooks.map((h, i) => `${i + 1}) ${h}`).join(' ')}`,
+    `Первая строка: ${opening.firstLine}`,
+  ];
+  return lines.join('\n');
+}
+
 function formatCompactProjection(proj: ReturnType<typeof buildStateProjection>): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   const exits = proj.connectedLocations.map((l) => `${l.name} (${l.id})`).join(', ');
@@ -452,4 +625,47 @@ function formatCompactProjection(proj: ReturnType<typeof buildStateProjection>):
     `Валидные ID предметов: ${proj.validIds.items.join(', ')}`,
     `Валидные ID квестов: ${proj.validIds.quests.join(', ')}`,
   ].join('\n');
+}
+
+/**
+ * Грубая, но честная проверка сухого прогона: пусто/повторяется/никто не говорит.
+ * Это не оценка качества, а повод присмотреться — так и подаётся игроку.
+ */
+export function diagnoseDryTurns(turns: readonly DryRunTurn[]): string[] {
+  if (turns.length === 0) return ['Ходов нет — проверять нечего.'];
+  const notes: string[] = [];
+
+  const short = turns.filter((t) => t.text.length < 80);
+  if (short.length > 0) {
+    notes.push(`Пусто: ${short.length} из ${turns.length} ходов короче 80 знаков.`);
+  }
+  const silent = turns.filter((t) => t.text.trim().length === 0);
+  if (silent.length > 0) {
+    notes.push(`Рассказчик промолчал ${silent.length} раз из ${turns.length}.`);
+  }
+
+  const openingWords = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[^а-яёa-z0-9\s]/g, '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 4)
+      .join(' ');
+
+  if (turns.length > 1) {
+    const first = openingWords(turns[0]!.text);
+    const same = turns.slice(1).filter((t) => openingWords(t.text) === first);
+    if (first.length > 0 && same.length > 0) {
+      notes.push('Рассказчик повторяется: следующий ход начинается теми же словами, что и первый.');
+    }
+  }
+
+  const withSpeech = turns.filter((t) => /[«„"]/.test(t.text));
+  if (withSpeech.length === 0) {
+    notes.push('В сцене никто не говорит: ни одной реплики в кавычках.');
+  }
+
+  if (notes.length === 0) notes.push('Ходы не пустые, повторов нет, в сцене есть реплики.');
+  return notes;
 }

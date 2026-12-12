@@ -16,6 +16,8 @@ interface StoryActiveState {
 
 const CHECKPOINTS_PLUGIN_ID = 'branches';
 const CHECKPOINTS_KEY_PREFIX = 'checkpoints:';
+/** Pyre `_kMaxRetainedCheckpoints = 60`: на диске держим 60, в промпт уходит 5. */
+const MAX_RETAINED_CHECKPOINTS = 60;
 
 /**
  * Branch Rollback R&D Spike implementation:
@@ -146,7 +148,12 @@ export class BranchManagerService implements BranchService {
     };
   }
 
-  saveCheckpoint(storyId: string, branchId: string, summary: string): BranchCheckpoint {
+  saveCheckpoint(
+    storyId: string,
+    branchId: string,
+    summary: string,
+    sections?: BranchCheckpoint['sections'],
+  ): BranchCheckpoint {
     const branch = this.db.getBranch(branchId);
     if (!branch || branch.storyId !== storyId) {
       throw new Error(`Branch "${branchId}" not found for story "${storyId}"`);
@@ -162,18 +169,23 @@ export class BranchManagerService implements BranchService {
       pathHash,
       contentHash,
       summary,
+      ...(sections ? { sections } : {}),
       createdAt: Date.now(),
     };
 
     const key = `${CHECKPOINTS_KEY_PREFIX}${branchId}`;
     const existing =
       this.db.getPluginData<BranchCheckpoint[]>(CHECKPOINTS_PLUGIN_ID, storyId, branchId, key) ?? [];
+    const retained = [...existing, cp]
+      .sort((a, b) => a.anchorSeq - b.anchorSeq || a.createdAt - b.createdAt)
+      .slice(-MAX_RETAINED_CHECKPOINTS);
+
     this.db.setPluginData({
       pluginId: CHECKPOINTS_PLUGIN_ID,
       storyId,
       branchId,
       key,
-      value: [...existing, cp],
+      value: retained,
       seq: branch.headSeq,
     });
 

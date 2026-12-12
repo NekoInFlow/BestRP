@@ -19,6 +19,8 @@ export interface LoreEntry {
   readonly cooldown?: number;
   /** AD-6: if set and non-empty, ONLY these viewer IDs can trigger/receive this entry. */
   readonly viewerFilter?: readonly string[];
+  /** Закон мира (09-PLAN 2.5): постоянная запись, которую видно отдельным списком. */
+  readonly kind?: 'law';
 }
 
 export interface EvaluateLorebookInput {

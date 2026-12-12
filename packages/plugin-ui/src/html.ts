@@ -187,6 +187,68 @@ export function renderNightChronicleHtml(): string {
       min-height: 0;
       background: var(--bg);
     }
+    .pulse-result {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pulse-turn {
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border-radius: 8px;
+    }
+    .pulse-turn-action {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .pulse-turn-text {
+      font-family: var(--prose-font);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--fg);
+    }
+    .pulse-notes {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pulse-notes li { margin: 2px 0; }
+
+    .continue-card {
+      margin: 14px 20px 0;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .continue-card[hidden] { display: none; }
+    .continue-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .continue-kicker { font-size: 12px; color: var(--muted); }
+    .continue-meta { font-size: 12px; color: var(--muted); }
+    .continue-last {
+      margin: 0;
+      font-family: var(--prose-font);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--fg);
+    }
+    .continue-digest-head { font-size: 12px; color: var(--muted); margin: 2px 0 4px; }
+    .continue-digest ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+    .continue-digest li { margin: 2px 0; }
+    .continue-card .btn { align-self: flex-start; }
+
     .scene-strip {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -520,6 +582,19 @@ export function renderNightChronicleHtml(): string {
       </aside>
 
       <main class="story-col">
+        <div id="continue-card" class="continue-card" hidden>
+          <div class="continue-top">
+            <span class="continue-kicker">Вы остановились здесь</span>
+            <span id="continue-meta" class="continue-meta"></span>
+          </div>
+          <p id="continue-last" class="continue-last"></p>
+          <div id="continue-digest" class="continue-digest" hidden>
+            <div class="continue-digest-head">Пока вас не было</div>
+            <ul id="continue-digest-list"></ul>
+          </div>
+          <button id="continue-btn" type="button" class="btn primary">Продолжить</button>
+        </div>
+
         <div class="scene-strip">
           <div class="exits-row">
             <span>Выходы:</span>
@@ -553,11 +628,14 @@ export function renderNightChronicleHtml(): string {
       <aside id="director-panel" class="director">
         <div class="dir-tabs" role="tablist">
           <button type="button" class="dir-tab active" data-tab="world">Мир</button>
+          <button type="button" class="dir-tab" data-tab="people">Люди</button>
           <button type="button" class="dir-tab" data-tab="sim">Жизнь</button>
           <button type="button" class="dir-tab" data-tab="lore">Лорбук</button>
-          <button type="button" class="dir-tab" data-tab="facts">Факты</button>
+          <button type="button" class="dir-tab" data-tab="facts">Тайны</button>
+          <button type="button" class="dir-tab" data-tab="start">Старт</button>
           <button type="button" class="dir-tab" data-tab="prompt">Промпт</button>
         </div>
+        <div id="dir-notice" class="notice" style="display:none;margin:0 6px;"></div>
 
         <div id="tab-world" style="display:flex;flex-direction:column;gap:10px;">
           <div class="card">
@@ -566,6 +644,32 @@ export function renderNightChronicleHtml(): string {
               <button id="validator-toggle-btn" type="button" class="mini-btn">Строгий канон</button>
             </div>
             <div id="dir-world-kv" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:0;"><span>Места мира</span></div>
+            <div id="dir-places-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:0;"><span>Новое место</span></div>
+            <input id="new-place-name" class="input" type="text" placeholder="Название (напр.: Рыбная улица)" />
+            <input id="new-place-desc" class="input" type="text" placeholder="Как выглядит место..." />
+            <div class="inline-form" style="margin-top:0;">
+              <select id="new-place-near" class="select"></select>
+              <button id="add-place-btn" type="button" class="btn primary">Создать место</button>
+            </div>
+            <div class="inline-form" style="margin-top:0;">
+              <select id="connect-from" class="select"></select>
+              <select id="connect-to" class="select"></select>
+              <button id="connect-btn" type="button" class="btn">Соединить дорогой</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:0;"><span>Из готового</span></div>
+            <p class="dir-hint" style="margin:0;">Кирпичи: место, житель, тайна, закон. Нажми — появится в мире. Подробности потом можно поправить.</p>
+            <div id="dir-bricks" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
 
           <div class="card">
@@ -583,6 +687,82 @@ export function renderNightChronicleHtml(): string {
               </div>
             </div>
             <button id="dir-time-btn" type="button" class="btn">+60 минут (живой тик мира)</button>
+          </div>
+
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:0;"><span>Пульс: два пробных хода</span></div>
+            <p class="dir-hint" style="margin:0;">Проверить, не пусто ли и не скучно ли. Ничего не записывается, мир не меняется.</p>
+            <button id="pulse-btn" type="button" class="btn">Прогнать два хода</button>
+            <div id="pulse-result" class="pulse-result" hidden></div>
+          </div>
+        </div>
+
+        <div id="tab-people" style="display:none;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:0;"><span>Новый житель</span></div>
+            <input id="new-actor-name" class="input" type="text" placeholder="Имя (напр.: Вдова Грет)" />
+            <input id="new-actor-desc" class="input" type="text" placeholder="Кто это и чего хочет..." />
+            <div class="inline-form" style="margin-top:0;">
+              <select id="new-actor-loc" class="select"></select>
+              <button id="add-actor-btn" type="button" class="btn primary">Поселить в мир</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:0;"><span>Кто живёт в мире</span></div>
+            <div id="dir-people-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <div class="card" id="passport-card" style="display:none;flex-direction:column;gap:8px;">
+            <div class="sec-head" style="margin-bottom:0;">
+              <span id="passport-name">Паспорт</span>
+              <span id="passport-place"></span>
+            </div>
+            <div id="passport-attitude" class="dir-hint" style="margin:0;"></div>
+            <div id="passport-goal-fear" style="font-size:13px;line-height:1.5;"></div>
+            <div>
+              <div style="font-weight:600;font-size:13px;margin-bottom:4px;">Что знает</div>
+              <div id="passport-knows" style="display:flex;flex-direction:column;gap:4px;font-size:13px;"></div>
+            </div>
+            <div id="passport-secret-box" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:13px;">Тайна под конвертом</span>
+              <button id="passport-secret-toggle" type="button" class="mini-btn">Показать</button>
+              <div id="passport-secret" hidden style="font-size:13px;color:var(--muted);width:100%;"></div>
+            </div>
+          </div>
+
+          <div class="card" id="sheet-card" style="display:none;flex-direction:column;gap:8px;">
+            <div class="sec-head" style="margin-bottom:0;">
+              <span>Карточка жителя</span>
+              <span id="sheet-who"></span>
+            </div>
+            <p class="dir-hint" style="margin:0;">Блоки идут в промпт по частям: манера, цель и страх — в сцену. Тайна хранится, но в промпт не попадает, иначе модель выдаст её сразу.</p>
+            <input id="sheet-appearance" class="input" type="text" placeholder="Внешность" />
+            <input id="sheet-character" class="input" type="text" placeholder="Характер" />
+            <input id="sheet-speech-tags" class="input" type="text" placeholder="Манера речи: до трёх, через запятую" />
+            <textarea id="sheet-speech-examples" class="input" rows="3" placeholder="Примеры фраз: по одной в строке"></textarea>
+            <input id="sheet-goal" class="input" type="text" placeholder="Цель в сцене" />
+            <input id="sheet-fear" class="input" type="text" placeholder="Чего боится" />
+            <input id="sheet-secret" class="input" type="text" placeholder="Тайна (в промпт не идёт)" />
+            <button id="save-sheet-btn" type="button" class="btn primary">Сохранить карточку</button>
+          </div>
+        </div>
+
+        <div id="tab-start" style="display:none;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:0;"><span>С чего начинается история</span></div>
+            <p class="dir-hint" style="margin:0;">Место, время, крючки и первая строка. Крючков от одного до трёх — каждый с новой строки.</p>
+            <div class="field">
+              <span>Где начинается</span>
+              <select id="start-location" class="select"></select>
+            </div>
+            <div class="inline-form" style="margin-top:0;">
+              <input id="start-day" class="input" type="number" min="1" placeholder="День" />
+              <input id="start-hour" class="input" type="number" min="0" max="23" placeholder="Часы" />
+              <input id="start-minute" class="input" type="number" min="0" max="59" placeholder="Минуты" />
+            </div>
+            <textarea id="start-hooks" class="input" rows="3" placeholder="Крючки: по одному в строке"></textarea>
+            <textarea id="start-first-line" class="input" rows="3" placeholder="Первая строка истории"></textarea>
+            <button id="save-start-btn" type="button" class="btn primary">Сохранить старт</button>
           </div>
         </div>
 
@@ -606,6 +786,14 @@ export function renderNightChronicleHtml(): string {
 
         <div id="tab-lore" style="display:none;flex-direction:column;gap:10px;">
           <div class="card">
+            <div class="sec-head" style="margin-bottom:0;"><span>Законы мира</span></div>
+            <p class="dir-hint" style="margin:0;">Законы всегда в промпте, даже если о них не зашла речь: «магии нет», «оружие не проносят в цитадель».</p>
+            <input id="new-law-text" class="input" type="text" placeholder="Например: магии в этом мире нет" />
+            <button id="add-law-btn" type="button" class="btn primary">Добавить закон</button>
+            <div id="dir-laws-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <div class="card">
             <div class="sec-head" style="margin-bottom:0;"><span>Новая запись лорбука</span></div>
             <input id="new-lore-title" class="input" type="text" placeholder="Название записи..." />
             <input id="new-lore-keys" class="input" type="text" placeholder="Ключевые слова через запятую (напр.: маяк, туман)" />
@@ -614,6 +802,7 @@ export function renderNightChronicleHtml(): string {
               <select id="new-lore-pos" class="select">
                 <option value="after">По триггеру (ближе к сцене)</option>
                 <option value="before">Фон мира (в вечный кэш)</option>
+                <option value="law">Закон мира (всегда в промпте)</option>
               </select>
               <button id="add-lore-btn" type="button" class="btn primary">Добавить</button>
             </div>
@@ -780,6 +969,7 @@ export function renderNightChronicleHtml(): string {
 
       renderBranches();
       renderPlugins();
+      renderContinueCard();
       renderSceneStrip();
       renderFeed();
       renderDirector();
@@ -823,6 +1013,42 @@ export function renderNightChronicleHtml(): string {
           '<span style="color:var(--muted);">' + (p.external ? 'plugins/' : 'встроен') + '</span>';
         el.appendChild(row);
       });
+    }
+
+    function renderContinueCard() {
+      const card = document.getElementById('continue-card');
+      const point = state.continuePoint;
+      if (!card) return;
+
+      if (!point || !point.hasNews) {
+        card.hidden = true;
+        return;
+      }
+
+      const clock = point.clock;
+      document.getElementById('continue-meta').textContent =
+        'День ' + clock.day + ', ' + pad2(clock.hour) + ':' + pad2(clock.minute) +
+        ' · ' + point.locationName;
+
+      const lastEl = document.getElementById('continue-last');
+      if (point.lastLine) {
+        const text = point.lastLine.length > 260 ? point.lastLine.slice(0, 260) + '…' : point.lastLine;
+        lastEl.textContent = text;
+        lastEl.hidden = false;
+      } else {
+        lastEl.hidden = true;
+      }
+
+      const digestBox = document.getElementById('continue-digest');
+      const list = document.getElementById('continue-digest-list');
+      list.innerHTML = '';
+      point.digest.forEach(function (line) {
+        const li = document.createElement('li');
+        li.textContent = line;
+        list.appendChild(li);
+      });
+      digestBox.hidden = point.digest.length === 0;
+      card.hidden = false;
     }
 
     function renderSceneStrip() {
@@ -986,7 +1212,291 @@ export function renderNightChronicleHtml(): string {
       if (d.kind === 'adjust_relationship') return 'Доверие ' + d.targetActorId + ': ' + (d.appliedDelta >= 0 ? '+' : '') + d.appliedDelta;
       if (d.kind === 'set_quest_status') return 'Квест ' + d.questId + ': ' + d.status;
       if (d.kind === 'advance_time') return 'Время +' + d.minutes + ' мин';
+      if (d.kind === 'add_actor') return 'Новый житель: ' + d.name;
+      if (d.kind === 'add_location') return 'Новое место: ' + d.name;
+      if (d.kind === 'update_location') return 'Место изменено: ' + d.locationId;
+      if (d.kind === 'connect_locations') return 'Путь: ' + d.fromId + ' ↔ ' + d.toId;
+      if (d.kind === 'add_item') return 'Новый предмет: ' + d.name;
+      if (d.kind === 'add_quest') return 'Новое дело: ' + d.name;
       return d.kind;
+    }
+
+    const TRANSLIT = {
+      а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i',
+      й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't',
+      у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '',
+      э: 'e', ю: 'yu', я: 'ya',
+    };
+
+    /** Внутренний ID из обычного названия: игрок не должен видеть технические ключи. */
+    function slugId(name, existingKeys, fallbackPrefix) {
+      let base = String(name).toLowerCase().split('').map(function (ch) {
+        return TRANSLIT[ch] !== undefined ? TRANSLIT[ch] : ch;
+      }).join('');
+      base = base.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32);
+      if (!base) base = fallbackPrefix;
+      let id = base;
+      let n = 2;
+      while (existingKeys.indexOf(id) !== -1) { id = base + '_' + n; n++; }
+      return id;
+    }
+
+    function showDirNotice(text, isError) {
+      const el = document.getElementById('dir-notice');
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = isError ? '#d99a8a' : 'var(--muted)';
+      el.style.display = 'block';
+    }
+
+    /** Правки мастерской идут через тот же валидатор мира, что и Пульт. */
+    async function applyDirectorEvents(events) {
+      try {
+        const r = await apiJson('/api/stories/' + encodeURIComponent(state.story.id) + '/director/events', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ branchId: state.activeBranchId, events: events }),
+        });
+        if (r.errors && r.errors.length > 0) {
+          showDirNotice('Мир отказал: ' + r.errors[0], true);
+          return false;
+        }
+        await loadBootstrap(state.story.id, state.activeBranchId);
+        return true;
+      } catch (err) {
+        showDirNotice('Не вышло: ' + err.message, true);
+        return false;
+      }
+    }
+
+    function fillSelect(id, locations, selectedId) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      sel.innerHTML = '';
+      Object.values(locations).forEach(function (l) {
+        const opt = document.createElement('option');
+        opt.value = l.id;
+        opt.textContent = l.name;
+        if (selectedId && l.id === selectedId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    let passportActorId = null;
+
+    function attitudeWord(v) {
+      if (v >= 15) return 'тёплое';
+      if (v >= 6) return 'дружеское';
+      if (v >= -5) return 'ровное';
+      if (v >= -14) return 'настороженное';
+      return 'враждебное';
+    }
+
+    async function openPassport(actorId) {
+      const card = document.getElementById('passport-card');
+      try {
+        const r = await apiJson('/api/stories/' + encodeURIComponent(state.story.id) +
+          '/people/' + encodeURIComponent(actorId) + '/passport?branchId=' + encodeURIComponent(state.activeBranchId));
+        const p = r.passport;
+        passportActorId = actorId;
+
+        document.getElementById('passport-name').textContent = p.name;
+        document.getElementById('passport-place').textContent = p.locationName;
+
+        const lines = [];
+        const mine = p.playerToActor.trust;
+        const theirs = p.actorToPlayer.trust;
+        if (typeof mine === 'number') lines.push('ты к нему: ' + attitudeWord(mine) + ' (' + mine + ')');
+        if (typeof theirs === 'number') lines.push('он к тебе: ' + attitudeWord(theirs) + ' (' + theirs + ')');
+        document.getElementById('passport-attitude').textContent = lines.join(' · ') || 'отношение пока не задано';
+
+        const gf = [];
+        if (p.goal) gf.push('<div><b>Цель:</b> ' + escapeHtml(p.goal) + '</div>');
+        if (p.fear) gf.push('<div><b>Боится:</b> ' + escapeHtml(p.fear) + '</div>');
+        if (p.speechTags.length > 0) gf.push('<div><b>Манера:</b> ' + escapeHtml(p.speechTags.join(', ')) + '</div>');
+        if (!p.hasSheet) gf.push('<div style="color:var(--muted);">Карточки нет — нажми «Карточка» под именем.</div>');
+        document.getElementById('passport-goal-fear').innerHTML = gf.join('');
+
+        const knows = document.getElementById('passport-knows');
+        knows.innerHTML = '';
+        if (p.knows.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.color = 'var(--muted)';
+          empty.textContent = 'Не знает ничего, что стоило бы запомнить.';
+          knows.appendChild(empty);
+        } else {
+          p.knows.forEach(function (k) {
+            const rowF = document.createElement('div');
+            rowF.className = 'fact-item';
+            const mark = k.state === 'suspects' ? 'подозревает' :
+              k.state === 'false_belief' ? 'уверен ошибочно' :
+              k.state === 'hides' ? 'скрывает' : '';
+            const who = k.source && k.source !== 'public'
+              ? ((state.worldState.actors[k.source] ? state.worldState.actors[k.source].name : k.source))
+              : null;
+            rowF.innerHTML = '<div>' + escapeHtml(k.content) + '</div>' +
+              '<div style="color:var(--muted);font-size:12px;">' +
+              escapeHtml([mark, who ? 'узнал от: ' + who : ''].filter(Boolean).join(' · ')) +
+              '</div>';
+            knows.appendChild(rowF);
+          });
+        }
+
+        const box = document.getElementById('passport-secret-box');
+        const secretText = document.getElementById('passport-secret');
+        document.getElementById('passport-secret-toggle').textContent = 'Показать';
+        secretText.hidden = true;
+        secretText.textContent = p.secret || '';
+        box.style.display = p.secret ? 'flex' : 'none';
+
+        card.style.display = 'flex';
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        showDirNotice('Паспорт не открылся: ' + err.message, true);
+      }
+    }
+
+    document.getElementById('passport-secret-toggle').addEventListener('click', function () {
+      const box = document.getElementById('passport-secret');
+      box.hidden = !box.hidden;
+      this.textContent = box.hidden ? 'Показать' : 'Спрятать';
+    });
+
+    let sheetActorId = null;
+
+    function openSheet(actorId) {
+      sheetActorId = actorId;
+      const card = document.getElementById('sheet-card');
+      const sheet = (state.peopleSheets || []).find(function (s) { return s.actorId === actorId; });
+      const who = state.worldState.actors[actorId];
+      document.getElementById('sheet-who').textContent = who ? who.name : actorId;
+
+      document.getElementById('sheet-appearance').value = sheet ? sheet.appearance : '';
+      document.getElementById('sheet-character').value = sheet ? sheet.character : '';
+      document.getElementById('sheet-speech-tags').value = sheet ? sheet.speechTags.join(', ') : '';
+      document.getElementById('sheet-speech-examples').value = sheet ? sheet.speechExamples.join('\\n') : '';
+      document.getElementById('sheet-goal').value = sheet ? sheet.goal : '';
+      document.getElementById('sheet-fear').value = sheet ? sheet.fear : '';
+      document.getElementById('sheet-secret').value = sheet ? sheet.secret : '';
+
+      card.style.display = 'flex';
+      document.getElementById('sheet-appearance').focus();
+    }
+
+    function renderWorkshop() {
+      const ws = state.worldState;
+      if (!ws) return;
+
+      const placeList = document.getElementById('dir-places-list');
+      if (placeList) {
+        placeList.innerHTML = Object.values(ws.locations).map(function (l) {
+          const exits = l.connections.map(function (id) {
+            return ws.locations[id] ? ws.locations[id].name : id;
+          });
+          return '<div class="fact-item">' +
+            '<div class="fact-top"><span>' + escapeHtml(l.name) + '</span><span>' + escapeHtml(exits.join(', ') || 'в стороне') + '</span></div>' +
+            '<div style="color:var(--muted);font-size:12px;">' + escapeHtml(l.description) + '</div>' +
+            '</div>';
+        }).join('');
+      }
+
+      const bricksBox = document.getElementById('dir-bricks');
+      if (bricksBox) {
+        bricksBox.innerHTML = '';
+        const kinds = ['place', 'person', 'secret', 'law'];
+        kinds.forEach(function (kind) {
+          const group = (state.bricks || []).filter(function (b) { return b.kind === kind; });
+          if (group.length === 0) return;
+
+          const head = document.createElement('div');
+          head.className = 'fact-top';
+          head.innerHTML = '<span>' + escapeHtml(group[0].kindLabel) + '</span><span></span>';
+          bricksBox.appendChild(head);
+
+          const row = document.createElement('div');
+          row.style.display = 'flex';
+          row.style.flexWrap = 'wrap';
+          row.style.gap = '6px';
+
+          group.forEach(function (brick) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mini-btn';
+            btn.textContent = brick.title;
+            btn.title = brick.summary;
+            btn.addEventListener('click', async function () {
+              btn.disabled = true;
+              try {
+                const r = await apiJson('/api/stories/' + encodeURIComponent(state.story.id) + '/bricks', {
+                  method: 'POST',
+                  headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({ brickId: brick.id, branchId: state.activeBranchId }),
+                });
+                if (r.errors && r.errors.length > 0) {
+                  showDirNotice('Мир отказал: ' + r.errors[0], true);
+                } else {
+                  showDirNotice(brick.kindLabel + ' «' + brick.title + '» в мире.', false);
+                }
+                if (r.bootstrap) { state = r.bootstrap; renderAll(); }
+              } catch (err) {
+                showDirNotice('Не вышло: ' + err.message, true);
+              } finally {
+                btn.disabled = false;
+              }
+            });
+            row.appendChild(btn);
+          });
+
+          bricksBox.appendChild(row);
+        });
+      }
+
+      const hero = ws.actors[ws.playerActorId];
+      fillSelect('new-place-near', ws.locations, hero ? hero.locationId : null);
+      fillSelect('connect-from', ws.locations, null);
+      fillSelect('connect-to', ws.locations, null);
+      fillSelect('new-actor-loc', ws.locations, hero ? hero.locationId : null);
+      const opening = ws.opening;
+      fillSelect('start-location', ws.locations, opening ? opening.locationId : (hero ? hero.locationId : null));
+
+      const people = document.getElementById('dir-people-list');
+      if (people) {
+        people.innerHTML = '';
+        Object.values(ws.actors).forEach(function (a) {
+          const l = ws.locations[a.locationId];
+          const row = document.createElement('div');
+          row.className = 'fact-item';
+          row.innerHTML =
+            '<div class="fact-top"><span>' + escapeHtml(a.name) + (a.isPlayer ? ' · герой' : '') + '</span><span>' + escapeHtml(l ? l.name : a.locationId) + '</span></div>' +
+            '<div style="color:var(--muted);font-size:12px;">' + escapeHtml(a.description) + '</div>';
+          const nameEl = row.querySelector('.fact-top span');
+          if (nameEl && !a.isPlayer) {
+            nameEl.style.cursor = 'pointer';
+            nameEl.style.textDecoration = 'underline dotted';
+            nameEl.title = 'Паспорт: отношение, что знает, чего боится';
+            nameEl.addEventListener('click', function () { openPassport(a.id); });
+          }
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mini-btn';
+          btn.style.marginTop = '6px';
+          btn.textContent = 'Карточка';
+          btn.addEventListener('click', function () { openSheet(a.id); });
+          row.appendChild(btn);
+          people.appendChild(row);
+        });
+      }
+
+      const dayInput = document.getElementById('start-day');
+      if (dayInput) {
+        const clock = opening ? opening.clock : ws.clock;
+        dayInput.value = String(clock.day);
+        document.getElementById('start-hour').value = String(clock.hour);
+        document.getElementById('start-minute').value = String(clock.minute);
+        document.getElementById('start-hooks').value = opening ? opening.hooks.join('\\n') : '';
+        document.getElementById('start-first-line').value = opening ? opening.firstLine : '';
+      }
     }
 
     function renderDirector() {
@@ -1015,6 +1525,8 @@ export function renderNightChronicleHtml(): string {
         return kvRow('Предмет: ' + it.name, it.holderType + ':' + (it.holderId || 'none'));
       }).join('');
       ent.innerHTML = actorLines + itemLines;
+
+      renderWorkshop();
 
       const sel = document.getElementById('dir-move-loc');
       sel.innerHTML = '';
@@ -1075,10 +1587,22 @@ export function renderNightChronicleHtml(): string {
         simChron.innerHTML = (chronItems.concat(rumorItems)).join('') || '<div class="notice">Нажми «+1 ч» или «+4 ч» слева, чтобы мир прожил время без тебя.</div>';
       }
 
-      // Lorebook tab
+      // Lorebook tab: законы мира — отдельным списком, остальное — обычные записи
+      const lawsList = document.getElementById('dir-laws-list');
       const lList = document.getElementById('dir-lore-list');
+      if (lawsList) lawsList.innerHTML = '';
       lList.innerHTML = '';
       (state.loreEntries || []).forEach(function (entry) {
+        const isLaw = entry.kind === 'law';
+        if (isLaw && lawsList) {
+          const lawDiv = document.createElement('div');
+          lawDiv.className = 'fact-item';
+          lawDiv.innerHTML =
+            '<div class="fact-top"><span>' + escapeHtml(entry.title) + '</span><span>закон</span></div>' +
+            '<div>' + escapeHtml(entry.content) + '</div>';
+          lawsList.appendChild(lawDiv);
+          return;
+        }
         const div = document.createElement('div');
         div.className = 'fact-item';
         const posLabel = entry.constant ? 'Постоянный фон (кэш)' : (entry.position === 'before' ? 'Фон (кэш)' : 'Триггер (сцена)');
@@ -1268,11 +1792,10 @@ export function renderNightChronicleHtml(): string {
         document.querySelectorAll('.dir-tab').forEach(function (b) {
           b.classList.toggle('active', b.dataset.tab === activeDirTab);
         });
-        document.getElementById('tab-world').style.display = activeDirTab === 'world' ? 'flex' : 'none';
-        document.getElementById('tab-sim').style.display = activeDirTab === 'sim' ? 'flex' : 'none';
-        document.getElementById('tab-lore').style.display = activeDirTab === 'lore' ? 'flex' : 'none';
-        document.getElementById('tab-facts').style.display = activeDirTab === 'facts' ? 'flex' : 'none';
-        document.getElementById('tab-prompt').style.display = activeDirTab === 'prompt' ? 'flex' : 'none';
+        ['world', 'people', 'sim', 'lore', 'facts', 'start', 'prompt'].forEach(function (tab) {
+          const pane = document.getElementById('tab-' + tab);
+          if (pane) pane.style.display = activeDirTab === tab ? 'flex' : 'none';
+        });
       });
     });
 
@@ -1381,19 +1904,25 @@ export function renderNightChronicleHtml(): string {
       const title = document.getElementById('new-lore-title').value.trim();
       const keysRaw = document.getElementById('new-lore-keys').value.trim();
       const content = document.getElementById('new-lore-content').value.trim();
-      const position = document.getElementById('new-lore-pos').value;
+      const positionRaw = document.getElementById('new-lore-pos').value;
       if (!content) return;
-      const keys = keysRaw ? keysRaw.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
+      // Закон мира — это постоянная запись без ключей: она в промпте всегда.
+      const isLaw = positionRaw === 'law';
+      const position = isLaw ? 'before' : positionRaw;
+      const keys = isLaw
+        ? []
+        : (keysRaw ? keysRaw.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : []);
       await apiJson('/api/stories/' + encodeURIComponent(state.story.id) + '/director/lore', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           branchId: state.activeBranchId,
-          title: title || 'Запись лорбука',
+          title: title || (isLaw ? 'Закон мира' : 'Запись лорбука'),
           keys: keys,
           content: content,
           position: position,
-          constant: keys.length === 0,
+          constant: isLaw || keys.length === 0,
+          ...(isLaw ? { kind: 'law' } : {}),
         }),
       });
       document.getElementById('new-lore-title').value = '';
@@ -1430,6 +1959,249 @@ export function renderNightChronicleHtml(): string {
         box.appendChild(btn);
       });
     }
+
+    document.getElementById('continue-btn').addEventListener('click', function () {
+      document.getElementById('continue-card').hidden = true;
+      const input = document.getElementById('action-input');
+      if (input) input.focus();
+    });
+
+    document.getElementById('save-sheet-btn').addEventListener('click', async function () {
+      if (!sheetActorId || !state) return;
+      const actor = state.worldState.actors[sheetActorId];
+      if (!actor) return;
+
+      const tags = document.getElementById('sheet-speech-tags').value
+        .split(',')
+        .map(function (t) { return t.trim(); })
+        .filter(Boolean);
+      const examples = document.getElementById('sheet-speech-examples').value
+        .split('\\n')
+        .map(function (t) { return t.trim(); })
+        .filter(Boolean);
+
+      try {
+        const r = await apiJson('/api/stories/' + encodeURIComponent(state.story.id) + '/people/sheets', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            branchId: state.activeBranchId,
+            sheet: {
+              actorId: sheetActorId,
+              name: actor.name,
+              appearance: document.getElementById('sheet-appearance').value,
+              character: document.getElementById('sheet-character').value,
+              speechTags: tags,
+              speechExamples: examples,
+              goal: document.getElementById('sheet-goal').value,
+              fear: document.getElementById('sheet-fear').value,
+              secret: document.getElementById('sheet-secret').value,
+            },
+          }),
+        });
+        if (r.bootstrap) { state = r.bootstrap; renderAll(); }
+        showDirNotice('Карточка «' + actor.name + '» сохранена.', false);
+      } catch (err) {
+        showDirNotice('Не вышло: ' + err.message, true);
+      }
+    });
+
+    document.getElementById('add-law-btn').addEventListener('click', async function () {
+      const text = document.getElementById('new-law-text').value.trim();
+      if (!text) { showDirNotice('Напишите закон словами.', true); return; }
+      try {
+        await apiJson('/api/stories/' + encodeURIComponent(state.story.id) + '/director/lore', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            branchId: state.activeBranchId,
+            title: 'Закон мира',
+            keys: [],
+            content: text,
+            position: 'before',
+            constant: true,
+            kind: 'law',
+          }),
+        });
+      } catch (err) {
+        showDirNotice('Не вышло: ' + err.message, true);
+        return;
+      }
+      document.getElementById('new-law-text').value = '';
+      await loadBootstrap(state.story.id, state.activeBranchId);
+      showDirNotice('Закон записан и теперь всегда в промпте.', false);
+    });
+
+    document.getElementById('add-place-btn').addEventListener('click', async function () {
+      const name = document.getElementById('new-place-name').value.trim();
+      const desc = document.getElementById('new-place-desc').value.trim();
+      if (!name) { showDirNotice('Нужно название места.', true); return; }
+      const ws = state.worldState;
+      const locationId = slugId(name, Object.keys(ws.locations), 'place');
+      const near = document.getElementById('new-place-near').value;
+      const ok = await applyDirectorEvents([
+        {
+          kind: 'add_location',
+          locationId: locationId,
+          name: name,
+          description: desc || name,
+          ...(near ? { connections: [near] } : {}),
+          reason: 'Мастерская: новое место «' + name + '»',
+        },
+      ]);
+      if (ok) {
+        document.getElementById('new-place-name').value = '';
+        document.getElementById('new-place-desc').value = '';
+        showDirNotice('Место «' + name + '» появилось в мире.', false);
+      }
+    });
+
+    document.getElementById('connect-btn').addEventListener('click', async function () {
+      const fromId = document.getElementById('connect-from').value;
+      const toId = document.getElementById('connect-to').value;
+      if (!fromId || !toId) return;
+      if (fromId === toId) { showDirNotice('Нельзя соединить место с самим собой.', true); return; }
+      const ws = state.worldState;
+      const ok = await applyDirectorEvents([
+        {
+          kind: 'connect_locations',
+          fromId: fromId,
+          toId: toId,
+          reason:
+            'Мастерская: дорога между «' + ws.locations[fromId].name + '» и «' + ws.locations[toId].name + '»',
+        },
+      ]);
+      if (ok) showDirNotice('Дорога проложена.', false);
+    });
+
+    document.getElementById('add-actor-btn').addEventListener('click', async function () {
+      const name = document.getElementById('new-actor-name').value.trim();
+      const desc = document.getElementById('new-actor-desc').value.trim();
+      const locationId = document.getElementById('new-actor-loc').value;
+      if (!name) { showDirNotice('Нужно имя жителя.', true); return; }
+      const ws = state.worldState;
+      const actorId = slugId(name, Object.keys(ws.actors), 'actor');
+      const ok = await applyDirectorEvents([
+        {
+          kind: 'add_actor',
+          actorId: actorId,
+          name: name,
+          locationId: locationId,
+          description: desc || 'Новый житель мира.',
+          reason: 'Мастерская: новый житель «' + name + '»',
+        },
+      ]);
+      if (ok) {
+        document.getElementById('new-actor-name').value = '';
+        document.getElementById('new-actor-desc').value = '';
+        showDirNotice('Житель «' + name + '» поселился в мире.', false);
+      }
+    });
+
+    document.getElementById('save-start-btn').addEventListener('click', async function () {
+      const ws = state.worldState;
+      const locationId = document.getElementById('start-location').value;
+      const day = parseInt(document.getElementById('start-day').value, 10);
+      const hour = parseInt(document.getElementById('start-hour').value, 10);
+      const minute = parseInt(document.getElementById('start-minute').value, 10);
+      const hooks = document.getElementById('start-hooks').value
+        .split('\\n')
+        .map(function (h) { return h.trim(); })
+        .filter(function (h) { return h.length > 0; });
+      const firstLine = document.getElementById('start-first-line').value.trim();
+
+      if (!locationId) { showDirNotice('Выберите место старта.', true); return; }
+      if (!Number.isFinite(day) || day < 1) { showDirNotice('День должен быть числом от 1.', true); return; }
+      if (!Number.isFinite(hour) || hour < 0 || hour > 23) { showDirNotice('Часы: от 0 до 23.', true); return; }
+      if (!Number.isFinite(minute) || minute < 0 || minute > 59) { showDirNotice('Минуты: от 0 до 59.', true); return; }
+      if (hooks.length < 1 || hooks.length > 3) { showDirNotice('Крючков нужно от одного до трёх.', true); return; }
+      if (!firstLine) { showDirNotice('Нужна первая строка истории.', true); return; }
+
+      const present = Object.values(ws.actors)
+        .filter(function (a) { return a.locationId === locationId && a.id !== ws.playerActorId; })
+        .map(function (a) { return a.id; });
+
+      const ok = await applyDirectorEvents([
+        {
+          kind: 'set_opening',
+          locationId: locationId,
+          clock: { day: day, hour: hour, minute: minute },
+          presentActorIds: present,
+          hooks: hooks,
+          firstLine: firstLine,
+          reason: 'Мастерская: старт истории',
+        },
+      ]);
+      if (ok) showDirNotice('Старт сохранён.', false);
+    });
+
+    function renderPulse(data) {
+      const box = document.getElementById('pulse-result');
+      box.innerHTML = '';
+
+      (data.turns || []).forEach(function (turn, i) {
+        const wrap = document.createElement('div');
+        wrap.className = 'pulse-turn';
+
+        const action = document.createElement('div');
+        action.className = 'pulse-turn-action';
+        action.textContent = 'Ход ' + (i + 1) + ' · ' + turn.action;
+
+        const text = document.createElement('div');
+        text.className = 'pulse-turn-text';
+        text.textContent = turn.text;
+
+        wrap.appendChild(action);
+        wrap.appendChild(text);
+        box.appendChild(wrap);
+      });
+
+      if (data.notes && data.notes.length > 0) {
+        const list = document.createElement('ul');
+        list.className = 'pulse-notes';
+        data.notes.forEach(function (note) {
+          const li = document.createElement('li');
+          li.textContent = note;
+          list.appendChild(li);
+        });
+        box.appendChild(list);
+      }
+
+      const status = document.createElement('div');
+      status.className = 'pulse-turn-action';
+      status.textContent = data.worldUnchanged && data.historyUnchanged
+        ? 'Мир и история не изменились.'
+        : 'Внимание: пульс что-то изменил — сообщите об этом.';
+      box.appendChild(status);
+
+      box.hidden = false;
+    }
+
+    document.getElementById('pulse-btn').addEventListener('click', async function () {
+      const btn = document.getElementById('pulse-btn');
+      const box = document.getElementById('pulse-result');
+      btn.disabled = true;
+      btn.textContent = 'Прогоняю…';
+      box.hidden = true;
+      try {
+        const data = await apiJson('/api/stories/' + state.story.id + '/pulse', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ branchId: state.activeBranchId }),
+        });
+        renderPulse(data);
+      } catch (err) {
+        box.innerHTML = '';
+        const note = document.createElement('div');
+        note.className = 'pulse-turn-action';
+        note.textContent = 'Не вышло: ' + err.message;
+        box.appendChild(note);
+        box.hidden = false;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Прогнать два хода';
+      }
+    });
 
     document.getElementById('open-wizard-btn').addEventListener('click', function () {
       renderWizardPresets();

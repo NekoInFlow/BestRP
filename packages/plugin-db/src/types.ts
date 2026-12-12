@@ -76,6 +76,10 @@ export interface FactRecord {
   readonly isPublic: boolean;
   readonly invalidatedAtSeq: number | null;
   readonly invalidationReason: string | null;
+  /** Когда факт стал правдой в мире (обычно = createdSeq). */
+  readonly validFromSeq: number;
+  /** Событие-источник: из чего факт выведен. */
+  readonly episodeEventId: string | null;
   readonly createdAt: number;
 }
 
@@ -87,6 +91,10 @@ export interface AddFactInput {
   readonly trustLevel: TrustLevel;
   readonly isPublic: boolean;
   readonly createdSeq?: number;
+  /** Когда факт стал правдой. По умолчанию = createdSeq. */
+  readonly validFromSeq?: number;
+  /** Событие-источник для происхождения факта. */
+  readonly episodeEventId?: string;
   readonly knowledge?: readonly KnowledgeInput[];
 }
 
@@ -152,6 +160,8 @@ export interface DbService {
   addFact(input: AddFactInput): FactRecord;
   getFactById(factId: string, branchId?: string): FactRecord | null;
   listActiveFacts(storyId: string, branchId: string): FactRecord[];
+  /** Что было правдой на ходе seq: учитывает validFrom и закрытие факта в этой ветке. */
+  factsValidAt(input: { storyId: string; branchId: string; seq: number }): FactRecord[];
   invalidateFact(factId: string, options: { branchId: string; reason?: string; seq?: number }): void;
   setFactKnowledge(input: {
     storyId: string;

@@ -35,6 +35,7 @@ export function buildStateProjection(state: WorldState, viewerActorId: string): 
     actorsHere: actorsHere.map((a) => structuredClone(a)),
     visibleItems: visibleItems.map((i) => structuredClone(i)),
     activeQuests: activeQuests.map((q) => structuredClone(q)),
+    ...(state.opening ? { opening: structuredClone(state.opening) } : {}),
     validIds: {
       locations: Object.keys(state.locations),
       actors: Object.keys(state.actors),

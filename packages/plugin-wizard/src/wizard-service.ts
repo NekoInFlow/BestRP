@@ -4,6 +4,7 @@ import type { BranchService } from '@bestrp/plugin-branches';
 import type { LorebookService } from '@bestrp/plugin-lorebook';
 import type { ModelService } from '@bestrp/plugin-models';
 import { validateWorldState, type WorldService } from '@bestrp/plugin-world';
+import { buildOpeningFromBlueprint } from './opening';
 import { buildPresetBlueprint, listBuiltinPresets } from './presets';
 import type {
   CreatedWorldResult,
@@ -117,7 +118,13 @@ export class WizardServiceImpl implements WizardService {
     );
     const finalBp = hookRes.payload;
 
-    const errors = validateWorldState(finalBp.worldState);
+    // Стартовая сцена — часть мира, а не текста на экране (09-PLAN 2.2).
+    const opening = buildOpeningFromBlueprint(finalBp);
+    const worldStateWithOpening = opening
+      ? { ...finalBp.worldState, opening }
+      : finalBp.worldState;
+
+    const errors = validateWorldState(worldStateWithOpening);
     if (errors.length > 0) {
       throw new Error(`Invalid world blueprint: ${errors.join('; ')}`);
     }
@@ -129,7 +136,7 @@ export class WizardServiceImpl implements WizardService {
     const main = this.deps.db.getMainBranch(story.id)!;
     this.deps.branches.setActiveBranch(story.id, main.id);
 
-    this.deps.world.initWorld(story.id, main.id, finalBp.worldState);
+    this.deps.world.initWorld(story.id, main.id, worldStateWithOpening);
 
     this.deps.db.appendEvent({
       storyId: story.id,

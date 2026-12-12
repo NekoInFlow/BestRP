@@ -31,8 +31,11 @@ export function createTurnPlugin(): BestRPPlugin {
   });
 }
 
-export { TwoSlotTurnService } from './turn-service';
+export { TwoSlotTurnService, diagnoseDryTurns, formatOpeningBlock } from './turn-service';
 export type {
+  DryRunInput,
+  DryRunResult,
+  DryRunTurn,
   ExecuteTurnInput,
   ExecuteTurnResult,
   ExtractedFactProposal,
