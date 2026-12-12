@@ -3,6 +3,8 @@ export type ChatRole = 'system' | 'user' | 'assistant';
 export interface ChatMessage {
   readonly role: ChatRole;
   readonly content: string;
+  /** Optional cache boundary hint for Claude / OpenRouter prompt caching. */
+  readonly cacheControl?: boolean;
 }
 
 export interface ModelPricing {

@@ -470,6 +470,7 @@ export function renderNightChronicleHtml(): string {
         <span id="world-pill" class="world-pill">Загрузка...</span>
       </div>
       <div class="top-actions">
+        <button id="play-mode-btn" type="button" class="btn">Режим: Живой мир</button>
         <span id="mode-pill" class="world-pill">Демо-режим (без API-ключа)</span>
         <button id="open-wizard-btn" type="button" class="btn primary">+ Мастер Миров</button>
         <button id="open-cards-btn" type="button" class="btn">Импорт карточки</button>
@@ -480,7 +481,7 @@ export function renderNightChronicleHtml(): string {
 
     <div id="workspace" class="workspace">
       <aside class="sidebar">
-        <div>
+        <div id="living-clock-box">
           <div class="sec-head">
             <span>Часы и жизнь мира</span>
             <span id="sidebar-clock">—</span>
@@ -535,6 +536,7 @@ export function renderNightChronicleHtml(): string {
           <form id="turn-form" class="composer-inner">
             <div class="composer-row">
               <input id="action-input" class="input" type="text" placeholder="Что делает твой персонаж? Например: Иду в таверну поговорить с Марией" autocomplete="off" />
+              <button id="stop-btn" type="button" class="btn" style="display:none;">Прервать</button>
               <button id="send-btn" type="submit" class="btn primary">Отправить</button>
             </div>
             <div class="composer-opts">
@@ -847,12 +849,49 @@ export function renderNightChronicleHtml(): string {
     function renderFeed() {
       const inner = document.getElementById('feed-inner');
       inner.innerHTML = '';
+
+      // Sync Lite / Living World toggle visibility
+      const playMode = state.playMode || 'living';
+      const pmBtn = document.getElementById('play-mode-btn');
+      if (pmBtn) {
+        pmBtn.textContent = playMode === 'lite' ? 'Режим: Лайт' : 'Режим: Живой мир';
+        pmBtn.classList.toggle('active', playMode === 'living');
+      }
+      const clockBox = document.getElementById('living-clock-box');
+      if (clockBox) {
+        clockBox.style.display = playMode === 'lite' ? 'none' : 'block';
+      }
+
       state.turns.forEach(function (t) {
         const art = document.createElement('article');
         art.className = 'turn';
+        const variants = Array.isArray(t.variants) && t.variants.length > 0 ? t.variants : [t.text];
+        const vIdx = typeof t.activeVariantIndex === 'number' ? t.activeVariantIndex : 0;
+
+        let actionsHtml = '';
+        if (t.role === 'assistant') {
+          if (variants.length > 1) {
+            actionsHtml +=
+              '<button type="button" class="mini-btn" data-op="swipe" data-dir="-1">‹</button>' +
+              '<span>' + (vIdx + 1) + '/' + variants.length + '</span>' +
+              '<button type="button" class="mini-btn" data-op="swipe" data-dir="1">›</button>';
+          }
+          actionsHtml += '<button type="button" class="mini-btn" data-op="regen">Перегенерировать</button>';
+        }
+        if (t.role === 'user' || t.role === 'assistant') {
+          actionsHtml +=
+            '<button type="button" class="mini-btn" data-op="edit">Править</button>' +
+            '<button type="button" class="mini-btn" data-op="fork">Ветка отсюда</button>' +
+            '<button type="button" class="mini-btn" data-op="del">Удалить</button>';
+        }
+
+        const toolsBar = actionsHtml
+          ? '<span style="margin-left:auto;display:inline-flex;gap:4px;align-items:center;">' + actionsHtml + '</span>'
+          : '';
+
         if (t.role === 'user') {
           art.innerHTML =
-            '<div class="turn-meta"><span>Твоё действие · шаг ' + t.seq + '</span></div>' +
+            '<div class="turn-meta"><span>Твоё действие · шаг ' + t.seq + (t.edited ? ' · ред.' : '') + '</span>' + toolsBar + '</div>' +
             '<div class="turn-user">' + escapeHtml(t.text) + '</div>';
         } else if (t.role === 'system') {
           art.innerHTML =
@@ -870,10 +909,71 @@ export function renderNightChronicleHtml(): string {
             tagsHtml += '<span class="tag warn">' + escapeHtml(w) + '</span>';
           });
           art.innerHTML =
-            '<div class="turn-meta"><span>Рассказчик · шаг ' + t.seq + '</span><span>' + (t.mode === 'cloud' ? 'облако' : 'демо') + '</span></div>' +
+            '<div class="turn-meta"><span>Рассказчик · шаг ' + t.seq + (t.edited ? ' · ред.' : '') + '</span><span>' + (t.mode === 'cloud' ? 'облако' : 'демо') + '</span>' + toolsBar + '</div>' +
             '<p class="turn-prose">' + escapeHtml(t.text) + '</p>' +
             (tagsHtml ? ('<div class="tag-row">' + tagsHtml + '</div>') : '');
         }
+
+        art.querySelectorAll('[data-op]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            if (streaming || !state) return;
+            const op = btn.dataset.op;
+            const base = '/api/stories/' + encodeURIComponent(state.story.id);
+            if (op === 'swipe') {
+              const dir = Number(btn.dataset.dir || 0);
+              const nextIdx = (vIdx + dir + variants.length) % variants.length;
+              const r = await apiJson(base + '/turns/' + encodeURIComponent(t.id) + '/swipe', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ branchId: state.activeBranchId, variantIndex: nextIdx }),
+              });
+              if (r.bootstrap) { state = r.bootstrap; renderAll(); }
+            } else if (op === 'regen') {
+              btn.disabled = true;
+              btn.textContent = '...';
+              const r = await apiJson(base + '/turns/' + encodeURIComponent(t.id) + '/regenerate', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ branchId: state.activeBranchId }),
+              });
+              if (r.bootstrap) { state = r.bootstrap; renderAll(); }
+            } else if (op === 'edit') {
+              const updated = window.prompt('Отредактируй текст сообщения (только в этой ветке):', t.text);
+              if (updated && updated.trim() && updated.trim() !== t.text) {
+                const r = await apiJson(base + '/turns/' + encodeURIComponent(t.id) + '/edit', {
+                  method: 'POST',
+                  headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({ branchId: state.activeBranchId, text: updated.trim() }),
+                });
+                if (r.bootstrap) { state = r.bootstrap; renderAll(); }
+              }
+            } else if (op === 'del') {
+              const r = await apiJson(base + '/turns/' + encodeURIComponent(t.id) + '/delete', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ branchId: state.activeBranchId }),
+              });
+              if (r.bootstrap) { state = r.bootstrap; renderAll(); }
+            } else if (op === 'fork') {
+              const bRes = await apiJson(base + '/branches', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({
+                  fromBranchId: state.activeBranchId,
+                  atSeq: t.seq,
+                  name: 'От шага ' + t.seq,
+                }),
+              });
+              state = await apiJson(base + '/branches/switch', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ branchId: bRes.branch.id }),
+              });
+              renderAll();
+            }
+          });
+        });
+
         inner.appendChild(art);
       });
       const feed = document.getElementById('feed');
@@ -1042,7 +1142,24 @@ export function renderNightChronicleHtml(): string {
         .replace(/"/g, '&quot;');
     }
 
-    // Turn submission with SSE streaming
+    // Lite / Living World toggle
+    document.getElementById('play-mode-btn').addEventListener('click', async function () {
+      if (!state || streaming) return;
+      const nextMode = (state.playMode || 'living') === 'living' ? 'lite' : 'living';
+      const r = await apiJson('/api/stories/' + encodeURIComponent(state.story.id) + '/mode', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ playMode: nextMode }),
+      });
+      if (r.bootstrap) { state = r.bootstrap; renderAll(); }
+    });
+
+    // Turn submission with SSE streaming + Real-time Interruption (AbortController)
+    let activeStreamAbort = null;
+    document.getElementById('stop-btn').addEventListener('click', function () {
+      if (activeStreamAbort) activeStreamAbort.abort();
+    });
+
     document.getElementById('turn-form').addEventListener('submit', async function (e) {
       e.preventDefault();
       if (streaming || !state) return;
@@ -1051,7 +1168,9 @@ export function renderNightChronicleHtml(): string {
       if (!action) return;
 
       streaming = true;
+      activeStreamAbort = new AbortController();
       document.getElementById('send-btn').disabled = true;
+      document.getElementById('stop-btn').style.display = 'inline-flex';
       input.value = '';
 
       const inner = document.getElementById('feed-inner');
@@ -1072,6 +1191,7 @@ export function renderNightChronicleHtml(): string {
         const res = await fetch('/api/stories/' + encodeURIComponent(state.story.id) + '/turn/stream', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
+          signal: activeStreamAbort.signal,
           body: JSON.stringify({
             branchId: state.activeBranchId,
             action: action,
@@ -1103,9 +1223,13 @@ export function renderNightChronicleHtml(): string {
             }
           }
         }
+      } catch (_abortErr) {
+        await loadBootstrap(state.story.id, state.activeBranchId);
       } finally {
         streaming = false;
+        activeStreamAbort = null;
         document.getElementById('send-btn').disabled = false;
+        document.getElementById('stop-btn').style.display = 'none';
         renderAll();
       }
     });

@@ -45,10 +45,19 @@ export interface RecallForTurnResult {
   readonly factLines: string[];
 }
 
+export interface ScenePerspectiveInput {
+  readonly storyId: string;
+  readonly branchId: string;
+  readonly actors: ReadonlyArray<{ id: string; name: string }>;
+  readonly query: string;
+  readonly limitPerActor?: number;
+}
+
 export interface MemoryService {
   recordKnowledge(input: RecordKnowledgeInput): FactKnowledgeRecord;
   holds(storyId: string, branchId: string, holderId: string, factId: string): HoldsResult;
   buildPerspectiveMemory(input: PerspectiveMemoryInput): PerspectiveMemoryResult;
+  buildScenePerspective(input: ScenePerspectiveInput): string[];
   maybeCreateCheckpoint(input: MaybeCheckpointInput): Promise<BranchCheckpoint | null>;
   recallForTurn(input: PerspectiveMemoryInput): RecallForTurnResult;
 }

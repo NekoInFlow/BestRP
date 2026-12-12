@@ -543,7 +543,7 @@ export class SqliteDbService implements DbService {
                   source_event_id, contradicts_canon, learned_at_seq, created_at
            FROM fact_knowledge
            WHERE story_id = ? AND branch_id = ? AND holder_id = ? AND learned_at_seq <= ?
-           ORDER BY learned_at_seq DESC, created_at DESC`,
+           ORDER BY learned_at_seq DESC, created_at DESC, rowid DESC`,
         )
         .all(storyId, slice.branchId, holderId, slice.maxSeq);
 
@@ -721,7 +721,7 @@ export class SqliteDbService implements DbService {
              AND branch_id = ?
              AND data_key = ?
              AND seq <= ?
-           ORDER BY seq DESC, updated_at DESC
+           ORDER BY seq DESC, updated_at DESC, rowid DESC
            LIMIT 1`,
         )
         .get(pluginId, storyId, slice.branchId, key, slice.maxSeq);

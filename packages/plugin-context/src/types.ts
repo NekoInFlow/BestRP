@@ -3,6 +3,8 @@ export type PromptTier = 'immutable_prefix' | 'semi_stable' | 'fresh' | 'control
 export interface PromptMessage {
   readonly role: 'system' | 'user' | 'assistant';
   readonly content: string;
+  /** Marks the immutable cache prefix boundary for Anthropic/OpenRouter cache_control. */
+  readonly cacheControl?: boolean;
 }
 
 export interface PromptBlockBreakdown {

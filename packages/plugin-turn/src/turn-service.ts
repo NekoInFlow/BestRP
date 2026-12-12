@@ -2,6 +2,7 @@ import type { PluginScope } from '@bestrp/core';
 import { classifyRussianFactPair, type DbService, type FactType } from '@bestrp/plugin-db';
 import type { BranchService } from '@bestrp/plugin-branches';
 import type { ContextService } from '@bestrp/plugin-context';
+import type { MemoryService } from '@bestrp/plugin-memory';
 import type { ChatMessage, ModelService } from '@bestrp/plugin-models';
 import {
   buildStateProjection,
@@ -35,7 +36,7 @@ const WORKER_SYSTEM_PROMPT = [
   'По действию игрока, прозе рассказчика и компактному паспорту мира верни ТОЛЬКО JSON:',
   '{"events":[...],"facts":[{"content":"...","isPublic":true,"holders":["actorId"],"factType":"world"}]}',
   'Допустимые kind событий: move_actor, transfer_item, set_flag, adjust_stat, adjust_relationship, set_quest_status, advance_time.',
-  'Используй ТОЛЬКО существующие ID из паспорта мира. Если изменений нет — верни пустые массивы.',
+  'Используй ТОЛЬКО существующие ID из паспорта мира. Все текстовые поля (reason, content) пиши СТРОГО на русском языке. Если изменений нет — верни пустые массивы.',
 ].join('\n');
 
 /**
@@ -65,15 +66,46 @@ export class TwoSlotTurnService implements TurnService {
       payload: { role: 'user', text: action },
     });
 
-    const recalledFacts = this.deps.db
-      .searchFacts({
+    const memory = this.deps.scope.optional<MemoryService>('memory');
+    let recalledFacts: string[];
+    let mergedCheckpoints: string[] = [...(input.checkpoints ?? [])];
+
+    if (memory) {
+      const recall = memory.recallForTurn({
         storyId: input.storyId,
         branchId: input.branchId,
         viewerId: stateBefore.playerActorId,
         query: action,
         limit: 6,
-      })
-      .map((f) => f.content);
+      });
+      if (mergedCheckpoints.length === 0 && recall.checkpoints.length > 0) {
+        mergedCheckpoints = recall.checkpoints.map((c) => c.summary);
+      }
+      const onStageNpcs = projection.actorsHere
+        .filter((a) => !a.isPlayer)
+        .map((a) => ({ id: a.id, name: a.name }));
+      const npcPerspectiveLines =
+        onStageNpcs.length > 0
+          ? memory.buildScenePerspective({
+              storyId: input.storyId,
+              branchId: input.branchId,
+              actors: onStageNpcs,
+              query: action,
+              limitPerActor: 3,
+            })
+          : [];
+      recalledFacts = [...recall.factLines, ...npcPerspectiveLines];
+    } else {
+      recalledFacts = this.deps.db
+        .searchFacts({
+          storyId: input.storyId,
+          branchId: input.branchId,
+          viewerId: stateBefore.playerActorId,
+          query: action,
+          limit: 6,
+        })
+        .map((f) => f.content);
+    }
 
     const history = input.recentHistory ?? [
       { role: 'user', content: action },
@@ -87,7 +119,7 @@ export class TwoSlotTurnService implements TurnService {
       systemMain: input.systemMain,
       worldInfoBefore: input.worldInfoBefore,
       characterCards: input.characterCards,
-      checkpoints: input.checkpoints,
+      checkpoints: mergedCheckpoints.length > 0 ? mergedCheckpoints : undefined,
       worldInfoAfter: input.worldInfoAfter,
       stateProjection: stateSummary,
       recalledFacts,
@@ -106,16 +138,35 @@ export class TwoSlotTurnService implements TurnService {
     // Capture TaskGuard BEFORE Writer/Worker run so branch switch invalidates stale background commits
     const guard = this.deps.branches.createTaskGuard(input.storyId, input.branchId);
 
-    // --- STAGE 1: WRITER STREAMS PURE PROSE FIRST ---
-    const writerRes = await this.deps.models.generate({
-      slot: 'writer',
-      messages: compiledPrompt.messages,
-      stream: true,
-      signal: input.signal ?? guard.signal,
-      onDelta: input.onDelta,
-    });
+    // --- STAGE 1: WRITER STREAMS PURE PROSE FIRST (with clean Real-time Interruption support) ---
+    let partialBuffer = '';
+    let interrupted = false;
+    let writerText = '';
+    let writerCostUsd = 0;
 
-    const narration = writerRes.text.trim();
+    try {
+      const writerRes = await this.deps.models.generate({
+        slot: 'writer',
+        messages: compiledPrompt.messages,
+        stream: true,
+        signal: input.signal ?? guard.signal,
+        onDelta: (chunk) => {
+          partialBuffer += chunk;
+          input.onDelta?.(chunk);
+        },
+      });
+      writerText = writerRes.text.trim();
+      writerCostUsd = writerRes.costUsd;
+    } catch (err) {
+      if (input.signal?.aborted && partialBuffer.trim().length > 0) {
+        interrupted = true;
+        writerText = `${partialBuffer.trim()} — [перебито игроком]`;
+      } else {
+        throw err;
+      }
+    }
+
+    const narration = writerText;
 
     await guard.commit(() => {
       this.deps.db.appendEvent({
@@ -127,28 +178,46 @@ export class TwoSlotTurnService implements TurnService {
           text: narration,
           diceNote,
           mode: 'cloud',
-          costUsd: writerRes.costUsd,
+          costUsd: writerCostUsd,
+          ...(interrupted ? { interrupted: true } : {}),
         },
       });
     });
 
+    // Periodic Pyre checkpoint every 6 narrative events (zero extra LLM cost by default)
+    if (memory && guard.isValid()) {
+      await memory
+        .maybeCreateCheckpoint({
+          storyId: input.storyId,
+          branchId: input.branchId,
+          everyNTurns: 6,
+          summarize: (recentTexts) =>
+            recentTexts
+              .map((t) => (t.length > 140 ? `${t.slice(0, 140)}…` : t))
+              .join(' | '),
+        })
+        .catch(() => {});
+    }
+
     // --- STAGE 2: BACKGROUND WORKER EXTRACTS DELTAS & FACTS (NON-BLOCKING) ---
     const workerSlot = this.deps.models.getSlotConfig('worker') ? 'worker' : 'writer';
-    const workerPromise = this.runWorkerExtraction({
-      slot: workerSlot,
-      storyId: input.storyId,
-      branchId: input.branchId,
-      action,
-      narration,
-      stateSummary,
-      validatorMode: input.validatorMode ?? 'strict',
-      guard,
-    });
+    const workerPromise = interrupted
+      ? Promise.resolve(emptyOutcome('committed'))
+      : this.runWorkerExtraction({
+          slot: workerSlot,
+          storyId: input.storyId,
+          branchId: input.branchId,
+          action,
+          narration,
+          stateSummary,
+          validatorMode: input.validatorMode ?? 'strict',
+          guard,
+        });
 
     return {
       narration,
       diceNote,
-      writerCostUsd: writerRes.costUsd,
+      writerCostUsd,
       compiledPrompt,
       workerPromise,
     };

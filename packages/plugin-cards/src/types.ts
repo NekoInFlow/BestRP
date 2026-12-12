@@ -51,7 +51,16 @@ export interface ImportedCardSummary {
   readonly name: string;
   readonly description: string;
   readonly greeting: string;
+  readonly mesExample: string;
+  readonly alternateGreetings: readonly string[];
   readonly lorebookEntriesImported: number;
+  readonly portraitAssetPath?: string;
+}
+
+export interface ImportCardOptions {
+  readonly userName?: string;
+  readonly portraitPngBytes?: Uint8Array;
+  readonly assetsDir?: string;
 }
 
 export interface CardsService {
@@ -59,5 +68,11 @@ export interface CardsService {
   parsePng(bytes: Uint8Array): ParsedCardResult;
   exportJson(card: CharacterCardV3): string;
   exportPng(card: CharacterCardV3, basePng?: Uint8Array): Uint8Array;
-  importIntoStory(storyId: string, branchId: string, card: CharacterCardV3): ImportedCardSummary;
+  substituteMacros(text: string, charName: string, userName?: string): string;
+  importIntoStory(
+    storyId: string,
+    branchId: string,
+    card: CharacterCardV3,
+    options?: ImportCardOptions,
+  ): ImportedCardSummary;
 }

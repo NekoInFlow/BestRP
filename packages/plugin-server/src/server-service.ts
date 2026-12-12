@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
 import type { PluginScope } from '@bestrp/core';
 import type { DbService, FactRecord } from '@bestrp/plugin-db';
 import type { BranchService } from '@bestrp/plugin-branches';
@@ -188,6 +190,22 @@ export class BunServerService implements ServerService {
         });
       }
 
+      if (req.method === 'GET' && pathname.startsWith('/api/assets/')) {
+        const rawName = decodeURIComponent(pathname.slice('/api/assets/'.length));
+        const safeName = basename(rawName);
+        if (!/^[a-zA-Z0-9._-]+\.png$/i.test(safeName)) {
+          return jsonResponse({ error: 'Invalid asset filename' }, 400);
+        }
+        const fullPath = resolve(process.cwd(), 'data', 'assets', safeName);
+        if (!existsSync(fullPath)) {
+          return jsonResponse({ error: 'Asset not found' }, 404);
+        }
+        return new Response(readFileSync(fullPath), {
+          status: 200,
+          headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' },
+        });
+      }
+
       if (req.method === 'GET' && pathname === '/api/bootstrap') {
         const reqStoryId = url.searchParams.get('storyId') ?? undefined;
         const reqBranchId = url.searchParams.get('branchId') ?? undefined;
@@ -279,6 +297,19 @@ export class BunServerService implements ServerService {
       if (storyMatch) {
         const storyId = decodeURIComponent(storyMatch[1]!);
         const rest = storyMatch[2]!;
+
+        if (req.method === 'POST' && rest === 'mode') {
+          const body = (await req.json()) as { playMode?: 'lite' | 'living' };
+          if (body.playMode !== 'lite' && body.playMode !== 'living') {
+            return jsonResponse({ error: 'playMode must be lite or living' }, 400);
+          }
+          this.deps.db.setSetting(`story.${storyId}.playMode`, body.playMode, { isSecret: false });
+          return jsonResponse({
+            ok: true,
+            playMode: body.playMode,
+            bootstrap: this.buildBootstrapPayload(storyId),
+          });
+        }
 
         if (req.method === 'POST' && rest === 'branches') {
           const body = (await req.json()) as { name?: string; fromBranchId?: string; atSeq?: number };
@@ -383,9 +414,10 @@ export class BunServerService implements ServerService {
             this.deps.db.getMainBranch(storyId)!.id;
 
           let parsed;
+          let pngBytes: Uint8Array | undefined;
           if (body.base64Data && (body.filename?.toLowerCase().endsWith('.png') ?? false)) {
-            const bytes = new Uint8Array(Buffer.from(body.base64Data, 'base64'));
-            parsed = cards.parsePng(bytes);
+            pngBytes = new Uint8Array(Buffer.from(body.base64Data, 'base64'));
+            parsed = cards.parsePng(pngBytes);
           } else if (body.rawJson) {
             parsed = cards.parseJson(body.rawJson);
           } else if (body.base64Data) {
@@ -395,11 +427,71 @@ export class BunServerService implements ServerService {
             return jsonResponse({ error: 'Provide rawJson or base64Data' }, 400);
           }
 
-          const summary = cards.importIntoStory(storyId, branchId, parsed.card);
+          const wsBefore = this.deps.world.getWorldState(storyId, branchId);
+          const heroActor = wsBefore.actors[wsBefore.playerActorId];
+          const heroName = heroActor?.name ?? 'Герой';
+          const spawnLocId = heroActor?.locationId ?? Object.keys(wsBefore.locations)[0]!;
+
+          const summary = cards.importIntoStory(storyId, branchId, parsed.card, {
+            userName: heroName,
+            portraitPngBytes: pngBytes,
+            assetsDir: pngBytes ? resolve(process.cwd(), 'data', 'assets') : undefined,
+          });
+
+          // Spawn imported character as a real living Actor in the world (AD-3 validated!)
+          let finalActorId = summary.actorId;
+          if (wsBefore.actors[finalActorId]) {
+            finalActorId = `${finalActorId}_${crypto.randomUUID().slice(0, 4)}`;
+          }
+          const spawnRes = await this.deps.world.proposeAndApply({
+            storyId,
+            branchId,
+            source: 'director',
+            mode: 'strict',
+            events: [
+              {
+                kind: 'add_actor',
+                actorId: finalActorId,
+                name: summary.name,
+                locationId: spawnLocId,
+                description: summary.description.slice(0, 400) || `Персонаж ${summary.name}.`,
+                reason: `Импорт карточки персонажа «${summary.name}»`,
+              },
+            ],
+          });
+
+          // Seed living profile in plugin:simulation if active
+          const sim = this.deps.scope.optional<SimulationService>('simulation');
+          if (sim && spawnRes.ok) {
+            sim.setActorProfile(storyId, branchId, {
+              actorId: finalActorId,
+              hex: { drive: 1, diligence: 0, boldness: 1, warmth: 0, empathy: 1, composure: 0 },
+              tier: 'deep',
+              activity: 3,
+              traits: [],
+            });
+          }
+
+          // Store full imported card metadata (examples, alternate greetings, portrait) in branch-safe plugin_data
+          this.deps.db.setPluginData({
+            pluginId: 'cards',
+            storyId,
+            branchId,
+            key: `card:${finalActorId}`,
+            value: {
+              actorId: finalActorId,
+              name: summary.name,
+              greeting: summary.greeting,
+              mesExample: summary.mesExample,
+              alternateGreetings: summary.alternateGreetings,
+              portraitAssetPath: summary.portraitAssetPath ?? null,
+            },
+          });
+
           this.deps.db.addFact({
             storyId,
             branchId,
-            content: `Персонаж «${summary.name}»: ${summary.description.slice(0, 320)}`,
+            content: `Персонаж «${summary.name}» появился в мире: ${summary.description.slice(0, 320)}`,
             factType: 'character',
             trustLevel: 'canon',
             isPublic: true,
@@ -407,7 +499,8 @@ export class BunServerService implements ServerService {
 
           return jsonResponse({
             ok: true,
-            summary,
+            summary: { ...summary, actorId: finalActorId },
+            spawnedInWorld: spawnRes.ok,
             warnings: parsed.warnings,
             bootstrap: this.buildBootstrapPayload(storyId, branchId),
           });
@@ -535,6 +628,127 @@ export class BunServerService implements ServerService {
             bootstrap: this.buildBootstrapPayload(storyId, branchId),
           });
         }
+
+        // Branch-safe Turn Operations (T1): edit, delete, swipe, regenerate
+        const turnOpMatch = rest.match(/^turns\/([^/]+)\/(edit|delete|swipe|regenerate)$/);
+        if (req.method === 'POST' && turnOpMatch) {
+          const targetEventId = decodeURIComponent(turnOpMatch[1]!);
+          const op = turnOpMatch[2]!;
+          const body = (await req.json().catch(() => ({}))) as {
+            branchId?: string;
+            text?: string;
+            variantIndex?: number;
+          };
+          const branchId =
+            body.branchId ??
+            this.deps.branches.getActiveBranchId(storyId) ??
+            this.deps.db.getMainBranch(storyId)!.id;
+
+          const existingTurns = this.extractNarrativeTurns(storyId, branchId);
+          const targetIdx = existingTurns.findIndex((t) => t.id === targetEventId);
+          if (targetIdx < 0) {
+            return jsonResponse({ error: 'Turn not found in active branch' }, 404);
+          }
+          const targetTurn = existingTurns[targetIdx]!;
+
+          if (op === 'edit') {
+            const nextText = body.text?.trim();
+            if (!nextText) return jsonResponse({ error: 'text is required' }, 400);
+            this.deps.db.appendEvent({
+              storyId,
+              branchId,
+              kind: 'narrative.edit',
+              payload: { targetEventId, text: nextText },
+            });
+            return jsonResponse({ ok: true, bootstrap: this.buildBootstrapPayload(storyId, branchId) });
+          }
+
+          if (op === 'delete') {
+            this.deps.db.appendEvent({
+              storyId,
+              branchId,
+              kind: 'narrative.delete',
+              payload: { targetEventId },
+            });
+            return jsonResponse({ ok: true, bootstrap: this.buildBootstrapPayload(storyId, branchId) });
+          }
+
+          if (op === 'swipe') {
+            const idx = Number(body.variantIndex);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= targetTurn.variants.length) {
+              return jsonResponse({ error: 'Invalid variantIndex' }, 400);
+            }
+            this.deps.db.appendEvent({
+              storyId,
+              branchId,
+              kind: 'narrative.swipe',
+              payload: { targetEventId, variantIndex: idx },
+            });
+            return jsonResponse({ ok: true, bootstrap: this.buildBootstrapPayload(storyId, branchId) });
+          }
+
+          if (op === 'regenerate') {
+            if (targetTurn.role !== 'assistant') {
+              return jsonResponse({ error: 'Only assistant turns can be regenerated' }, 400);
+            }
+            const priorHistory = existingTurns.slice(0, targetIdx);
+            const lastUserTurn = [...priorHistory].reverse().find((t) => t.role === 'user');
+            const actionText = lastUserTurn?.text ?? 'Продолжи сцену иначе.';
+
+            const writerSlot = this.deps.models.getSlotConfig('writer');
+            const useCloud = Boolean(writerSlot?.hasApiKey);
+            let newText = '';
+            let costUsd = 0;
+
+            if (useCloud) {
+              const ws = this.deps.world.getWorldState(storyId, branchId);
+              const storyRec = this.deps.db.getStory(storyId);
+              const sysMain =
+                typeof storyRec?.meta?.systemMain === 'string' && storyRec.meta.systemMain.trim().length > 0
+                  ? storyRec.meta.systemMain
+                  : PORT_CITY_SYSTEM_MAIN;
+              const compiled = await this.deps.context.compilePrompt({
+                storyId,
+                branchId,
+                maxContextTokens: 8192,
+                maxResponseTokens: 800,
+                systemMain: sysMain,
+                characterCards: formatWorldCharacters(ws),
+                stateProjection: formatProjectionText(buildStateProjection(ws, ws.playerActorId)),
+                recentHistory: priorHistory.map((t) => ({ role: t.role, content: t.text })),
+                controlPrompts:
+                  'Предложи другой художественный вариант этой сцены на русском. Не повторяй прошлую формулировку дословно.',
+              });
+              const gen = await this.deps.models.generate({
+                slot: 'writer',
+                messages: compiled.messages,
+                temperature: 0.9,
+                stream: false,
+              });
+              newText = gen.text.trim();
+              costUsd = gen.costUsd;
+            } else {
+              const ws = this.deps.world.getWorldState(storyId, branchId);
+              const demo = buildDemoTurnProposal(actionText, ws);
+              const altNo = targetTurn.variants.length + 1;
+              newText = `[Вариант ${altNo}] ${demo.narration}`;
+            }
+
+            this.deps.db.appendEvent({
+              storyId,
+              branchId,
+              kind: 'narrative.variant',
+              payload: {
+                targetEventId,
+                text: newText,
+                mode: useCloud ? 'cloud' : 'demo',
+                costUsd,
+              },
+            });
+
+            return jsonResponse({ ok: true, bootstrap: this.buildBootstrapPayload(storyId, branchId) });
+          }
+        }
       }
 
       return jsonResponse({ error: 'Not found' }, 404);
@@ -564,12 +778,23 @@ export class BunServerService implements ServerService {
     const turnService = this.deps.scope.optional<TurnService>('turn');
     const lorebook = this.deps.scope.optional<LorebookService>('lorebook');
     const statePreview = this.deps.world.getWorldState(storyId, branchId);
+    const storyRec = this.deps.db.getStory(storyId);
+    const dynamicSystemMain =
+      typeof storyRec?.meta?.systemMain === 'string' && storyRec.meta.systemMain.trim().length > 0
+        ? storyRec.meta.systemMain
+        : PORT_CITY_SYSTEM_MAIN;
+    const dynamicCharacterCards = formatWorldCharacters(statePreview) || PORT_CITY_CHARACTERS;
+    const allTurnsBefore = this.extractNarrativeTurns(storyId, branchId);
+    const recentTurnsForScan = allTurnsBefore.slice(-3);
+    const loreScanText = [...recentTurnsForScan.map((t) => t.text), action].join('\n');
+
     const evaluatedLore = lorebook
       ? lorebook.evaluate({
           storyId,
           branchId,
           viewerId: statePreview.playerActorId,
-          scanText: action,
+          scanText: loreScanText,
+          turnNumber: allTurnsBefore.length + 1,
         })
       : { before: [], after: [], activatedIds: [] };
     const dynamicLoreBefore = evaluatedLore.before.map((e) => e.content).join('\n\n') || PORT_CITY_LORE_BEFORE;
@@ -592,10 +817,10 @@ export class BunServerService implements ServerService {
               storyId,
               branchId,
               action,
-              systemMain: PORT_CITY_SYSTEM_MAIN,
+              systemMain: dynamicSystemMain,
               worldInfoBefore: dynamicLoreBefore,
               worldInfoAfter: dynamicLoreAfter,
-              characterCards: PORT_CITY_CHARACTERS,
+              characterCards: dynamicCharacterCards,
               recentHistory: [...recentHistory, { role: 'user', content: action }],
               validatorMode: this.validatorMode,
               rollDice: body.rollDice,
@@ -670,10 +895,10 @@ export class BunServerService implements ServerService {
       branchId,
       maxContextTokens: 8192,
       maxResponseTokens: 800,
-      systemMain: PORT_CITY_SYSTEM_MAIN,
+      systemMain: dynamicSystemMain,
       worldInfoBefore: dynamicLoreBefore,
       worldInfoAfter: dynamicLoreAfter,
-      characterCards: PORT_CITY_CHARACTERS,
+      characterCards: dynamicCharacterCards,
       stateProjection: formatProjectionText(projection),
       recalledFacts,
       recentHistory,
@@ -851,6 +1076,8 @@ export class BunServerService implements ServerService {
       loreEntries: lorebook ? lorebook.listEntries(story.id, activeBranchId) : [],
       wizardPresets: wizard ? wizard.listPresets() : [],
       simulation: simulation ? simulation.getSnapshot(story.id, activeBranchId) : null,
+      playMode:
+        (this.deps.db.getSetting<'lite' | 'living'>(`story.${story.id}.playMode`) ?? 'living'),
       validatorMode: this.validatorMode,
       plugins: this.options.getPluginRecords ? this.options.getPluginRecords() : [],
       modelSlots: {
@@ -864,29 +1091,106 @@ export class BunServerService implements ServerService {
   }
 
   private extractNarrativeTurns(storyId: string, branchId: string) {
-    return this.deps.db
-      .listEvents(storyId, branchId)
-      .filter((e) => e.kind === 'narrative')
-      .map((e) => {
+    interface FoldedTurn {
+      id: string;
+      seq: number;
+      createdAt: number;
+      role: 'user' | 'assistant' | 'system';
+      text: string;
+      variants: string[];
+      activeVariantIndex: number;
+      edited: boolean;
+      deleted: boolean;
+      diceNote?: string;
+      appliedDeltas: WorldDeltaEvent[];
+      warnings: string[];
+      mode: 'cloud' | 'demo';
+      costUsd: number;
+    }
+
+    const order: string[] = [];
+    const byId = new Map<string, FoldedTurn>();
+
+    for (const e of this.deps.db.listEvents(storyId, branchId)) {
+      if (e.kind === 'narrative') {
         const p = e.payload as NarrativeTurnPayload;
-        return {
+        const entry: FoldedTurn = {
           id: e.id,
           seq: e.seq,
           createdAt: e.createdAt,
           role: p.role,
           text: p.text,
+          variants: [p.text],
+          activeVariantIndex: 0,
+          edited: false,
+          deleted: false,
           diceNote: p.diceNote,
           appliedDeltas: p.appliedDeltas ?? [],
           warnings: p.warnings ?? [],
           mode: p.mode ?? 'demo',
           costUsd: p.costUsd ?? 0,
         };
-      });
+        order.push(e.id);
+        byId.set(e.id, entry);
+      } else if (e.kind === 'narrative.edit') {
+        const p = e.payload as { targetEventId?: string; text?: string };
+        const t = p.targetEventId ? byId.get(p.targetEventId) : undefined;
+        if (t && typeof p.text === 'string') {
+          t.variants[t.activeVariantIndex] = p.text;
+          t.text = p.text;
+          t.edited = true;
+        }
+      } else if (e.kind === 'narrative.delete') {
+        const p = e.payload as { targetEventId?: string };
+        const t = p.targetEventId ? byId.get(p.targetEventId) : undefined;
+        if (t) {
+          t.deleted = true;
+        }
+      } else if (e.kind === 'narrative.variant') {
+        const p = e.payload as {
+          targetEventId?: string;
+          text?: string;
+          mode?: 'cloud' | 'demo';
+          costUsd?: number;
+        };
+        const t = p.targetEventId ? byId.get(p.targetEventId) : undefined;
+        if (t && typeof p.text === 'string') {
+          t.variants.push(p.text);
+          t.activeVariantIndex = t.variants.length - 1;
+          t.text = p.text;
+          if (p.mode) t.mode = p.mode;
+          if (typeof p.costUsd === 'number') t.costUsd += p.costUsd;
+        }
+      } else if (e.kind === 'narrative.swipe') {
+        const p = e.payload as { targetEventId?: string; variantIndex?: number };
+        const t = p.targetEventId ? byId.get(p.targetEventId) : undefined;
+        if (
+          t &&
+          typeof p.variantIndex === 'number' &&
+          p.variantIndex >= 0 &&
+          p.variantIndex < t.variants.length
+        ) {
+          t.activeVariantIndex = p.variantIndex;
+          t.text = t.variants[p.variantIndex]!;
+        }
+      }
+    }
+
+    return order
+      .map((id) => byId.get(id)!)
+      .filter((t) => !t.deleted)
+      .map(({ deleted: _d, ...rest }) => rest);
   }
 
   private listDirectorFacts(storyId: string, branchId: string): FactRecord[] {
     return this.deps.db.listActiveFacts(storyId, branchId);
   }
+}
+
+function formatWorldCharacters(world: WorldState): string {
+  return Object.values(world.actors)
+    .map((a) => `${a.name} (${a.id}${a.isPlayer ? ', игрок' : ''}): ${a.description || 'житель мира'}`)
+    .join('\n');
 }
 
 function formatProjectionText(proj: ReturnType<typeof buildStateProjection>): string {

@@ -40,6 +40,21 @@ const MAX_RUMORS_ITEMS = 60;
 const MAX_RUMORS_PER_ADVANCE = 6;
 const MAX_ADVANCE_MINUTES = 30 * 24 * 60; // 30 days hard safety cap
 
+const SUBJECT_TAG_LABELS_RU: Readonly<Record<string, string>> = {
+  port_smuggling: 'контроль над контрабандой в порту',
+  sealed_letter: 'судьба запечатанного письма',
+  citadel_spy: 'поиск лазутчика в крепости',
+  garrison_morale: 'запасы и боевой дух гарнизона',
+  station_comms: 'контроль над связью станции',
+  sample_k9: 'судьба образца К-9',
+  shared_world_interest: 'влияние в этой истории',
+};
+
+function formatSubjectTagRu(tag?: string): string {
+  if (!tag) return 'влияние';
+  return SUBJECT_TAG_LABELS_RU[tag] ?? tag.replaceAll('_', ' ');
+}
+
 function formatClock(clock: WorldClock): string {
   const hh = String(clock.hour).padStart(2, '0');
   const mm = String(clock.minute).padStart(2, '0');
@@ -250,7 +265,7 @@ export class SimulationServiceImpl implements SimulationService {
         kind: 'movement',
         actorIds: [mv.actorId],
         visibility: nearPlayer ? 'direct' : 'report',
-        summary: `${mv.actorName} перешёл из «${mv.fromLocationName}» в «${mv.toLocationName}» (${mv.reason}).`,
+        summary: `${mv.actorName}: перемещение из «${mv.fromLocationName}» в «${mv.toLocationName}» (${mv.reason}).`,
         surfacedToPlayer: false,
       });
     }
@@ -295,6 +310,7 @@ export class SimulationServiceImpl implements SimulationService {
 
           const winnerName = worldAfterMove.actors[outcome.winnerActorId]?.name ?? outcome.winnerActorId;
           const loserName = worldAfterMove.actors[outcome.loserActorId]?.name ?? outcome.loserActorId;
+          const topicRu = formatSubjectTagRu(a.g.subjectTag);
           newEvents.push({
             id: randomUUID(),
             atClock: tickClock,
@@ -302,7 +318,7 @@ export class SimulationServiceImpl implements SimulationService {
             kind: 'collision',
             actorIds: [outcome.winnerActorId, outcome.loserActorId],
             visibility: 'report',
-            summary: `Столкновение интересов: ${winnerName} переиграл(а) ${loserName} в борьбе за «${a.g.subjectTag ?? 'влияние'}».`,
+            summary: `Столкновение интересов (${topicRu}): ${winnerName} берёт верх в противостоянии с «${loserName}».`,
             surfacedToPlayer: false,
           });
         }

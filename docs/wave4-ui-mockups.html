@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BestRP — Волна 4: 3 концепта интерфейса (выбор буквой)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bar-bg: #111317;
+      --bar-border: #262a33;
+      --bar-fg: #eceae4;
+      --bar-muted: #989fab;
+      --bar-accent: #c9a25e;
+    }
+    html, body {
+      height: 100%;
+      background: #0d0f12;
+      color: var(--bar-fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow: hidden;
+    }
+    .page {
+      height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    /* Top switcher chrome */
+    .switcher {
+      background: var(--bar-bg);
+      border-bottom: 1px solid var(--bar-border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 30;
+    }
+    .sw-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .sw-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--bar-fg);
+    }
+    .sw-tabs {
+      display: flex;
+      gap: 6px;
+      background: #181b21;
+      padding: 3px;
+      border-radius: 7px;
+      border: 1px solid var(--bar-border);
+    }
+    .sw-tab {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--bar-muted);
+      padding: 6px 13px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .sw-tab:hover { color: var(--bar-fg); }
+    .sw-tab.active {
+      background: #242933;
+      color: var(--bar-fg);
+      border-color: var(--bar-accent);
+    }
+    .sw-hint {
+      font-size: 12px;
+      color: var(--bar-muted);
+    }
+
+    .stage {
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .concept {
+      display: none;
+      height: 100%;
+      width: 100%;
+    }
+    .concept.active { display: grid; }
+
+    /* Shared crisp SVG icon style */
+    .ico {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .ico-sm { width: 13px; height: 13px; }
+
+    /* ============================================================
+       CONCEPT A — «Читальня и Поля» (Warm Editorial / Book First)
+       ============================================================ */
+    #concept-a {
+      --bg: #f4efe6;
+      --surface: #fbf8f2;
+      --surface-2: #ebe4d7;
+      --border: #ddd4c3;
+      --fg: #1f1c18;
+      --muted: #4f473c;
+      --accent: #8c3a2b;
+      --accent-soft: rgba(140, 58, 43, 0.1);
+      --ok: #2e6b4e;
+      background: var(--bg);
+      color: var(--fg);
+      grid-template-rows: auto 1fr;
+    }
+    #concept-a ::selection { background: rgba(140, 58, 43, 0.2); }
+    #concept-a .a-top {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    #concept-a .a-scene {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #concept-a .a-world {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    #concept-a .a-sep { color: var(--border); }
+    #concept-a .a-actions { display: flex; gap: 8px; align-items: center; }
+    #concept-a .a-btn {
+      appearance: none;
+      background: var(--surface);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    #concept-a .a-btn:hover { background: var(--surface-2); }
+    #concept-a .a-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    #concept-a .a-btn.primary {
+      background: var(--accent);
+      color: #fbf8f2;
+      border-color: var(--accent);
+    }
+    #concept-a .a-body {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+    }
+    #concept-a .a-body.drawer-closed { grid-template-columns: 1fr; }
+    #concept-a .a-reader {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    #concept-a .a-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 36px 28px 28px;
+    }
+    #concept-a .a-column {
+      max-width: 650px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+    #concept-a .a-chapter {
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    #concept-a .a-turn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #concept-a .a-prose {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17.5px;
+      line-height: 1.82;
+      color: var(--fg);
+    }
+    #concept-a .a-player {
+      padding: 11px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 14.5px;
+      color: var(--fg);
+      font-style: italic;
+    }
+    #concept-a .a-offscreen {
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #concept-a .a-offscreen strong { color: var(--fg); font-weight: 600; }
+    #concept-a .a-turn-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #concept-a .tool-row { display: inline-flex; align-items: center; gap: 4px; }
+    #concept-a .tool-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    #concept-a .tool-btn:hover {
+      background: var(--surface-2);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+    #concept-a .a-composer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 24px 16px;
+    }
+    #concept-a .a-comp-in {
+      max-width: 650px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #concept-a .a-quick {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #concept-a .a-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #concept-a .a-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #concept-a .a-chip:hover { border-color: var(--accent); color: var(--accent); }
+    #concept-a .a-input-row { display: flex; gap: 8px; }
+    #concept-a .a-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--fg);
+      outline: none;
+    }
+    #concept-a .a-input:focus { border-color: var(--accent); }
+    #concept-a .a-drawer {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    #concept-a .a-body.drawer-closed .a-drawer { display: none; }
+    #concept-a .a-drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 14px;
+    }
+    #concept-a .preview-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    #concept-a .preview-list { list-style: none; display: flex; flex-direction: column; gap: 6px; color: var(--muted); }
+    #concept-a .preview-list li b { color: var(--fg); }
+
+    /* ============================================================
+       CONCEPT B — «Театр и Атлас» (Dark Living World + Interactive Map)
+       ============================================================ */
+    #concept-b {
+      --bg: #111317;
+      --surface: #181b21;
+      --surface-2: #20242d;
+      --border: #2a2f3a;
+      --fg: #ece8df;
+      --muted: #989fae;
+      --accent: #c89d54;
+      --accent-soft: rgba(200, 157, 84, 0.13);
+      --ok: #6ca883;
+      background: var(--bg);
+      color: var(--fg);
+      grid-template-rows: auto 1fr;
+    }
+    #concept-b .b-top {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #concept-b .b-brand { display: flex; align-items: center; gap: 12px; }
+    #concept-b .b-world { font-weight: 600; font-size: 15px; }
+    #concept-b .b-clock {
+      padding: 3px 10px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #concept-b .b-clock b { color: var(--fg); font-weight: 600; }
+    #concept-b .b-btn {
+      appearance: none;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #concept-b .b-btn:hover { background: var(--surface-2); }
+    #concept-b .b-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); }
+    #concept-b .b-btn.primary { background: var(--accent); color: #111317; border-color: var(--accent); font-weight: 600; }
+    #concept-b .b-main {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(360px, 0.95fr);
+    }
+    #concept-b .b-story {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+    }
+    #concept-b .b-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    #concept-b .b-feed-in {
+      max-width: 660px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    #concept-b .b-prose {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16.5px;
+      line-height: 1.76;
+      color: var(--fg);
+    }
+    #concept-b .b-user {
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 14px;
+    }
+    #concept-b .b-chron {
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    #concept-b .b-chron b { color: var(--fg); }
+    #concept-b .b-turn-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    #concept-b .b-mini {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #concept-b .b-mini:hover { background: var(--surface-2); color: var(--fg); border-color: var(--border); }
+    #concept-b .b-comp {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #concept-b .b-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 13px;
+      color: var(--fg);
+      font-size: 14px;
+      outline: none;
+    }
+    #concept-b .b-input:focus { border-color: var(--accent); }
+    #concept-b .b-atlas {
+      background: var(--surface);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px 18px;
+      gap: 14px;
+    }
+    #concept-b .b-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    #concept-b .b-seg button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    #concept-b .b-seg button.active { background: var(--surface-2); color: var(--fg); }
+    #concept-b .map-frame {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    #concept-b .map-svg { width: 100%; height: 250px; display: block; }
+    #concept-b .map-node { cursor: pointer; }
+    #concept-b .map-node:hover rect { stroke: var(--accent); }
+    #concept-b .b-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.5px;
+    }
+    #concept-b .b-row { display: flex; justify-content: space-between; gap: 8px; }
+    #concept-b .b-row span:first-child { color: var(--muted); }
+
+    /* ============================================================
+       CONCEPT C — «Тихая Студия» (Minimalist Modern Rail + Command)
+       ============================================================ */
+    #concept-c {
+      --bg: #14161a;
+      --surface: #1b1e24;
+      --surface-2: #22262f;
+      --border: #2b303b;
+      --fg: #e7eaf0;
+      --muted: #939aa8;
+      --accent: #5b9bd5;
+      --accent-soft: rgba(91, 155, 213, 0.14);
+      --ok: #5ea981;
+      background: var(--bg);
+      color: var(--fg);
+      grid-template-columns: 54px minmax(0, 1fr) 340px;
+    }
+    #concept-c.c-panel-closed { grid-template-columns: 54px minmax(0, 1fr); }
+    #concept-c .c-rail {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #concept-c .c-rail-group { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    #concept-c .c-rail-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    #concept-c .c-rail-btn:hover { background: var(--surface-2); color: var(--fg); }
+    #concept-c .c-rail-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(91, 155, 213, 0.4);
+    }
+    #concept-c .c-center {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    #concept-c .c-head {
+      padding: 11px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #concept-c .c-head strong { color: var(--fg); font-weight: 600; }
+    #concept-c .c-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 24px 20px;
+    }
+    #concept-c .c-col {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    #concept-c .c-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    #concept-c .c-msg-text {
+      font-size: 15.5px;
+      line-height: 1.72;
+      color: var(--fg);
+    }
+    #concept-c .c-user-pill {
+      align-self: flex-end;
+      max-width: 82%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+    }
+    #concept-c .c-sys-line {
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+    }
+    #concept-c .c-dock {
+      padding: 12px 24px 18px;
+    }
+    #concept-c .c-dock-box {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #concept-c .c-dock-row { display: flex; gap: 8px; align-items: center; }
+    #concept-c .c-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--fg);
+      font-size: 14px;
+      outline: none;
+      padding: 4px 2px;
+    }
+    #concept-c .c-dock-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #concept-c .c-btn {
+      appearance: none;
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    #concept-c .c-btn:hover { border-color: var(--accent); }
+    #concept-c .c-btn.primary { background: var(--accent); color: #0e1116; border-color: var(--accent); font-weight: 600; }
+    #concept-c .c-drawer {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    #concept-c.c-panel-closed .c-drawer { display: none; }
+    #concept-c .c-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    @media (max-width: 980px) {
+      #concept-a .a-body, #concept-b .b-main, #concept-c { grid-template-columns: 1fr; }
+      #concept-a .a-drawer, #concept-c .c-rail, #concept-c .c-drawer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="switcher">
+      <div class="sw-left">
+        <span class="sw-title">Волна 4 — Выбор интерфейса</span>
+        <div class="sw-tabs" role="tablist">
+          <button type="button" class="sw-tab active" data-concept="a">А · Читальня и Поля</button>
+          <button type="button" class="sw-tab" data-concept="b">Б · Театр и Атлас</button>
+          <button type="button" class="sw-tab" data-concept="c">В · Тихая Студия</button>
+        </div>
+      </div>
+      <span class="sw-hint">Кликабельные прототипы: пробуй свайп ответа ‹ 2/3 ›, «Соавтора», «Атлас» и «Пульт Режиссёра»</span>
+    </div>
+
+    <div class="stage">
+      <!-- ==================== CONCEPT A ==================== -->
+      <section id="concept-a" class="concept active" aria-label="Вариант А — Читальня и Поля">
+        <header class="a-top">
+          <div class="a-scene">
+            <span class="a-world">Портовый город</span>
+            <span class="a-sep">/</span>
+            <span>Причал · День 1, 23:30</span>
+            <span class="a-sep">/</span>
+            <span>Рядом: никого</span>
+          </div>
+          <div class="a-actions">
+            <button type="button" class="a-btn" data-a-drawer="map">
+              <svg class="ico" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+              Карта
+            </button>
+            <button type="button" class="a-btn active" data-a-drawer="codirector">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              Соавтор (ИИ)
+            </button>
+            <button type="button" class="a-btn" data-a-drawer="director">
+              <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+              Пульт
+            </button>
+          </div>
+        </header>
+
+        <div id="a-body" class="a-body">
+          <div class="a-reader">
+            <div class="a-scroll">
+              <div class="a-column">
+                <div class="a-chapter">Глава I · Причал в солёном тумане</div>
+
+                <article class="a-turn">
+                  <p class="a-prose">Вечерний ветер гонит солёный туман вдоль деревянного причала. В кармане тянет тяжестью медный ключ, а впереди, за полосой фонарей, тёплым светом светятся окна таверны «Три короны». Слева темнеют портовые склады.</p>
+                </article>
+
+                <div class="a-offscreen">
+                  <strong>За кадром прошло 4 часа (День 1, 23:30 · $0):</strong> Советник Вельд ушёл со складов в таверну «Три короны». Мария продвинулась в поиске свидетелей (7/10).
+                </div>
+
+                <article class="a-turn">
+                  <div class="a-player">Прислушиваюсь к шагам со стороны таверны и проверяю, на месте ли медный ключ.</div>
+                </article>
+
+                <article class="a-turn">
+                  <p class="a-prose" id="a-swipe-text">Металл ключа холодит пальцы через подкладку плаща. Из полуоткрытой двери «Трёх корон» доносится низкий, напористый голос советника Вельда — он явно ищет кого-то, кто ещё не успел уйти до комендантского часа.</p>
+                  <div class="a-turn-tools">
+                    <span>Рассказчик · вариант ответа</span>
+                    <div class="tool-row">
+                      <button type="button" class="tool-btn" data-swipe="-1">‹</button>
+                      <span class="swipe-counter">1 / 3</span>
+                      <button type="button" class="tool-btn" data-swipe="1">›</button>
+                      <button type="button" class="tool-btn">Править</button>
+                      <button type="button" class="tool-btn">Ответвить отсюда</button>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <div class="a-composer">
+              <div class="a-comp-in">
+                <div class="a-quick">
+                  <div class="a-chips">
+                    <span>Выходы:</span>
+                    <button type="button" class="a-chip">Таверна «Три короны»</button>
+                    <button type="button" class="a-chip">Портовые склады</button>
+                  </div>
+                  <div class="a-chips">
+                    <span>Подождать:</span>
+                    <button type="button" class="a-chip">+1 ч</button>
+                    <button type="button" class="a-chip">+4 ч</button>
+                    <button type="button" class="a-chip">До утра</button>
+                  </div>
+                </div>
+                <div class="a-input-row">
+                  <input class="a-input" type="text" placeholder="Что делает твой персонаж?" />
+                  <button type="button" class="a-btn primary">Отправить</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="a-drawer" id="a-drawer-content"></aside>
+        </div>
+      </section>
+
+      <!-- ==================== CONCEPT B ==================== -->
+      <section id="concept-b" class="concept" aria-label="Вариант Б — Театр и Атлас">
+        <header class="b-top">
+          <div class="b-brand">
+            <span class="b-world">Портовый город</span>
+            <span class="b-clock"><b>День 1, 23:30</b> · Причал</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="b-btn">+ Мастер Миров</button>
+            <button type="button" class="b-btn">Ветка: main</button>
+            <button type="button" class="b-btn" id="b-pro-toggle">Режим Режиссёра: скрыт</button>
+          </div>
+        </header>
+
+        <div class="b-main">
+          <div class="b-story">
+            <div class="b-feed">
+              <div class="b-feed-in">
+                <div>
+                  <div class="b-turn-bar"><span>Сцена · Причал</span><span>начало главы</span></div>
+                  <p class="b-prose">Вечерний ветер гонит солёный туман вдоль деревянного причала. В кармане тянет тяжестью медный ключ, а впереди, за полосой фонарей, тёплым светом светятся окна таверны «Три короны».</p>
+                </div>
+
+                <div class="b-chron">
+                  <b>Хроника мира · +4 ч · $0</b> — Советник Вельд перешёл в «Три короны». Столкновение интересов с Марией по контрабанде в порту.
+                </div>
+
+                <div class="b-user">Прислушиваюсь к шагам со стороны таверны и проверяю медный ключ.</div>
+
+                <div>
+                  <div class="b-turn-bar">
+                    <span>Рассказчик</span>
+                    <div style="display:flex;gap:4px;align-items:center;">
+                      <button type="button" class="b-mini" data-swipe="-1">‹</button>
+                      <span class="swipe-counter">1 / 3</span>
+                      <button type="button" class="b-mini" data-swipe="1">›</button>
+                      <button type="button" class="b-mini">Править</button>
+                      <button type="button" class="b-mini">Перегенерировать</button>
+                      <button type="button" class="b-mini">Ветка отсюда</button>
+                    </div>
+                  </div>
+                  <p class="b-prose" id="b-swipe-text">Металл ключа холодит пальцы через подкладку плаща. Из полуоткрытой двери «Трёх корон» доносится низкий, напористый голос советника Вельда — он явно ищет кого-то, кто ещё не успел уйти до комендантского часа.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="b-comp">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input class="b-input" type="text" placeholder="Опиши действие или кликни по локации на Атласе справа..." />
+                <button type="button" class="b-btn primary">Отправить</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="b-atlas">
+            <div class="b-seg">
+              <button type="button" class="active" data-b-tab="atlas">Атлас мира</button>
+              <button type="button" data-b-tab="codirector">Соавтор (ИИ)</button>
+              <button type="button" data-b-tab="director">Пульт</button>
+            </div>
+            <div id="b-panel-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== CONCEPT C ==================== -->
+      <section id="concept-c" class="concept" aria-label="Вариант В — Тихая Студия">
+        <nav class="c-rail" aria-label="Навигация">
+          <div class="c-rail-group">
+            <button type="button" class="c-rail-btn active" title="Соавтор (ИИ)" data-c-panel="codirector">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <button type="button" class="c-rail-btn" title="Карта мира" data-c-panel="map">
+              <svg class="ico" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            </button>
+            <button type="button" class="c-rail-btn" title="Ветки истории" data-c-panel="branches">
+              <svg class="ico" viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+            </button>
+          </div>
+          <div class="c-rail-group">
+            <button type="button" class="c-rail-btn" title="Пульт Режиссёра (скрытый)" data-c-panel="director">
+              <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+            </button>
+          </div>
+        </nav>
+
+        <div class="c-center">
+          <header class="c-head">
+            <div><strong>Портовый город</strong> · Причал · День 1, 23:30</div>
+            <div>Ветка <strong>main</strong> · 0 лишних панелей</div>
+          </header>
+
+          <div class="c-scroll">
+            <div class="c-col">
+              <div class="c-msg">
+                <p class="c-msg-text">Вечерний ветер гонит солёный туман вдоль деревянного причала. В кармане тянет тяжестью медный ключ, а впереди, за полосой фонарей, тёплым светом светятся окна таверны «Три короны».</p>
+              </div>
+              <div class="c-sys-line">За кадром прошло 4 часа ($0) · Вельд перешёл в «Три короны», Мария нашла новую зацепку.</div>
+              <div class="c-user-pill">Прислушиваюсь к шагам со стороны таверны и проверяю медный ключ.</div>
+              <div class="c-msg">
+                <p class="c-msg-text" id="c-swipe-text">Металл ключа холодит пальцы через подкладку плаща. Из полуоткрытой двери «Трёх корон» доносится низкий, напористый голос советника Вельда — он явно ищет кого-то, кто ещё не успел уйти до комендантского часа.</p>
+                <div style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);">
+                  <button type="button" class="c-btn" data-swipe="-1">‹</button>
+                  <span class="swipe-counter">1 / 3</span>
+                  <button type="button" class="c-btn" data-swipe="1">›</button>
+                  <button type="button" class="c-btn">Править</button>
+                  <button type="button" class="c-btn">Ответвить</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="c-dock">
+            <div class="c-dock-box">
+              <div class="c-dock-row">
+                <input class="c-input" type="text" placeholder="Напиши ход... или начни с /правь, чтобы попросить Соавтора изменить мир" />
+                <button type="button" class="c-btn primary">Отправить</button>
+              </div>
+              <div class="c-dock-foot">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="c-btn">→ Таверна</button>
+                  <button type="button" class="c-btn">→ Склады</button>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="c-btn">+1 ч</button>
+                  <button type="button" class="c-btn">+4 ч</button>
+                  <button type="button" class="c-btn">До утра</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="c-drawer" id="c-drawer-content"></aside>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const SWIPE_VARIANTS = [
+      'Металл ключа холодит пальцы через подкладку плаща. Из полуоткрытой двери «Трёх корон» доносится низкий, напористый голос советника Вельда — он явно ищет кого-то, кто ещё не успел уйти до комендантского часа.',
+      'Ключ на месте, его зубцы врезаются в ладонь. В просвете тумана у крыльца таверны мелькает силуэт советника Вельда; он на мгновение задерживается у фонаря, словно ждёт сигнала с причала.',
+      'Тяжёлая медь отзывается глухим стуком о монеты в кармане. Шаги со стороны таверны стихают — вместо них слышен скрип ставни и короткий шёпот Марии за стеклом.'
+    ];
+    let swipeIdx = 0;
+
+    function updateSwipes() {
+      ['a-swipe-text', 'b-swipe-text', 'c-swipe-text'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = SWIPE_VARIANTS[swipeIdx];
+      });
+      document.querySelectorAll('.swipe-counter').forEach(function (el) {
+        el.textContent = (swipeIdx + 1) + ' / ' + SWIPE_VARIANTS.length;
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      const swBtn = e.target.closest('[data-swipe]');
+      if (swBtn) {
+        const dir = Number(swBtn.dataset.swipe);
+        swipeIdx = (swipeIdx + dir + SWIPE_VARIANTS.length) % SWIPE_VARIANTS.length;
+        updateSwipes();
+      }
+    });
+
+    // Top A / B / C concept switcher
+    document.querySelectorAll('.sw-tab').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const key = btn.dataset.concept;
+        document.querySelectorAll('.sw-tab').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        document.querySelectorAll('.concept').forEach(function (c) { c.classList.toggle('active', c.id === 'concept-' + key); });
+      });
+    });
+
+    function buildMapSvg(lightTheme) {
+      const stroke = lightTheme ? '#cfc5b2' : '#2f3644';
+      const nodeBg = lightTheme ? '#fbf8f2' : '#181b21';
+      const nodeFg = lightTheme ? '#1f1c18' : '#ece8df';
+      const accent = lightTheme ? '#8c3a2b' : '#c89d54';
+      const muted = lightTheme ? '#4f473c' : '#989fae';
+      const ok = lightTheme ? '#2e6b4e' : '#6ca883';
+      return '<svg class="map-svg" viewBox="0 0 360 230" style="width:100%;height:225px;display:block;">' +
+        '<line x1="80" y1="165" x2="175" y2="115" stroke="' + stroke + '" stroke-width="2"/>' +
+        '<line x1="80" y1="165" x2="80" y2="65" stroke="' + stroke + '" stroke-width="2"/>' +
+        '<line x1="175" y1="115" x2="275" y2="115" stroke="' + stroke + '" stroke-width="2"/>' +
+        '<line x1="275" y1="115" x2="275" y2="45" stroke="' + stroke + '" stroke-width="2"/>' +
+        '<g class="map-node"><rect x="24" y="142" width="112" height="46" rx="7" fill="' + nodeBg + '" stroke="' + accent + '" stroke-width="2"/>' +
+          '<text x="80" y="162" text-anchor="middle" fill="' + nodeFg + '" font-size="12" font-weight="600">Причал</text>' +
+          '<text x="80" y="178" text-anchor="middle" fill="' + accent + '" font-size="11">Вы здесь</text></g>' +
+        '<g class="map-node"><rect x="24" y="42" width="112" height="44" rx="7" fill="' + nodeBg + '" stroke="' + stroke + '" stroke-width="1.5"/>' +
+          '<text x="80" y="62" text-anchor="middle" fill="' + nodeFg + '" font-size="12">Склады</text>' +
+          '<text x="80" y="77" text-anchor="middle" fill="' + muted + '" font-size="11">пусто</text></g>' +
+        '<g class="map-node"><rect x="122" y="92" width="108" height="48" rx="7" fill="' + nodeBg + '" stroke="' + ok + '" stroke-width="1.5"/>' +
+          '<text x="176" y="112" text-anchor="middle" fill="' + nodeFg + '" font-size="12" font-weight="600">Три короны</text>' +
+          '<text x="176" y="128" text-anchor="middle" fill="' + ok + '" font-size="11">Мария, Вельд</text></g>' +
+        '<g class="map-node"><rect x="230" y="92" width="102" height="46" rx="7" fill="' + nodeBg + '" stroke="' + stroke + '" stroke-width="1.5"/>' +
+          '<text x="281" y="112" text-anchor="middle" fill="' + nodeFg + '" font-size="12">Ворота</text>' +
+          '<text x="281" y="128" text-anchor="middle" fill="' + ok + '" font-size="11">Стражник</text></g>' +
+        '<g class="map-node"><rect x="230" y="22" width="102" height="42" rx="7" fill="' + nodeBg + '" stroke="' + stroke + '" stroke-width="1.5"/>' +
+          '<text x="281" y="47" text-anchor="middle" fill="' + muted + '" font-size="12">Цитадель</text></g>' +
+      '</svg>';
+    }
+
+    function codirectorMarkup(clsPrefix, btnPrimaryCls, btnCls) {
+      return '<div style="font-size:12.5px;color:var(--muted);">Опиши обычными словами, что хочешь изменить в мире, персонажах или лоре. ИИ подготовит строгую правку через валидатор (AD-3).</div>' +
+        '<textarea rows="3" style="width:100%;padding:9px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:13px;resize:none;">Пусть Вельд потеряет терпение и уйдёт на склады, а в лоре появится старый маяк за бухтой.</textarea>' +
+        '<div class="' + clsPrefix + '">' +
+          '<div style="font-weight:600;font-size:12.5px;">Предпросмотр изменений (проверено AD-3):</div>' +
+          '<ul style="list-style:none;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted);">' +
+            '<li>1. <b style="color:var(--fg);">Перемещение:</b> Советник Вельд → Портовые склады</li>' +
+            '<li>2. <b style="color:var(--fg);">Лорбук:</b> добавлена запись «Старый маяк» (ключи: маяк, бухта)</li>' +
+          '</ul>' +
+          '<div style="display:flex;gap:8px;margin-top:4px;">' +
+            '<button type="button" class="' + btnPrimaryCls + '" onclick="this.textContent=\'Применено в ветке main\'">Применить</button>' +
+            '<button type="button" class="' + btnCls + '">Отмена</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // Concept A drawer switching
+    let aActiveDrawer = 'codirector';
+    function renderADrawer() {
+      const body = document.getElementById('a-body');
+      const box = document.getElementById('a-drawer-content');
+      document.querySelectorAll('[data-a-drawer]').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.aDrawer === aActiveDrawer);
+      });
+      if (!aActiveDrawer) {
+        body.classList.add('drawer-closed');
+        return;
+      }
+      body.classList.remove('drawer-closed');
+      if (aActiveDrawer === 'codirector') {
+        box.innerHTML = '<div class="a-drawer-head"><span>Соавтор (ИИ)</span><button type="button" class="tool-btn" id="a-close-drawer">Скрыть</button></div>' +
+          codirectorMarkup('preview-box', 'a-btn primary', 'a-btn');
+      } else if (aActiveDrawer === 'map') {
+        box.innerHTML = '<div class="a-drawer-head"><span>Карта Портового города</span><button type="button" class="tool-btn" id="a-close-drawer">Скрыть</button></div>' +
+          '<div class="preview-box">' + buildMapSvg(true) + '</div>' +
+          '<div class="preview-box"><b>Активные жители:</b><ul class="preview-list"><li><b>Мария</b> — Таверна · цель 7/10</li><li><b>Вельд</b> — Таверна · цель 9/10</li><li><b>Стражник</b> — Ворота · карма +2</li></ul></div>';
+      } else {
+        box.innerHTML = '<div class="a-drawer-head"><span>Пульт Режиссёра (скрытый)</span><button type="button" class="tool-btn" id="a-close-drawer">Скрыть</button></div>' +
+          '<div class="preview-box"><b>Скрытая «машинная комната»</b><ul class="preview-list"><li>Канон: строгий (AD-3)</li><li>Ветки: main (11 событий)</li><li>Секреты AD-6: тайник Марии скрыт (hides)</li><li>Плагины: 15 активных (включая dice)</li></ul></div>';
+      }
+      const closeBtn = document.getElementById('a-close-drawer');
+      if (closeBtn) closeBtn.addEventListener('click', function () { aActiveDrawer = null; renderADrawer(); });
+    }
+    document.querySelectorAll('[data-a-drawer]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        aActiveDrawer = aActiveDrawer === btn.dataset.aDrawer ? null : btn.dataset.aDrawer;
+        renderADrawer();
+      });
+    });
+
+    // Concept B right panel switching
+    let bActiveTab = 'atlas';
+    function renderBPanel() {
+      const body = document.getElementById('b-panel-body');
+      document.querySelectorAll('[data-b-tab]').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.bTab === bActiveTab);
+      });
+      if (bActiveTab === 'atlas') {
+        body.innerHTML =
+          '<div class="map-frame">' + buildMapSvg(false) + '</div>' +
+          '<div class="b-card"><div class="b-row"><span>Промотка времени ($0)</span><span style="color:var(--accent);">День 1, 23:30</span></div>' +
+            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' +
+              '<button type="button" class="b-btn" style="justify-content:center;">+1 ч</button>' +
+              '<button type="button" class="b-btn" style="justify-content:center;">+4 ч</button>' +
+              '<button type="button" class="b-btn" style="justify-content:center;">До утра</button>' +
+            '</div></div>' +
+          '<div class="b-card"><div class="b-row"><span>Сейчас в мире</span><span>3 активных NPC</span></div>' +
+            '<div class="b-row"><span>Мария · Таверна</span><span>цель 7/10</span></div>' +
+            '<div class="b-row"><span>Вельд · Таверна</span><span>цель 9/10</span></div>' +
+            '<div class="b-row"><span>Стражник · Ворота</span><span>2/6 · карма +2</span></div></div>';
+      } else if (bActiveTab === 'codirector') {
+        body.innerHTML = codirectorMarkup('b-card', 'b-btn primary', 'b-btn');
+      } else {
+        body.innerHTML =
+          '<div class="b-card"><div class="b-row"><span>Валидатор канона</span><span>Строгий (AD-3)</span></div>' +
+          '<div class="b-row"><span>Секреты (AD-6)</span><span>Тайник Марии скрыт</span></div>' +
+          '<div class="b-row"><span>Кэш промпта</span><span>×3 стабильный префикс</span></div>' +
+          '<div class="b-row"><span>Плагины</span><span>15 активных (вкл. dice)</span></div></div>';
+      }
+    }
+    document.querySelectorAll('[data-b-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () { bActiveTab = btn.dataset.bTab; renderBPanel(); });
+    });
+
+    // Concept C drawer switching
+    let cActivePanel = 'codirector';
+    function renderCPanel() {
+      const root = document.getElementById('concept-c');
+      const box = document.getElementById('c-drawer-content');
+      document.querySelectorAll('[data-c-panel]').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.cPanel === cActivePanel);
+      });
+      if (!cActivePanel) {
+        root.classList.add('c-panel-closed');
+        return;
+      }
+      root.classList.remove('c-panel-closed');
+      if (cActivePanel === 'codirector') {
+        box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;"><span>Соавтор (ИИ)</span><button type="button" class="c-btn" id="c-close">Скрыть</button></div>' +
+          codirectorMarkup('c-card', 'c-btn primary', 'c-btn');
+      } else if (cActivePanel === 'map') {
+        box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;"><span>Карта мира</span><button type="button" class="c-btn" id="c-close">Скрыть</button></div>' +
+          '<div class="c-card">' + buildMapSvg(false) + '</div>';
+      } else if (cActivePanel === 'branches') {
+        box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;"><span>Ветки времени</span><button type="button" class="c-btn" id="c-close">Скрыть</button></div>' +
+          '<div class="c-card"><b>main</b><span style="color:var(--muted);">Корень · 11 событий · активна</span></div>' +
+          '<div class="c-card"><b>Если пойти на склады</b><span style="color:var(--muted);">Ответвление с шага 4 · 0 утечек</span></div>';
+      } else {
+        box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;"><span>Пульт Режиссёра</span><button type="button" class="c-btn" id="c-close">Скрыть</button></div>' +
+          '<div class="c-card"><span>Все 5 технических вкладок (Мир, Жизнь, Лорбук, Факты, Промпт) и 15 плагинов скрыты здесь.</span></div>';
+      }
+      const closeBtn = document.getElementById('c-close');
+      if (closeBtn) closeBtn.addEventListener('click', function () { cActivePanel = null; renderCPanel(); });
+    }
+    document.querySelectorAll('[data-c-panel]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        cActivePanel = cActivePanel === btn.dataset.cPanel ? null : btn.dataset.cPanel;
+        renderCPanel();
+      });
+    });
+
+    renderADrawer();
+    renderBPanel();
+    renderCPanel();
+  </script>
+</body>
+</html>

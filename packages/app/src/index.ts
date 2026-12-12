@@ -56,14 +56,31 @@ export async function startApp(options: { port?: number; dbPath?: string; plugin
   return { runtime, server, extReport, pluginsDir };
 }
 
+function openBrowserUrl(url: string): void {
+  if (process.env.BESTRP_NO_OPEN === '1') return;
+  try {
+    if (process.platform === 'win32') {
+      Bun.spawn(['cmd', '/c', 'start', '', url], { stdout: 'ignore', stderr: 'ignore' });
+    } else if (process.platform === 'darwin') {
+      Bun.spawn(['open', url], { stdout: 'ignore', stderr: 'ignore' });
+    } else {
+      Bun.spawn(['xdg-open', url], { stdout: 'ignore', stderr: 'ignore' });
+    }
+  } catch {
+    // Headless environment — URL is already printed to console
+  }
+}
+
 if (import.meta.main) {
   const { runtime, server, extReport, pluginsDir } = await startApp();
-  console.log(`BestRP запущен: ${server.getUrl()}`);
+  const url = server.getUrl();
+  console.log(`BestRP запущен: ${url}`);
   console.log(`Папка внешних плагинов: ${pluginsDir}`);
   console.log(`Загружено внешних плагинов: ${extReport.loaded.join(', ') || 'нет'}`);
   if (extReport.failed.length > 0) {
     console.warn('Ошибки внешних плагинов:', extReport.failed);
   }
+  openBrowserUrl(url);
 
   const shutdown = async () => {
     await runtime.stop();

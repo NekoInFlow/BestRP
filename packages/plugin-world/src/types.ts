@@ -110,6 +110,16 @@ export interface AdvanceTimeEvent {
   readonly reason: string;
 }
 
+export interface AddActorEvent {
+  readonly kind: 'add_actor';
+  readonly actorId: string;
+  readonly name: string;
+  readonly locationId: string;
+  readonly description: string;
+  readonly stats?: Record<string, number>;
+  readonly reason: string;
+}
+
 export type WorldDeltaEvent =
   | MoveActorEvent
   | TransferItemEvent
@@ -117,7 +127,8 @@ export type WorldDeltaEvent =
   | AdjustStatEvent
   | AdjustRelationshipEvent
   | SetQuestStatusEvent
-  | AdvanceTimeEvent;
+  | AdvanceTimeEvent
+  | AddActorEvent;
 
 export type ProposalSource = 'llm' | 'director';
 export type ValidationMode = 'strict' | 'soft';

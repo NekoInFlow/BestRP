@@ -1,12 +1,22 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { LorebookService } from '@bestrp/plugin-lorebook';
 import { extractPngTextChunks, writePngTextChunks } from './png-chunks';
 import type {
   CardsService,
   CharacterCardData,
   CharacterCardV3,
+  ImportCardOptions,
   ImportedCardSummary,
   ParsedCardResult,
 } from './types';
+
+export function substituteCardMacros(text: string, charName: string, userName = 'Герой'): string {
+  if (!text) return '';
+  return text
+    .replace(/\{\{\s*char\s*\}\}|<CHAR>/gi, charName)
+    .replace(/\{\{\s*user\s*\}\}|<USER>/gi, userName);
+}
 
 const FORBIDDEN_EXTENSION_KEYS = ['regex_scripts', 'scripts', 'js', 'javascript', 'eval'];
 
@@ -207,7 +217,18 @@ export class CardsServiceImpl implements CardsService {
     return writePngTextChunks(basePng, { [key]: b64 });
   }
 
-  importIntoStory(storyId: string, branchId: string, card: CharacterCardV3): ImportedCardSummary {
+  substituteMacros(text: string, charName: string, userName = 'Герой'): string {
+    return substituteCardMacros(text, charName, userName);
+  }
+
+  importIntoStory(
+    storyId: string,
+    branchId: string,
+    card: CharacterCardV3,
+    options: ImportCardOptions = {},
+  ): ImportedCardSummary {
+    const userName = options.userName?.trim() || 'Герой';
+    const charName = card.data.name;
     const entries = card.data.character_book?.entries ?? [];
     let importedCount = 0;
 
@@ -216,10 +237,10 @@ export class CardsServiceImpl implements CardsService {
       if (!e.content.trim()) continue;
       this.lorebook.upsertEntry(storyId, branchId, {
         id: e.id !== undefined ? `card_${String(e.id)}` : `card_lore_${i}_${crypto.randomUUID().slice(0, 6)}`,
-        title: e.name ?? e.comment ?? `${card.data.name} #${i + 1}`,
+        title: e.name ?? e.comment ?? `${charName} #${i + 1}`,
         keys: [...e.keys],
         secondaryKeys: e.secondary_keys ? [...e.secondary_keys] : undefined,
-        content: e.content,
+        content: substituteCardMacros(e.content, charName, userName),
         position: e.position === 'before_char' ? 'before' : 'after',
         constant: Boolean(e.constant),
         enabled: e.enabled !== false,
@@ -228,12 +249,30 @@ export class CardsServiceImpl implements CardsService {
       importedCount++;
     }
 
+    let portraitAssetPath: string | undefined;
+    if (options.portraitPngBytes && options.portraitPngBytes.length > 0 && options.assetsDir) {
+      mkdirSync(options.assetsDir, { recursive: true });
+      const safeName = `${crypto.randomUUID()}.png`;
+      const fullPath = join(options.assetsDir, safeName);
+      writeFileSync(fullPath, options.portraitPngBytes);
+      portraitAssetPath = safeName;
+    }
+
     return {
-      actorId: slugifyActorId(card.data.name),
-      name: card.data.name,
-      description: [card.data.description, card.data.personality].filter(Boolean).join('\n'),
-      greeting: card.data.first_mes,
+      actorId: slugifyActorId(charName),
+      name: charName,
+      description: substituteCardMacros(
+        [card.data.description, card.data.personality].filter(Boolean).join('\n'),
+        charName,
+        userName,
+      ),
+      greeting: substituteCardMacros(card.data.first_mes, charName, userName),
+      mesExample: substituteCardMacros(card.data.mes_example, charName, userName),
+      alternateGreetings: (card.data.alternate_greetings ?? []).map((g) =>
+        substituteCardMacros(g, charName, userName),
+      ),
       lorebookEntriesImported: importedCount,
+      ...(portraitAssetPath ? { portraitAssetPath } : {}),
     };
   }
 }

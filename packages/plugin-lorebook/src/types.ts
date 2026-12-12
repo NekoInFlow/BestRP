@@ -1,5 +1,5 @@
 export type LorePosition = 'before' | 'after';
-export type SecondaryKeyLogic = 'and_any' | 'not_any';
+export type SecondaryKeyLogic = 'and_any' | 'not_any' | 'and_all' | 'not_all';
 
 export interface LoreEntry {
   readonly id: string;
@@ -14,6 +14,9 @@ export interface LoreEntry {
   readonly order: number;
   readonly excludeRecursion?: boolean;
   readonly preventRecursion?: boolean;
+  /** File 18 / 25 §131: keep active for N turns after activation, then cool down for M turns. */
+  readonly sticky?: number;
+  readonly cooldown?: number;
   /** AD-6: if set and non-empty, ONLY these viewer IDs can trigger/receive this entry. */
   readonly viewerFilter?: readonly string[];
 }
@@ -25,6 +28,8 @@ export interface EvaluateLorebookInput {
   readonly scanText: string;
   readonly maxRecursionDepth?: number;
   readonly tokenBudget?: number;
+  /** Optional current turn number to drive sticky/cooldown tracking (§131). */
+  readonly turnNumber?: number;
 }
 
 export interface EvaluateLorebookResult {

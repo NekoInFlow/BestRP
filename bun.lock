@@ -151,6 +151,7 @@
         "@bestrp/plugin-branches": "workspace:*",
         "@bestrp/plugin-context": "workspace:*",
         "@bestrp/plugin-db": "workspace:*",
+        "@bestrp/plugin-memory": "workspace:*",
         "@bestrp/plugin-models": "workspace:*",
         "@bestrp/plugin-world": "workspace:*",
       },

@@ -206,16 +206,18 @@ export class PromptCompilerService implements ContextService {
     // Roll over unused facts quota into recent history
     historyQuota += Math.max(0, factsQuota - factsUsed);
 
-    // --- TIER 3B: RECENT HISTORY (50%+ dynamic quota, newest messages preserved first!) ---
+    // --- TIER 3B: RECENT HISTORY (50%+ dynamic quota, newest preserved first + block-aligned trim §110) ---
     let historyUsed = 0;
     const selectedHistory: PromptMessage[] = [];
     const history = input.recentHistory ?? [];
+    let firstIncludedIdx = history.length;
     for (let i = history.length - 1; i >= 0; i--) {
       const msg = history[i]!;
       const tok = estimateRuSafeTokens(msg.content) + 4;
       if (historyUsed + tok <= historyQuota) {
         selectedHistory.unshift(msg);
         historyUsed += tok;
+        firstIncludedIdx = i;
       } else {
         breakdown.push({
           id: `history_${i}`,
@@ -224,6 +226,30 @@ export class PromptCompilerService implements ContextService {
           included: false,
           trimmedReason: 'history_budget',
         });
+      }
+    }
+
+    // Chasm §110: when trimming long histories (>= 8 msgs), align drop boundary to blocks of 4
+    // so the history prefix doesn't shift on every single turn (keeps provider cache warm).
+    if (firstIncludedIdx > 0 && selectedHistory.length >= 6) {
+      const blockSize = 4;
+      const rem = firstIncludedIdx % blockSize;
+      if (rem !== 0) {
+        const extraDrop = Math.min(blockSize - rem, selectedHistory.length - 2);
+        for (let k = 0; k < extraDrop; k++) {
+          const dropped = selectedHistory.shift();
+          if (dropped) {
+            const tok = estimateRuSafeTokens(dropped.content) + 4;
+            historyUsed = Math.max(0, historyUsed - tok);
+            breakdown.push({
+              id: `history_block_${firstIncludedIdx + k}`,
+              tier: 'fresh',
+              tokens: tok,
+              included: false,
+              trimmedReason: 'history_block_align',
+            });
+          }
+        }
       }
     }
 
@@ -237,15 +263,16 @@ export class PromptCompilerService implements ContextService {
     }
 
     // --- FINAL ASSEMBLY IN EXACT CACHE & FILE 24 ORDER ---
+    // Consolidate dynamic context (semi + state + facts) into ONE clean system message before history
+    // so Claude and local LLMs don't choke on 5-6 fragmented consecutive system messages.
     const messages: PromptMessage[] = [];
-    messages.push({ role: 'system', content: immutablePrefixText });
-    if (semiText) {
-      messages.push({ role: 'system', content: semiText });
+    messages.push({ role: 'system', content: immutablePrefixText, cacheControl: true });
+
+    const preHistoryParts = [semiText, stateText, factsText].filter((s) => s.trim().length > 0);
+    if (preHistoryParts.length > 0) {
+      messages.push({ role: 'system', content: preHistoryParts.join('\n\n') });
     }
-    messages.push({ role: 'system', content: stateText });
-    if (factsText) {
-      messages.push({ role: 'system', content: factsText });
-    }
+
     for (const msg of selectedHistory) {
       messages.push(msg);
     }

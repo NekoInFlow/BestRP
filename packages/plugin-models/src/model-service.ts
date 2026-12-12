@@ -72,9 +72,20 @@ export class OpenAICompatibleModelService implements ModelService {
     const url = `${cfg.baseUrl}/chat/completions`;
     const stream = Boolean(request.stream);
 
+    const supportsAnthropicCache = /claude|anthropic/i.test(cfg.model);
+    const wireMessages = request.messages.map((m) => {
+      if (supportsAnthropicCache && m.cacheControl) {
+        return {
+          role: m.role,
+          content: [{ type: 'text', text: m.content, cache_control: { type: 'ephemeral' } }],
+        };
+      }
+      return { role: m.role, content: m.content };
+    });
+
     const body: Record<string, unknown> = {
       model: cfg.model,
-      messages: request.messages,
+      messages: wireMessages,
       temperature: request.temperature ?? cfg.defaultTemperature ?? 0.7,
       stream,
     };
@@ -159,31 +170,51 @@ export class OpenAICompatibleModelService implements ModelService {
       }
     }
 
-    // LAE §5.2 [Р]: strictly ONE repair attempt at temp=0.2 with original response + exact errors + state
+    // LAE §5.2 & §17 [Р]: strictly ONE repair attempt at temp=0.2.
+    // On length truncation, do a compact fresh retry instead of feeding back broken truncated JSON!
+    const isLengthTruncated = first.truncated && first.truncationReason === 'length';
     const clippedErrors = firstErrors
       .map((e, i) => `${i + 1}. ${e}`)
       .join('\n')
       .slice(0, MAX_REPAIR_ERROR_CHARS);
 
-    const repairPrompt: ChatMessage = {
-      role: 'user',
-      content: [
-        'REPAIR REQUEST',
-        'Исправь предыдущий ответ строго по правилам формата и валидным ID.',
-        'ORIGINAL PLAYER ACTION',
-        request.playerAction,
-        'ORIGINAL INVALID RESPONSE',
-        first.text.slice(0, 6000),
-        'VALIDATION ERRORS',
-        clippedErrors,
-        'CURRENT STATE',
-        request.stateSummary,
-      ].join('\n\n'),
-    };
+    const retryMessages: ChatMessage[] = isLengthTruncated
+      ? [
+          ...(request.messages[0]?.role === 'system' ? [request.messages[0]!] : []),
+          {
+            role: 'user',
+            content: [
+              'COMPACT RETRY (previous response exceeded length limit)',
+              'Верни максимально краткий валидный JSON строго по схеме, без лишних пояснений.',
+              'PLAYER ACTION',
+              request.playerAction,
+              'CURRENT STATE',
+              request.stateSummary,
+            ].join('\n\n'),
+          },
+        ]
+      : [
+          ...request.messages,
+          {
+            role: 'user',
+            content: [
+              'REPAIR REQUEST',
+              'Исправь предыдущий ответ строго по правилам формата и валидным ID.',
+              'ORIGINAL PLAYER ACTION',
+              request.playerAction,
+              'ORIGINAL INVALID RESPONSE',
+              first.text.slice(0, 6000),
+              'VALIDATION ERRORS',
+              clippedErrors,
+              'CURRENT STATE',
+              request.stateSummary,
+            ].join('\n\n'),
+          },
+        ];
 
     const second = await this.generate({
       slot: request.slot,
-      messages: [...request.messages, repairPrompt],
+      messages: retryMessages,
       temperature: REPAIR_TEMPERATURE,
       maxTokens: request.maxTokens,
       stream: false,

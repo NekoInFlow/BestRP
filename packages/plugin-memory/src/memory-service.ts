@@ -1,4 +1,4 @@
-import type { DbService, EpistemicState } from '@bestrp/plugin-db';
+import type { DbService, EpistemicState, FactKnowledgeRecord } from '@bestrp/plugin-db';
 import type { BranchCheckpoint, BranchService } from '@bestrp/plugin-branches';
 import type {
   HoldsResult,
@@ -8,7 +8,23 @@ import type {
   PerspectiveMemoryResult,
   RecallForTurnResult,
   RecordKnowledgeInput,
+  ScenePerspectiveInput,
 } from './types';
+
+function buildLatestKnowledgeMap(records: FactKnowledgeRecord[]): Map<string, FactKnowledgeRecord> {
+  const map = new Map<string, FactKnowledgeRecord>();
+  for (const rec of records) {
+    const prev = map.get(rec.factId);
+    if (
+      !prev ||
+      rec.learnedAtSeq > prev.learnedAtSeq ||
+      (rec.learnedAtSeq === prev.learnedAtSeq && rec.createdAt >= prev.createdAt)
+    ) {
+      map.set(rec.factId, rec);
+    }
+  }
+  return map;
+}
 
 const EPISTEMIC_PREFIX: Record<EpistemicState, string> = {
   knows: '',
@@ -47,8 +63,10 @@ export class EpistemicMemoryService implements MemoryService {
       return { holds: false, state: 'unknown', sourceHolder: null, contradictsCanon: false };
     }
 
-    const knowledgeList = this.db.listKnowledgeForViewer(storyId, branchId, holderId);
-    const match = knowledgeList.find((k) => k.factId === factId);
+    const latest = buildLatestKnowledgeMap(
+      this.db.listKnowledgeForViewer(storyId, branchId, holderId),
+    );
+    const match = latest.get(factId);
 
     if (match) {
       return {
@@ -76,10 +94,8 @@ export class EpistemicMemoryService implements MemoryService {
       limit: input.limit ?? 10,
     });
 
-    const knowledgeByFact = new Map(
-      this.db
-        .listKnowledgeForViewer(input.storyId, input.branchId, input.viewerId)
-        .map((k) => [k.factId, k]),
+    const knowledgeByFact = buildLatestKnowledgeMap(
+      this.db.listKnowledgeForViewer(input.storyId, input.branchId, input.viewerId),
     );
 
     const facts: PerspectiveMemoryResult['facts'] = [];
@@ -95,6 +111,32 @@ export class EpistemicMemoryService implements MemoryService {
     }
 
     return { viewerId: input.viewerId, facts, promptLines };
+  }
+
+  buildScenePerspective(input: ScenePerspectiveInput): string[] {
+    const lines: string[] = [];
+    const seen = new Set<string>();
+    const limit = input.limitPerActor ?? 4;
+
+    for (const actor of input.actors) {
+      const perspective = this.buildPerspectiveMemory({
+        storyId: input.storyId,
+        branchId: input.branchId,
+        viewerId: actor.id,
+        query: input.query,
+        limit,
+      });
+
+      for (const item of perspective.facts) {
+        if (item.fact.isPublic) continue;
+        const key = `${actor.id}:${item.fact.id}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        lines.push(`${actor.name} — ${EPISTEMIC_PREFIX[item.state]}${item.fact.content}`);
+      }
+    }
+
+    return lines;
   }
 
   async maybeCreateCheckpoint(input: MaybeCheckpointInput): Promise<BranchCheckpoint | null> {

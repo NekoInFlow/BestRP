@@ -49,10 +49,14 @@ function entryMatchesText(entry: LoreEntry, scanText: string): boolean {
   if (!primaryHit) return false;
 
   if (entry.secondaryKeys && entry.secondaryKeys.length > 0) {
-    const secHit = entry.secondaryKeys.some((k) => keyMatchesTokens(k, tokens, rawLower));
+    const hits = entry.secondaryKeys.map((k) => keyMatchesTokens(k, tokens, rawLower));
+    const anyHit = hits.some(Boolean);
+    const allHit = hits.every(Boolean);
     const logic = entry.secondaryLogic ?? 'and_any';
-    if (logic === 'and_any' && !secHit) return false;
-    if (logic === 'not_any' && secHit) return false;
+    if (logic === 'and_any' && !anyHit) return false;
+    if (logic === 'not_any' && anyHit) return false;
+    if (logic === 'and_all' && !allHit) return false;
+    if (logic === 'not_all' && allHit) return false;
   }
 
   return true;
@@ -78,24 +82,40 @@ export class LorebookServiceImpl implements LorebookService {
   upsertEntry(storyId: string, branchId: string, entry: LoreEntry): void {
     const list = this.listEntries(storyId, branchId);
     const next = list.filter((e) => e.id !== entry.id);
-    next.push({ ...entry, enabled: entry.enabled !== false });
+    const normalized = { ...entry, enabled: entry.enabled !== false };
+    next.push(normalized);
+    // Append causal event first so branch headSeq advances and never leaks across sibling branches!
+    const ev = this.db.appendEvent({
+      storyId,
+      branchId,
+      kind: 'lorebook.entry_upserted',
+      payload: { id: normalized.id, title: normalized.title },
+    });
     this.db.setPluginData({
       pluginId: PLUGIN_ID,
       storyId,
       branchId,
       key: DATA_KEY,
       value: next,
+      seq: ev.seq,
     });
   }
 
   deleteEntry(storyId: string, branchId: string, entryId: string): void {
     const next = this.listEntries(storyId, branchId).filter((e) => e.id !== entryId);
+    const ev = this.db.appendEvent({
+      storyId,
+      branchId,
+      kind: 'lorebook.entry_deleted',
+      payload: { id: entryId },
+    });
     this.db.setPluginData({
       pluginId: PLUGIN_ID,
       storyId,
       branchId,
       key: DATA_KEY,
       value: next,
+      seq: ev.seq,
     });
   }
 
@@ -111,19 +131,52 @@ export class LorebookServiceImpl implements LorebookService {
     const activated = new Map<string, LoreEntry>();
     let newlyActivated: LoreEntry[] = [];
 
-    // Pass 0: constant entries
+    // Sticky / cooldown tracking (§131 SillyTavern) when turnNumber is supplied
+    const turnNo = input.turnNumber;
+    const timingKey = 'entry_timings';
+    const timings =
+      typeof turnNo === 'number'
+        ? {
+            ...(this.db.getPluginData<Record<string, { stickyUntil: number; cooldownUntil: number }>>(
+              PLUGIN_ID,
+              input.storyId,
+              input.branchId,
+              timingKey,
+            ) ?? {}),
+          }
+        : null;
+    let timingsDirty = false;
+
+    // Pass 0: constant entries + currently sticky entries
     for (const entry of eligible) {
       if (entry.constant) {
         activated.set(entry.id, entry);
+      } else if (timings && typeof turnNo === 'number') {
+        const t = timings[entry.id];
+        if (t && turnNo <= t.stickyUntil) {
+          activated.set(entry.id, entry);
+        }
       }
     }
 
-    // Pass 1: direct match against scanText
+    // Pass 1: direct match against scanText (respecting cooldown)
     for (const entry of eligible) {
       if (activated.has(entry.id)) continue;
+      if (timings && typeof turnNo === 'number') {
+        const t = timings[entry.id];
+        if (t && turnNo > t.stickyUntil && turnNo <= t.cooldownUntil) {
+          continue; // Cooling down
+        }
+      }
       if (entryMatchesText(entry, input.scanText)) {
         activated.set(entry.id, entry);
         newlyActivated.push(entry);
+        if (timings && typeof turnNo === 'number' && ((entry.sticky ?? 0) > 0 || (entry.cooldown ?? 0) > 0)) {
+          const stickyUntil = turnNo + Math.max(0, (entry.sticky ?? 1) - 1);
+          const cooldownUntil = stickyUntil + Math.max(0, entry.cooldown ?? 0);
+          timings[entry.id] = { stickyUntil, cooldownUntil };
+          timingsDirty = true;
+        }
       }
     }
 
@@ -158,6 +211,16 @@ export class LorebookServiceImpl implements LorebookService {
         kept.push(entry);
         usedTokens += tok;
       }
+    }
+
+    if (timings && timingsDirty) {
+      this.db.setPluginData({
+        pluginId: PLUGIN_ID,
+        storyId: input.storyId,
+        branchId: input.branchId,
+        key: timingKey,
+        value: timings,
+      });
     }
 
     return {

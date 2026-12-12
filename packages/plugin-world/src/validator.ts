@@ -1,4 +1,5 @@
 import type {
+  AddActorEvent,
   AdjustRelationshipEvent,
   AdjustStatEvent,
   AdvanceTimeEvent,
@@ -43,6 +44,7 @@ const ALLOWED_KEYS: Record<WorldDeltaEvent['kind'], readonly string[]> = {
   ],
   set_quest_status: ['kind', 'questId', 'status', 'reason'],
   advance_time: ['kind', 'minutes', 'reason'],
+  add_actor: ['kind', 'actorId', 'name', 'locationId', 'description', 'stats', 'reason'],
 };
 
 /** Deterministic key-sorted JSON serialization (LAE §2.2 [Р]). */
@@ -202,6 +204,7 @@ export function isNoopEvent(state: WorldState, evt: WorldDeltaEvent): boolean {
     case 'adjust_relationship':
       return evt.delta === 0;
     case 'advance_time':
+    case 'add_actor':
       return false;
   }
 }
@@ -443,6 +446,56 @@ export function validateAndApplyEvent(
       }
       state.clock = advanceClock(state.clock, minutes);
       const evt: AdvanceTimeEvent = { kind: 'advance_time', minutes, reason };
+      return { ok: true, normalizedEvent: evt };
+    }
+
+    case 'add_actor': {
+      if (source === 'llm') {
+        return { ok: false, error: 'add_actor: LLM proposals cannot spawn new actors directly' };
+      }
+      const actorId = obj.actorId;
+      const name = obj.name;
+      const locationId = obj.locationId;
+      const description = typeof obj.description === 'string' ? obj.description.trim() : '';
+      if (typeof actorId !== 'string' || !VALID_ID_RE.test(actorId)) {
+        return { ok: false, error: `add_actor: invalid actorId "${String(actorId)}"` };
+      }
+      if (state.actors[actorId]) {
+        return { ok: false, error: `add_actor: actor "${actorId}" already exists` };
+      }
+      if (typeof name !== 'string' || name.trim().length === 0) {
+        return { ok: false, error: 'add_actor: name must be a non-empty string' };
+      }
+      if (typeof locationId !== 'string' || !state.locations[locationId]) {
+        return { ok: false, error: `add_actor: location "${String(locationId)}" does not exist` };
+      }
+      const rawStats = obj.stats;
+      const stats: Record<string, number> = {};
+      if (rawStats && typeof rawStats === 'object' && !Array.isArray(rawStats)) {
+        for (const [k, v] of Object.entries(rawStats as Record<string, unknown>)) {
+          if (isFiniteNumber(v)) {
+            stats[k] = clamp(v, limits.minStat, limits.maxStat);
+          }
+        }
+      }
+      state.actors[actorId] = {
+        id: actorId,
+        name: name.trim(),
+        locationId,
+        isPlayer: false,
+        description: description || 'Новый житель мира.',
+        stats: Object.keys(stats).length > 0 ? stats : { hp: 20 },
+        relationships: {},
+      };
+      const evt: AddActorEvent = {
+        kind: 'add_actor',
+        actorId,
+        name: name.trim(),
+        locationId,
+        description: description || 'Новый житель мира.',
+        ...(Object.keys(stats).length > 0 ? { stats } : {}),
+        reason,
+      };
       return { ok: true, normalizedEvent: evt };
     }
   }
