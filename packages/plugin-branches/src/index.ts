@@ -28,8 +28,14 @@ export function createBranchesPlugin(): BestRPPlugin {
 }
 
 export { BranchManagerService } from './branch-service';
+export {
+  CHECKPOINT_SECTION_LABELS,
+  CHECKPOINT_SECTION_ORDER,
+} from './types';
 export type {
   BranchCheckpoint,
+  CheckpointSectionKey,
+  CheckpointSections,
   BranchService,
   ForkBranchInput,
   TaskCommitResult,

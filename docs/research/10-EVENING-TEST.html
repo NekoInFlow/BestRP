@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Тест «один вечер» — 25 ходов</title>
+<style>
+  :root {
+    --bg: #14161a; --surface: #1b1e23; --surface-2: #22262d;
+    --border: #2d323b; --fg: #e7e3db; --muted: #9aa1ab; --accent: #c8a97e;
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 Georgia, serif; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 20px; margin: 32px 0 10px; font-family: system-ui, sans-serif; }
+  .sub { color: var(--muted); font-family: system-ui, sans-serif; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-family: system-ui, sans-serif; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  blockquote { margin: 14px 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--fg); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin: 16px 0; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  a { color: var(--accent); }
+  .bad { color: #d99a8a; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Тест «один вечер»</h1>
+  <div class="sub">25 ходов на живом сервере · 12.12.2026 · мир «Портовый город» · модель не подключена</div>
+
+  <h2>Что делали</h2>
+  <p>25 ходов подряд, как играет человек: осмотреться, поговорить с Марией, рассказать про ключ, спросить про её тайну, дать обещание вернуться, сходить к складам, увидеть Вельда, вернуться, отдать ключ, спросить «что ты говорила про бочку?», сходить к воротам, подвести итог вечера.</p>
+
+  <h2>Что получилось</h2>
+  <table>
+    <tr><th>Что проверяли</th><th>Результат</th></tr>
+    <tr><td>История не рассыпалась</td><td>51 запись в ленте (25 действий + 26 ответов)</td></tr>
+    <tr><td>Время идёт</td><td>с дня 1, 19:30 до дня 2, 01:15</td></tr>
+    <tr><td>Мир меняется</td><td>герой: причал → таверна → склады → ворота → таверна; ключ перешёл к Марии</td></tr>
+    <tr><td>Память в промпте</td><td>факты вспоминались: 0–23 токена на ход</td></tr>
+    <tr><td>Факты мира</td><td class="bad">2 → 2: за вечер ни одного нового</td></tr>
+    <tr><td>«Продолжить с места»</td><td>новостей нет — карточка честно не показалась</td></tr>
+  </table>
+
+  <h2>Главный результат — плохой</h2>
+  <p><b>20 ходов из 25</b> — одна и та же фраза с подставленным действием:</p>
+  <blockquote>«В локации «Причал» твои слова и действия не остались незамеченными: «…». Воздух гавани стал напряжённее, а время тихо сдвинулось вперёд.»</blockquote>
+  <p>Остальные 5 — заготовки переходов («Тяжёлая дубовая дверь поддалась со скрипом…»). Это не «скучно написано» — это <b>не написано вообще</b>: офлайн-рассказчик заглушка, а не проза.</p>
+
+  <h2>Что это значит</h2>
+  <div class="card">
+    <ol>
+      <li><b>Машина держится.</b> Ветки, время, перемещения, предметы, память, лента — 25 ходов без сбоев.</li>
+      <li><b>Литературного РП без модели нет.</b> Всё, что важно, упирается в один ключ.</li>
+      <li><b>Факты за вечер не выросли:</b> в демо-режиме нет «рабочего», который достаёт факты из прозы.</li>
+      <li><b>Качество прозы сейчас не проверить:</b> стиль, вода, повторы — свойства модели и промпта, а не движка.</li>
+    </ol>
+  </div>
+
+  <h2>Вывод для плана</h2>
+  <ul>
+    <li>Ось «литературный РП» = модель + стиль написания + память. Начинать с ключа, а не с механик.</li>
+    <li>Стройка мира, законы, мастерская — не вред, но и не «красиво». Их место — за Пультом, выключенными.</li>
+    <li>Следующий честный шаг: подключить ключ и повторить тот же тест.</li>
+  </ul>
+  <p class="sub"><a href="../../index.html">← ко всем документам проекта</a></p>
+</div>
+</body>
+</html>

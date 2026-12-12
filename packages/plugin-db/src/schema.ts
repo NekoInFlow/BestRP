@@ -134,6 +134,20 @@ const MIGRATIONS: readonly Migration[] = [
       `);
     },
   },
+  {
+    // v2: время факта (Graphiti, docs/research/08 §2.3).
+    // Ветки не дублируем: «перестал быть правдой» живёт в fact_invalidations (ветко-зависимо),
+    // здесь только то, что неизменно для самого факта.
+    version: 2,
+    up(db) {
+      db.exec(`
+        ALTER TABLE facts ADD COLUMN valid_from_seq INTEGER;
+        ALTER TABLE facts ADD COLUMN episode_event_id TEXT;
+        UPDATE facts SET valid_from_seq = created_seq WHERE valid_from_seq IS NULL;
+        CREATE INDEX IF NOT EXISTS idx_facts_valid_from ON facts(story_id, branch_id, valid_from_seq);
+      `);
+    },
+  },
 ];
 
 export function runMigrations(db: Database): number {

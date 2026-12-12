@@ -140,4 +140,14 @@ export interface SimulationService {
     readonly digestLines: string[];
     readonly voiceGuideLines: string[];
   };
+
+  /** Дайджест «пока тебя не было»: только видимое, не больше семи строк. */
+  buildCatchUpDigest(
+    storyId: string,
+    branchId: string,
+    options?: { limit?: number },
+  ): { readonly lines: string[]; readonly count: number; readonly hasNews: boolean };
+
+  /** Отметить показанное, чтобы дайджест не повторялся. Возвращает число отмеченных. */
+  markCatchUpSeen(storyId: string, branchId: string): number;
 }

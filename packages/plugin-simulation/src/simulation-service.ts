@@ -61,6 +61,25 @@ function formatClock(clock: WorldClock): string {
   return `День ${clock.day}, ${hh}:${mm}`;
 }
 
+/**
+ * Дайджест «пока тебя не было» — по правилам видимости Narrative Engine (корпус 11 §3.5):
+ * игроку показываются только direct и report, скрытое не утекает никогда.
+ * Максимум 7 строк — это не отчёт, а напоминание.
+ */
+export const CATCH_UP_DIGEST_LIMIT = 7;
+
+export function buildCatchUpLines(
+  chronicle: readonly OffscreenEvent[],
+  options: { limit?: number } = {},
+): string[] {
+  const limit = options.limit ?? CATCH_UP_DIGEST_LIMIT;
+  return chronicle
+    .filter((e) => !e.surfacedToPlayer)
+    .filter((e) => e.visibility === 'direct' || e.visibility === 'report')
+    .slice(-limit)
+    .map((e) => `[${formatClock(e.atClock)}] ${e.summary}`);
+}
+
 export class SimulationServiceImpl implements SimulationService {
   constructor(
     private readonly db: DbService,
@@ -423,6 +442,35 @@ export class SimulationServiceImpl implements SimulationService {
       newRumors,
       warnings,
     };
+  }
+
+  buildCatchUpDigest(
+    storyId: string,
+    branchId: string,
+    options: { limit?: number } = {},
+  ): { readonly lines: string[]; readonly count: number; readonly hasNews: boolean } {
+    const sim = this.ensureInitialized(storyId, branchId);
+    const lines = buildCatchUpLines(sim.chronicle, options);
+    return { lines, count: lines.length, hasNews: lines.length > 0 };
+  }
+
+  /** Отметить увиденное, чтобы дайджест не повторялся. Скрытое не трогаем. */
+  markCatchUpSeen(storyId: string, branchId: string): number {
+    const sim = this.ensureInitialized(storyId, branchId);
+    let changed = 0;
+
+    const chronicle = sim.chronicle.map((e) => {
+      const visible = e.visibility === 'direct' || e.visibility === 'report';
+      if (e.surfacedToPlayer || !visible) return e;
+      changed += 1;
+      return { ...e, surfacedToPlayer: true };
+    });
+
+    if (changed > 0) {
+      this.saveState(storyId, branchId, 'simulation.catchup_seen', { ...sim, chronicle });
+    }
+
+    return changed;
   }
 
   buildPromptDigest(storyId: string, branchId: string): {

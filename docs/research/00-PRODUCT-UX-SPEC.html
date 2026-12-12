@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BestRP — карта продукта: что есть, чего нет, что делать</title>
+<style>
+  :root {
+    --bg: #14120f;
+    --bg-2: #191612;
+    --surface: #1c1915;
+    --surface-2: #221e19;
+    --line: rgba(238, 230, 216, 0.12);
+    --line-strong: rgba(238, 230, 216, 0.24);
+    --fg: #ece6da;
+    --muted: #a79e90;
+    --dim: #8b8377;
+    --accent: #c8a15c;
+    --accent-soft: rgba(200, 161, 92, 0.14);
+    --ok: #86ae8c;
+    --ok-soft: rgba(134, 174, 140, 0.12);
+    --bad: #c98b6b;
+    --bad-soft: rgba(201, 139, 107, 0.12);
+    --warn: #cbb178;
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    --radius: 10px;
+    --maxw: 1180px;
+  }
+  html[data-theme="paper"] {
+    --bg: #f4efe3;
+    --bg-2: #efe8d9;
+    --surface: #fbf7ec;
+    --surface-2: #f3ecdd;
+    --line: rgba(42, 38, 32, 0.14);
+    --line-strong: rgba(42, 38, 32, 0.28);
+    --fg: #2b2620;
+    --muted: #6b6257;
+    --dim: #7d7466;
+    --accent: #8a6632;
+    --accent-soft: rgba(138, 102, 50, 0.12);
+    --ok: #4f7a58;
+    --ok-soft: rgba(79, 122, 88, 0.1);
+    --bad: #9b5a3c;
+    --bad-soft: rgba(155, 90, 60, 0.1);
+    --warn: #8a6f33;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ::selection { background: var(--accent-soft); }
+
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px 96px; }
+
+  header.top {
+    padding: 56px 0 30px;
+    border-bottom: 1px solid var(--line);
+  }
+  .topline {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 20px; flex-wrap: wrap;
+  }
+  .kicker {
+    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--dim);
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.12;
+    margin: 14px 0 14px;
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 820px;
+    margin: 0;
+  }
+  .lede strong { color: var(--fg); font-weight: 600; }
+
+  .toolbar { display: flex; gap: 8px; align-items: center; }
+  .tbtn {
+    appearance: none; background: transparent; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 13px; font-size: 12.5px; cursor: pointer;
+    font-family: var(--sans);
+  }
+  .tbtn:hover { color: var(--fg); border-color: var(--line-strong); }
+  .tbtn[aria-pressed="true"] { color: var(--fg); border-color: var(--accent); background: var(--accent-soft); }
+
+  nav.toc {
+    display: flex; flex-wrap: wrap; gap: 6px 16px;
+    padding: 18px 0 0;
+    font-size: 13px;
+  }
+  nav.toc a { color: var(--muted); }
+  nav.toc a:hover { color: var(--fg); }
+
+  section { padding: 46px 0 8px; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: none; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  h2 {
+    font-family: var(--serif); font-weight: 500;
+    font-size: clamp(22px, 2.6vw, 30px); margin: 0; letter-spacing: -0.01em;
+  }
+  .sec-note { font-size: 13px; color: var(--dim); max-width: 520px; }
+  h3 { font-family: var(--serif); font-weight: 600; font-size: 17px; margin: 26px 0 10px; }
+  p { margin: 0 0 12px; color: var(--muted); }
+  p strong { color: var(--fg); }
+
+  .metrics {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 1px; background: var(--line);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; margin-top: 26px;
+  }
+  .metric { background: var(--surface); padding: 18px 16px; }
+  .metric-val { font-family: var(--serif); font-size: 27px; line-height: 1.1; }
+  .metric-val.accent { color: var(--accent); }
+  .metric-val.bad { color: var(--bad); }
+  .metric-lbl { font-size: 12px; color: var(--dim); margin-top: 6px; line-height: 1.45; }
+
+  .verdict {
+    margin-top: 22px; padding: 20px 22px;
+    border: 1px solid var(--line-strong); border-radius: var(--radius);
+    background: var(--surface-2);
+    font-family: var(--serif); font-size: 18px; line-height: 1.6; color: var(--fg);
+  }
+  .verdict span { color: var(--accent); }
+
+  /* layers */
+  .layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 8px; }
+  .layer {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px 18px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .layer .l-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .layer .l-num { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .layer h4 { margin: 0; font-size: 15.5px; font-weight: 600; }
+  .layer p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .pill {
+    font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--muted); white-space: nowrap;
+  }
+  .pill.no { color: var(--bad); border-color: rgba(201,139,107,.5); background: var(--bad-soft); }
+  .pill.part { color: var(--warn); border-color: rgba(203,177,120,.5); }
+  .pill.yes { color: var(--ok); border-color: rgba(134,174,140,.5); background: var(--ok-soft); }
+
+  /* table */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; background: var(--surface); }
+  th, td { text-align: left; padding: 12px 14px; vertical-align: top; font-size: 13.4px; }
+  th {
+    font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--dim); font-weight: 600; border-bottom: 1px solid var(--line-strong);
+    background: var(--surface-2); position: sticky; top: 0;
+  }
+  td { border-bottom: 1px solid var(--line); color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  td strong { color: var(--fg); font-weight: 600; }
+  td .src { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+
+  /* flow */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 6px 0 10px; }
+  .door {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px;
+  }
+  .door .d-i { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+  .door h4 { margin: 8px 0 6px; font-size: 15px; }
+  .door p { font-size: 12.8px; margin: 0; }
+  .chain {
+    margin: 14px 0 0; padding: 16px 18px; border: 1px dashed var(--line-strong);
+    border-radius: var(--radius); font-family: var(--mono); font-size: 12.4px;
+    color: var(--muted); line-height: 1.9; overflow-x: auto; white-space: nowrap;
+  }
+  .chain b { color: var(--fg); font-weight: 600; }
+
+  /* wireframe */
+  .frame {
+    border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden;
+    background: var(--bg-2); margin-top: 10px;
+  }
+  .fr-top {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 11px 16px; border-bottom: 1px solid var(--line);
+    font-size: 12.4px; color: var(--muted); background: var(--surface-2);
+  }
+  .fr-top .f-world { color: var(--fg); font-weight: 600; }
+  .fr-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .fr-body { display: grid; grid-template-columns: 1fr 210px; }
+  .fr-feed { padding: 18px 22px; border-right: 1px solid var(--line); }
+  .fr-chapter { font-family: var(--serif); font-size: 12.6px; color: var(--dim); letter-spacing: .02em; margin-bottom: 12px; }
+  .fr-p { font-family: var(--serif); font-size: 14.6px; line-height: 1.75; color: var(--fg); margin: 0 0 12px; }
+  .fr-act {
+    border-left: 2px solid var(--line-strong); padding-left: 10px;
+    font-size: 13px; color: var(--muted); margin: 0 0 14px; font-style: italic;
+  }
+  .fr-ins {
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    padding: 10px 0; font-size: 12.4px; color: var(--dim); line-height: 1.65; margin: 0 0 12px;
+  }
+  .fr-ins b { color: var(--muted); font-weight: 600; }
+  .fr-side { padding: 16px; }
+  .fr-side .s-lbl { font-size: 10.8px; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); margin-bottom: 8px; }
+  .fr-tab {
+    display: block; padding: 6px 9px; border-radius: 7px; font-size: 12.6px;
+    color: var(--muted); border: 1px solid transparent; margin-bottom: 3px;
+  }
+  .fr-tab.on { color: var(--fg); border-color: var(--line-strong); background: var(--surface-2); }
+  .fr-bottom {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 11px 16px; border-top: 1px solid var(--line); background: var(--surface);
+  }
+  .chip {
+    font-size: 12px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--muted);
+  }
+  .chip.primary { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  .chip.ghost { border-style: dashed; }
+  .composer {
+    flex: 1; min-width: 160px; padding: 7px 11px; border-radius: 8px;
+    border: 1px solid var(--line); color: var(--dim); font-size: 12.6px; background: var(--bg);
+  }
+
+  /* two columns */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .panel h4 { margin: 0 0 10px; font-size: 14.5px; }
+  .panel ul { margin: 0; padding-left: 18px; }
+  .panel li { font-size: 13.2px; color: var(--muted); margin-bottom: 7px; line-height: 1.55; }
+  .panel.visible { border-color: rgba(134,174,140,.35); }
+  .panel.hidden { border-color: rgba(201,139,107,.3); }
+  .panel .tag { font-size: 11px; color: var(--dim); font-family: var(--mono); }
+
+  /* rings */
+  .rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .ring { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .ring h4 { margin: 0 0 4px; font-size: 15px; }
+  .ring .sub { font-size: 12px; color: var(--dim); margin-bottom: 12px; }
+  .ring ol { margin: 0; padding-left: 20px; }
+  .ring li { font-size: 13.1px; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+  .ring.r1 { border-color: rgba(200,161,92,.45); }
+  .ring.r2 { border-color: var(--line-strong); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
+  .lg { font-size: 11.6px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--muted); }
+  .lg.a { color: var(--accent); border-color: rgba(200,161,92,.5); background: var(--accent-soft); }
+  .lg.b { color: var(--ok); border-color: rgba(134,174,140,.4); }
+  .lg.c { color: var(--dim); }
+  .lg.d { color: var(--bad); border-color: rgba(201,139,107,.4); background: var(--bad-soft); }
+
+  /* questions */
+  .q { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 18px 20px; margin-bottom: 12px; }
+  .q h4 { margin: 0 0 10px; font-size: 15.5px; }
+  .opt { display: flex; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.4px; color: var(--muted); }
+  .opt:first-of-type { border-top: none; }
+  .opt .l { font-family: var(--mono); font-size: 11.6px; color: var(--dim); min-width: 58px; }
+  .opt.rec .l { color: var(--accent); }
+  .opt.rec { color: var(--fg); }
+  .rec-mark { font-size: 10.6px; color: var(--accent); border: 1px solid rgba(200,161,92,.45); border-radius: 999px; padding: 1px 7px; margin-left: 8px; white-space: nowrap; }
+
+  .note {
+    font-size: 12.6px; color: var(--dim); border-left: 2px solid var(--line-strong);
+    padding: 4px 0 4px 12px; margin: 14px 0;
+  }
+
+  footer { padding: 34px 0 0; color: var(--dim); font-size: 12.6px; }
+  footer .row { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; }
+
+  @media (max-width: 980px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .layers, .rings, .flow { grid-template-columns: 1fr 1fr; }
+    .fr-body { grid-template-columns: 1fr; }
+    .fr-feed { border-right: none; border-bottom: 1px solid var(--line); }
+    .two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .wrap { padding: 0 16px 64px; }
+    .metrics, .layers, .rings, .flow { grid-template-columns: 1fr; }
+    body { font-size: 14.5px; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    nav.toc, .toolbar { display: none; }
+    section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="topline">
+      <div class="kicker">BestRP · продуктовый разбор · 12 декабря 2026</div>
+      <div class="toolbar">
+        <button class="tbtn" id="theme-btn" type="button" aria-pressed="false">Тёплая бумага</button>
+        <button class="tbtn" type="button" onclick="window.print()">Печать</button>
+      </div>
+    </div>
+    <h1>Что уже есть, чего не хватает<br />и что делать дальше</h1>
+    <p class="lede">
+      Движок сильнее продукта. Ядро, память, ветки и жизнь мира уже построены —
+      но <strong>мир нельзя менять, стартовой сцены нет, а у жителей нет голоса</strong>.
+      Пока это так, любой интерфейс останется красивой оболочкой вокруг неиграбельности.
+    </p>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-val accent">15</div>
+        <div class="metric-lbl">плагинов работают</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">71</div>
+        <div class="metric-lbl">автотест в 19 файлах</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">8</div>
+        <div class="metric-lbl">событий мира, из них 1 создаёт новое</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">18</div>
+        <div class="metric-lbl">маршрутов сервера, ни одного для правки мира</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val bad">0</div>
+        <div class="metric-lbl">способов добавить локацию, предмет или квест</div>
+      </div>
+    </div>
+
+    <div class="verdict">
+      Порядок важнее красоты. <span>Сначала мир, который можно менять и в который можно войти, потом оболочка вокруг него.</span>
+    </div>
+
+    <nav class="toc">
+      <a href="#gap">Разрыв</a>
+      <a href="#build">Сборка мира</a>
+      <a href="#play">Игра</a>
+      <a href="#screen">Экран</a>
+      <a href="#edits">Правки</a>
+      <a href="#mvp">Минимум до кайфа</a>
+      <a href="#cut">Что выкинуть</a>
+      <a href="#questions">Вопросы</a>
+    </nav>
+  </header>
+
+  <section id="gap">
+    <div class="sec-head">
+      <h2>Шесть слоёв, которых не хватает</h2>
+      <div class="sec-note">Каждый слой — не «приятное дополнение», а условие, без которого следующий не работает.</div>
+    </div>
+
+    <div class="layers">
+      <div class="layer">
+        <div class="l-top"><span class="l-num">01</span><span class="pill no">нет</span></div>
+        <h4>Авторство мира</h4>
+        <p>Добавить место, предмет, квест, жителя. Сейчас после старта мир можно только двигать.</p>
+      </div>
+      <div class="layer">
+        <div class="l-top"><span class="l-num">02</span><span class="pill no">нет</span></div>
+        <h4>Стартовая сцена</h4>
+        <p>Где я, кто рядом, что происходит, какая ставка, что я могу сделать. Сейчас это просто первый текст.</p>
+      </div>
+      <div class="layer">
+        <div class="l-top"><span class="l-num">03</span><span class="pill part">частично</span></div>
+        <h4>Голос жителя</h4>
+        <p>Манера, три реплики, желание, страх, тайна. Есть только у трёх пресетов, не в карточке.</p>
+      </div>
+      <div class="layer">
+        <div class="l-top"><span class="l-num">04</span><span class="pill part">частично</span></div>
+        <h4>Память как история</h4>
+        <p>Сводка каждые 6 ходов — обрезки по 140 символов. Истории на 40 ходов не выдерживает.</p>
+      </div>
+      <div class="layer">
+        <div class="l-top"><span class="l-num">05</span><span class="pill no">нет</span></div>
+        <h4>Режиссура</h4>
+        <p>Сюжетный долг, ритм, ручка неожиданности, главы. Мир ходит по кругу и не подкидывает событий.</p>
+      </div>
+      <div class="layer">
+        <div class="l-top"><span class="l-num">06</span><span class="pill no">нет</span></div>
+        <h4>Оболочка-Стол</h4>
+        <p>Карта, паспорт, соавтор, дайджест. Сейчас первый экран — Пульт, включённый по умолчанию.</p>
+      </div>
+    </div>
+
+    <h3>Что реально в коде против того, что обещают документы</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Столп</th><th>Есть</th><th>Нет</th><th>Чем бьёт игрока</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Сборка мира</strong></td>
+            <td>3 пресета, фраза, импорт карточки</td>
+            <td>Любая правка структуры, стартовая сцена, законы, кирпичи</td>
+            <td>«Свой мир» собрать нельзя</td>
+          </tr>
+          <tr>
+            <td><strong>AI-Мастер</strong></td>
+            <td>Структура мира, лор, факты, валидатор</td>
+            <td>Характеры, расписания, цели, манера речи, старт</td>
+            <td>Люди в мире — мебель</td>
+          </tr>
+          <tr>
+            <td><strong>Ход</strong></td>
+            <td>2 слота, стриминг, валидатор, правки, свайпы, форк</td>
+            <td>Ритм, тон, «что я могу», выбор говорящего</td>
+            <td>Непонятно, как играть</td>
+          </tr>
+          <tr>
+            <td><strong>Память</strong></td>
+            <td>Чекпойнты, факты, FTS5, 5 состояний знания</td>
+            <td>Настоящая сводка, «не забывать», ревью, дайджест</td>
+            <td>После 30–50 ходов история рассыпается</td>
+          </tr>
+          <tr>
+            <td><strong>Лорбук</strong></td>
+            <td>Вторичные ключи, sticky/cooldown, рекурсия, бюджет</td>
+            <td>Правка/удаление, привязка к сущностям, группы, показ полей</td>
+            <td>Богатство недоступно руками</td>
+          </tr>
+          <tr>
+            <td><strong>Секреты</strong></td>
+            <td>AD-6, 5 состояний, цепочки слухов</td>
+            <td>Матрица «кто что знает», степень ясности</td>
+            <td>Флагман невидим</td>
+          </tr>
+          <tr>
+            <td><strong>Живой мир</strong></td>
+            <td>Расписания, цели, карма, слухи, арбитр</td>
+            <td>Сюжетный долг, неожиданность, тихий режим, осмысленный автосидинг</td>
+            <td>Скука на 10-м ходу</td>
+          </tr>
+          <tr>
+            <td><strong>Ветки</strong></td>
+            <td>pathHash, guard, форк с любого хода</td>
+            <td>Таймлайн, главы, сравнение, «что откатится»</td>
+            <td>Машиной времени не пользуются</td>
+          </tr>
+          <tr>
+            <td><strong>Карточки</strong></td>
+            <td>Импорт, санитайз, портрет в файлах</td>
+            <td>Экспорт, показ портрета, старт с приветствия, карточка игрока</td>
+            <td>Персонаж не звучит и не выглядит</td>
+          </tr>
+          <tr>
+            <td><strong>Оболочка</strong></td>
+            <td>Лента, часы, Пульт, свайпы, форк</td>
+            <td>Карта, соавтор, темы, онбординг, Стол</td>
+            <td>Первый экран — админка</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Три вещи, которые нельзя трогать</h3>
+    <div class="two">
+      <div class="panel">
+        <h4>Это редкость даже по меркам рынка</h4>
+        <ul>
+          <li><strong>Изоляция секретов до поиска</strong> — уровень 4 по шкале корпуса.</li>
+          <li><strong>Веткобезопасные фоновые задачи</strong> — самая незаметная поломка у конкурентов.</li>
+          <li><strong>Жизнь мира за $0</strong> — расписания, маршруты, карма, слухи.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h4>И два усилителя, которые уже есть</h4>
+        <ul>
+          <li><strong>Кэш-первый промпт</strong> — ход дешевле в разы.</li>
+          <li><strong>Русский стемминг и FTS5</strong> — поиск по смыслу слова, а не по буквам.</li>
+          <li><strong>Свайпы, правка, форк</strong> на сообщениях уже работают — им не хватает только приличной формы.</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="note">Самоисправление: в первом разборе я сказал, что в интерфейсе только кнопка «+ Ветка». Это неверно — «Ветка отсюда» на каждом сообщении есть. Нет дерева, глав и предпросмотра «что откатится».</p>
+  </section>
+
+  <section id="build">
+    <div class="sec-head">
+      <h2>Сборка своего мира</h2>
+      <div class="sec-note">Главная боль. Решение — не визард, а «дело мира» из шести листов, где играть можно с первого.</div>
+    </div>
+
+    <div class="flow">
+      <div class="door">
+        <div class="d-i">Дверь 1</div>
+        <h4>Готовый мир</h4>
+        <p>3–6 пресетов. Вход за клик, править можно потом.</p>
+      </div>
+      <div class="door">
+        <div class="d-i">Дверь 2</div>
+        <h4>Из одной фразы</h4>
+        <p>AI собирает черновик за 10–60 секунд.</p>
+      </div>
+      <div class="door">
+        <div class="d-i">Дверь 3</div>
+        <h4>Из карточки</h4>
+        <p>PNG/JSON: житель получает место, роль и тайну.</p>
+      </div>
+      <div class="door">
+        <div class="d-i">Дверь 4</div>
+        <h4>«Покажи, как это»</h4>
+        <p>90 секунд демо без решений — для тех, кто боится.</p>
+      </div>
+    </div>
+
+    <div class="chain">
+      фраза / пресет / карточка &nbsp;→&nbsp; <b>черновик</b> &nbsp;→&nbsp; лист 1 → 2 → 3 → 4 → 5 &nbsp;→&nbsp; <b>Пульс</b> &nbsp;→&nbsp; «Войти в мир» &nbsp;→&nbsp; <b>сцена 1</b> &nbsp;→&nbsp; первый ход
+    </div>
+
+    <div class="tbl-wrap" style="margin-top:16px">
+      <table>
+        <thead>
+          <tr><th>Лист</th><th>Что на нём</th><th>Что делает AI</th><th>Готово, когда</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1. Искра</strong></td><td>Жанр, тон, обещание истории, 3 референса</td><td>3 обещания, 3 конфликта</td><td>Есть фраза «о чём это»</td></tr>
+          <tr><td><strong>2. Карта</strong></td><td>3–7 мест, связи, что здесь днём и ночью</td><td>Дорисовывает место под конфликт</td><td>3 связанных места</td></tr>
+          <tr><td><strong>3. Люди</strong></td><td>Роль, желание, страх, тайна, манера, 3 реплики, расписание</td><td>Генерит цель, страх, тайну, реплики</td><td>3 жителя с желанием и тайной</td></tr>
+          <tr><td><strong>4. Тайны и законы</strong></td><td>Конверты секретов и 3–5 проверяемых законов мира</td><td>Кто узнает и что будет при раскрытии</td><td>2 секрета и 1 закон</td></tr>
+          <tr><td><strong>5. Старт</strong></td><td>Где я, кто рядом, ставка, первая реплика, 3 моих хода</td><td>2 варианта открывающей сцены</td><td>Первый ход делается кликом</td></tr>
+          <tr><td><strong>6. Пульс</strong></td><td>3 вопроса и сухой прогон 2 ходов</td><td>Почему интересно, что пойдёт не так, чем кончится</td><td>Игрок говорит «хочу попробовать»</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two" style="margin-top:14px">
+      <div class="panel">
+        <h4>Закон мира — то, чего нет ни у кого</h4>
+        <ul>
+          <li>«Вампир не входит без приглашения»</li>
+          <li>«После заката в порту комендантский час»</li>
+          <li>«Магия стоит крови»</li>
+          <li>Модель предлагает — канон проверяет. Мир не врёт.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h4>Сюжетный долг — ответ на «скучно»</h4>
+        <ul>
+          <li>Обещания, обиды, невыплаченные долги, неподнятые ружья.</li>
+          <li>Когда сцена провисает — достаётся самая ранняя нить.</li>
+          <li>Ни одного нового токена, ни одной новой картинки.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Шесть приёмов против чистого листа</h3>
+    <div class="legend">
+      <span class="lg">Черновик всегда есть</span>
+      <span class="lg">Примеры вместо инструкций</span>
+      <span class="lg">Кубик идей</span>
+      <span class="lg">«Собери за меня»</span>
+      <span class="lg">Демо-прогон 2 ходов</span>
+      <span class="lg">Честный процент готовности</span>
+    </div>
+  </section>
+
+  <section id="play">
+    <div class="sec-head">
+      <h2>Игра, а не чат</h2>
+      <div class="sec-note">Стол до игры, сцена в игре, Пульт по кнопке. Всё остальное спрятано.</div>
+    </div>
+
+    <h3>Стол — полка миров, а не список чатов</h3>
+    <p>Каждый мир — корешок дела: название, жанр одной строкой, «вы остановились: Таверна, День 1, 23:30», «Продолжить». Три действия: играть, править, ответвить копию для эксперимента.</p>
+
+    <h3>Пять сценариев глазами игрока</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Сценарий</th><th>Что происходит</th><th>Что чувствует игрок</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Первый запуск</strong></td><td>Двери → мир → сцена → 3 подсказки → первый ход за минуту</td><td>«Я уже внутри»</td></tr>
+          <tr><td><strong>Обычный ход</strong></td><td>Пишу → проза бежит → две тихие метки изменений</td><td>«Мир отвечает»</td></tr>
+          <tr><td><strong>Пока меня не было</strong></td><td>+4 часа → врезка за $0 → утренний дайджест</td><td>«Мир живёт без меня»</td></tr>
+          <tr><td><strong>Ветка</strong></td><td>«Ветка отсюда» → «что откатится» → таймлайн глав</td><td>«Я могу попробовать иначе»</td></tr>
+          <tr><td><strong>Правка словами</strong></td><td>«Пусть Вельд уйдёт на склады» → карточка → применить</td><td>«Я соавтор, а не заложник»</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Пульт: шесть вкладок вместо пяти</h3>
+    <div class="legend">
+      <span class="lg a">Мир</span>
+      <span class="lg a">Хроника</span>
+      <span class="lg a">Лор</span>
+      <span class="lg a">Знания</span>
+      <span class="lg a">Режиссура</span>
+      <span class="lg a">Ход</span>
+    </div>
+    <p>«Факты» переименовать в «Знания», «Жизнь» — в «Хронику», добавить «Режиссуру» (тон, ритм, долг, неожиданность) и «Ход» (что ушло модели, цена, что применилось). «Промпт» и «Плагины» убрать глубже — это для отладки, не для игры.</p>
+
+    <h3>Лайт / Живой мир: что должно реально меняться</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Механизм</th><th>Живой мир</th><th>Лайт</th></tr></thead>
+        <tbody>
+          <tr><td>Симуляция, цели, карма</td><td>включена</td><td>выключена</td></tr>
+          <tr><td>Расписания и переходы</td><td>включены</td><td>статичные позиции</td></tr>
+          <tr><td>Слухи и врезки за кадром</td><td>есть</td><td>нет</td></tr>
+          <tr><td>Память</td><td>полная, с чекпойнтами</td><td>последние 20 ходов</td></tr>
+          <tr><td>Длина ответа</td><td>2–4 абзаца</td><td>1–2 абзаца</td></tr>
+          <tr><td>Пульт</td><td>6 вкладок</td><td>4 вкладки</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Сейчас переключатель прячет только блок часов. Это не режим, а кнопка «спрятать часы» — первый обман, который заметит игрок.</p>
+  </section>
+
+  <section id="screen">
+    <div class="sec-head">
+      <h2>Экран игры по умолчанию</h2>
+      <div class="sec-note">Семь вещей на экране. Всё остальное — за тумблером.</div>
+    </div>
+
+    <div class="frame" role="img" aria-label="Схема экрана игры">
+      <div class="fr-top">
+        <span class="f-world">Портовый город ▾</span>
+        <span><span class="fr-dot"></span> День 1 · 23:30 · Причал · туман</span>
+        <span style="margin-left:auto">Рядом: Мария, Вельд</span>
+      </div>
+      <div class="fr-body">
+        <div class="fr-feed">
+          <div class="fr-chapter">Глава I · Причал в солёном тумане</div>
+          <p class="fr-p">Вечерний ветер гонит солёный туман вдоль деревянного причала. В кармане тянет тяжестью медный ключ, а впереди, за полосой фонарей, тёплым светом светятся окна таверны «Три короны».</p>
+          <p class="fr-act">Прислушиваюсь к шагам со стороны таверны и проверяю, на месте ли ключ.</p>
+          <p class="fr-p">Металл ключа холодит пальцы через подкладку плаща. Из полуоткрытой двери доносится низкий, напористый голос советника Вельда — он явно ищет кого-то, кто ещё не успел уйти до комендантского часа.</p>
+          <div class="fr-ins"><b>За кадром прошло 4 часа · $0</b><br />Вельд ушёл со складов в «Три короны». Мария нашла новую зацепку (7/10).</div>
+          <p class="fr-p" style="color:var(--dim);font-size:13px">Дальше — тихие метки: «Ключ: на месте», «Вельд: ищет вас».</p>
+        </div>
+        <div class="fr-side">
+          <div class="s-lbl">Закладки</div>
+          <span class="fr-tab on">Карта</span>
+          <span class="fr-tab">Хроника</span>
+          <span class="fr-tab">Память</span>
+          <span class="fr-tab">Ветки</span>
+          <span class="fr-tab">Соавтор</span>
+          <div class="s-lbl" style="margin-top:16px">Скрыто</div>
+          <span class="fr-tab" style="color:var(--dim)">Пульт Режиссёра</span>
+        </div>
+      </div>
+      <div class="fr-bottom">
+        <span class="composer">что я делаю…</span>
+        <span class="chip">Осмотреться</span>
+        <span class="chip">Заговорить</span>
+        <span class="chip ghost">Таверна</span>
+        <span class="chip ghost">Склады</span>
+        <span class="chip">+1 ч</span>
+        <span class="chip">+4 ч</span>
+        <span class="chip primary">→</span>
+      </div>
+    </div>
+
+    <div class="two" style="margin-top:16px">
+      <div class="panel visible">
+        <h4>Видно по умолчанию · 7 вещей</h4>
+        <ul>
+          <li>место, время, кто рядом</li>
+          <li>проза</li>
+          <li>твоё действие тонкой строкой</li>
+          <li>врезка «за кадром»</li>
+          <li>выходы и чипы действий</li>
+          <li>кнопки ожидания</li>
+          <li>«Соавтор»</li>
+        </ul>
+      </div>
+      <div class="panel hidden">
+        <h4>Спрятано в Пульт</h4>
+        <ul>
+          <li>статы, отношения, числа</li>
+          <li>токены, цена, хеш промпта</li>
+          <li>плагины и валидатор</li>
+          <li>цели, карма, расписания, слухи</li>
+          <li>таблица знаний и секретов</li>
+          <li>правка мира и Лора</li>
+          <li>инспектор хода</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="edits">
+    <div class="sec-head">
+      <h2>Три класса правок</h2>
+      <div class="sec-note">Иначе Соавтор превратится в бюрократию: карточка на каждое «пусть пойдёт дождь».</div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Класс</th><th>Примеры</th><th>Как применяется</th><th>Отмена</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Декорация</strong></td>
+            <td>погода, свет, запах, тон, мелкая деталь</td>
+            <td>Сразу, без карточки</td>
+            <td>Одной кнопкой в ленте</td>
+          </tr>
+          <tr>
+            <td><strong>Факт</strong></td>
+            <td>«Вельд потерял терпение», «в лоре появился маяк»</td>
+            <td>Карточка «Что изменится → Применить / Отмена»</td>
+            <td>История сохраняется</td>
+          </tr>
+          <tr>
+            <td><strong>Структура</strong></td>
+            <td>новая локация, житель, квест, закон мира</td>
+            <td>Только через Пульт или лист сборки, с превью</td>
+            <td>Ветка или черновик</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mvp">
+    <div class="sec-head">
+      <h2>Минимум до первого кайфа</h2>
+      <div class="sec-note">Три кольца: без первого не играется, без второго не живёт дольше вечера, без третьего нельзя показывать другим.</div>
+    </div>
+
+    <div class="rings">
+      <div class="ring r1">
+        <h4>Кольцо 1 · Кайф</h4>
+        <div class="sub">6 пунктов</div>
+        <ol>
+          <li>Пульт выключен по умолчанию</li>
+          <li>Стартовая сцена и 3 варианта хода</li>
+          <li>Чипы действий и подсказка «что можно»</li>
+          <li>Карта-схема: кто где</li>
+          <li>Паспорт жителя и матрица знаний</li>
+          <li>Дайджест «пока тебя не было»</li>
+        </ol>
+      </div>
+      <div class="ring r2">
+        <h4>Кольцо 2 · Глубина</h4>
+        <div class="sub">4 пункта</div>
+        <ol start="7">
+          <li>Настоящая сводка и «не забывать»</li>
+          <li>Голос жителя: манера, реплики, страх, тайна</li>
+          <li>Сюжетный долг</li>
+          <li>Структурные правки мира</li>
+        </ol>
+      </div>
+      <div class="ring">
+        <h4>Кольцо 3 · Доверие</h4>
+        <div class="sub">3 пункта</div>
+        <ol start="11">
+          <li>Таймлайн веток и «что откатится»</li>
+          <li>Автобэкап и восстановление</li>
+          <li>Инспектор хода: что ушло, цена, что применилось</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3>Приёмка «готово, когда…»</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Проверка</th><th>Критерий</th></tr></thead>
+        <tbody>
+          <tr><td>Первый ход</td><td>Новый человек делает ход за ≤60 секунд без объяснений</td></tr>
+          <tr><td>Подсказки</td><td>На каждом ходу ≥3 осмысленных действия</td></tr>
+          <tr><td>Знания</td><td>Секрет при свидетеле не появляется у того, кого не было</td></tr>
+          <tr><td>Память</td><td>На 40-м ходу «что я обещал Марии» получает верный ответ</td></tr>
+          <tr><td>Дайджест</td><td>После «До утра» одна врезка не длиннее 5 строк</td></tr>
+          <tr><td>Долг</td><td>После 15 ходов в дайджесте есть старая нить</td></tr>
+          <tr><td>Ветки</td><td>Две ветки не текут друг в друга; видно 5 отличий</td></tr>
+          <tr><td>Правка мира</td><td>Новая локация из Пульта за ≤60 секунд</td></tr>
+          <tr><td>Восстановление</td><td>Удалили папку данных → мир поднялся из бэкапа</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="cut">
+    <div class="sec-head">
+      <h2>Что выкинуть</h2>
+      <div class="sec-note">Не потому что плохо, а потому что отвлекает от главного разрыва.</div>
+    </div>
+    <div class="two">
+      <div class="panel hidden">
+        <h4>Не тащить сейчас</h4>
+        <ul>
+          <li>Вероятностный лорбук — ломает ветки.</li>
+          <li>8 позиций и 47 полей лора — сложность без пользы.</li>
+          <li>Пирамида памяти до настоящей сводки.</li>
+          <li>Эмбеддинги и векторный поиск.</li>
+          <li>Граф понятий (нужно 500+ сообщений).</li>
+          <li>Мультиплеер, голос, аватары, музыка.</li>
+          <li>Полный редактор прошлого.</li>
+          <li>Маркетплейс и экономику авторов.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h4>Правила, чтобы не обжечься</h4>
+        <ul>
+          <li>Пустую память нельзя сохранять.</li>
+          <li>Удаление сообщения не трогает память.</li>
+          <li>Автосводка, заменяющая сообщения, — только по включению.</li>
+          <li>Смену схемы памяти делать с миграцией.</li>
+          <li>Не класть секрет в контекст с просьбой «не знать».</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="questions">
+    <div class="sec-head">
+      <h2>Пять развилок, которые решаете вы</h2>
+      <div class="sec-note">Ответ буквой — и я собираю финальную спецификацию и план.</div>
+    </div>
+
+    <div class="q">
+      <h4>В1. Кто главный герой первого прогона?</h4>
+      <div class="opt rec"><span class="l">A · реком.</span><span>Готовый герой из пресета — играю сразу, личность правлю позже.<span class="rec-mark">проще всего</span></span></div>
+      <div class="opt"><span class="l">B</span><span>Собираю своего героя: 3 поля перед стартом.</span></div>
+      <div class="opt"><span class="l">C</span><span>Я режиссёр, играю за всех — героя как такового нет.</span></div>
+    </div>
+
+    <div class="q">
+      <h4>В2. Что считаем «первым кайфом» и полируем первым?</h4>
+      <div class="opt rec"><span class="l">A · реком.</span><span>Вход в готовый мир за 90 секунд и один живой ход.<span class="rec-mark">ворота ко всему</span></span></div>
+      <div class="opt"><span class="l">B</span><span>Сборка своего мира за 5 минут.</span></div>
+      <div class="opt"><span class="l">C</span><span>«Пока меня не было» — мир живёт без меня.</span></div>
+    </div>
+
+    <div class="q">
+      <h4>В3. Что делать с «Лайт / Живой мир»?</h4>
+      <div class="opt rec"><span class="l">A · реком.</span><span>Один экран, два движка: Лайт выключает симуляцию.<span class="rec-mark">дешевле</span></span></div>
+      <div class="opt"><span class="l">B</span><span>Два разных экрана под два режима.</span></div>
+      <div class="opt"><span class="l">C</span><span>Убрать «Лайт», оставить «плотность мира».</span></div>
+    </div>
+
+    <div class="q">
+      <h4>В4. Насколько глубоко Соавтор правит мир?</h4>
+      <div class="opt rec"><span class="l">A · реком.</span><span>Декорация молча; факты и сцена — карточка; структура — только Пульт.<span class="rec-mark">без бюрократии</span></span></div>
+      <div class="opt"><span class="l">B</span><span>Всё через карточку подтверждения.</span></div>
+      <div class="opt"><span class="l">C</span><span>Только текст сцены.</span></div>
+    </div>
+
+    <div class="q">
+      <h4>В5. Формат кампании?</h4>
+      <div class="opt rec"><span class="l">A · реком.</span><span>Главы по 20–30 ходов с итогом в 5 строк.<span class="rec-mark">читается как книга</span></span></div>
+      <div class="opt"><span class="l">B</span><span>Сплошная лента без глав.</span></div>
+      <div class="opt"><span class="l">C</span><span>Арки-сезоны с финалом и продолжением.</span></div>
+    </div>
+
+    <p class="note">После ответов: финальная спецификация → визуальные мокапы первого экрана и сборки (на выбор буквой) → план работ и исследований. Никакого кода, пока картина не согласована.</p>
+  </section>
+
+  <footer>
+    <div class="row">
+      <div>BestRP · продуктовый разбор · 12.12.2026</div>
+      <div>
+        Подробно: <a href="../PROJECT-PASSPORT.md">паспорт проекта</a> ·
+        Паспорт: <a href="README.md">индекс исследований</a>
+      </div>
+    </div>
+    <p style="margin-top:14px;max-width:760px;color:var(--dim)">
+      Источники: код в <span style="font-family:var(--mono);font-size:12px">packages/</span> и корпус
+      <span style="font-family:var(--mono);font-size:12px">research/</span> со шкалой достоверности
+      Р / О / З / Г. Идеи без источника помечены как новые.
+    </p>
+  </footer>
+
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-btn');
+    var key = 'bestrp-spec-theme';
+    var saved = null;
+    try { saved = localStorage.getItem(key); } catch (e) {}
+    if (saved === 'paper') {
+      root.setAttribute('data-theme', 'paper');
+      btn.textContent = 'Тёмная камерная';
+      btn.setAttribute('aria-pressed', 'true');
+    }
+    btn.addEventListener('click', function () {
+      var paper = root.getAttribute('data-theme') === 'paper';
+      var next = paper ? 'dark' : 'paper';
+      root.setAttribute('data-theme', next);
+      btn.textContent = paper ? 'Тёплая бумага' : 'Тёмная камерная';
+      btn.setAttribute('aria-pressed', paper ? 'false' : 'true');
+      try { localStorage.setItem(key, next); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

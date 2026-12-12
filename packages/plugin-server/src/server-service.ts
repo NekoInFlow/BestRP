@@ -6,12 +6,14 @@ import type { BranchService } from '@bestrp/plugin-branches';
 import type { CompiledPrompt, ContextService, PromptBlockBreakdown } from '@bestrp/plugin-context';
 import type { LorebookService, LoreEntry } from '@bestrp/plugin-lorebook';
 import type { CardsService } from '@bestrp/plugin-cards';
+import { buildPersonPassport } from './passport';
 import type { WizardService } from '@bestrp/plugin-wizard';
 import type { ModelService } from '@bestrp/plugin-models';
-import type { TurnService } from '@bestrp/plugin-turn';
+import { diagnoseDryTurns, type TurnService } from '@bestrp/plugin-turn';
 import type { SimulationService } from '@bestrp/plugin-simulation';
 import {
   buildStateProjection,
+  validateAndApplyEvent,
   type ValidationMode,
   type WorldDeltaEvent,
   type WorldService,
@@ -26,6 +28,7 @@ import {
   PORT_CITY_LORE_BEFORE,
   PORT_CITY_SYSTEM_MAIN,
 } from './starter-world';
+import { BRICK_KIND_LABELS, buildBrickApplication, listBricks, getBrick } from './bricks';
 import type { ServerPluginOptions, ServerService, UiProvider } from './types';
 
 interface NarrativeTurnPayload {
@@ -399,6 +402,78 @@ export class BunServerService implements ServerService {
           return jsonResponse({ ok: true, fact, facts: this.listDirectorFacts(storyId, branchId) });
         }
 
+        // Паспорт персонажа (09-PLAN 3.5): отношение, что знает, цель и страх. Тайна — отдельным полем.
+        if (req.method === 'GET' && rest.startsWith('people/') && rest.endsWith('/passport')) {
+          const actorId = decodeURIComponent(rest.slice('people/'.length, -'/passport'.length));
+          const branchId =
+            url.searchParams.get('branchId') ??
+            this.deps.branches.getActiveBranchId(storyId) ??
+            this.deps.db.getMainBranch(storyId)!.id;
+
+          const passport = buildPersonPassport(
+            {
+              db: this.deps.db,
+              world: this.deps.world,
+              cards: this.deps.scope.optional<CardsService>('cards'),
+              simulation: this.deps.scope.optional<SimulationService>('simulation'),
+            },
+            { storyId, branchId, actorId },
+          );
+          if (!passport) return jsonResponse({ error: 'Такого жителя нет в мире' }, 404);
+          return jsonResponse({ ok: true, passport });
+        }
+
+        // Карточка жителя (09-PLAN 3.1): блоки сохраняются отдельно и идут в промпт частями.
+        if (req.method === 'POST' && rest === 'people/sheets') {
+          const cards = this.deps.scope.optional<CardsService>('cards');
+          if (!cards) return jsonResponse({ error: 'Плагин карточек не подключён' }, 503);
+          const body = (await req.json()) as {
+            branchId?: string;
+            sheet?: {
+              actorId?: string;
+              name?: string;
+              appearance?: string;
+              character?: string;
+              speechTags?: string[];
+              speechExamples?: string[];
+              goal?: string;
+              fear?: string;
+              secret?: string;
+            };
+          };
+          const branchId =
+            body.branchId ??
+            this.deps.branches.getActiveBranchId(storyId) ??
+            this.deps.db.getMainBranch(storyId)!.id;
+
+          const sheet = body.sheet;
+          if (!sheet || !sheet.actorId || !sheet.name) {
+            return jsonResponse({ error: 'Карточке нужны actorId и имя' }, 400);
+          }
+          const worldState = this.deps.world.getWorldState(storyId, branchId);
+          if (!worldState.actors[sheet.actorId]) {
+            return jsonResponse({ error: 'Такого жителя нет в мире' }, 400);
+          }
+
+          const saved = cards.saveSheet(storyId, branchId, {
+            actorId: sheet.actorId,
+            name: sheet.name,
+            appearance: sheet.appearance ?? '',
+            character: sheet.character ?? '',
+            speechTags: Array.isArray(sheet.speechTags) ? sheet.speechTags : [],
+            speechExamples: Array.isArray(sheet.speechExamples) ? sheet.speechExamples : [],
+            goal: sheet.goal ?? '',
+            fear: sheet.fear ?? '',
+            secret: sheet.secret ?? '',
+          });
+
+          return jsonResponse({
+            ok: true,
+            sheet: saved,
+            bootstrap: this.buildBootstrapPayload(storyId, branchId),
+          });
+        }
+
         if (req.method === 'POST' && rest === 'cards/import') {
           const cards = this.deps.scope.optional<CardsService>('cards');
           if (!cards) return jsonResponse({ error: 'Cards plugin is not mounted' }, 503);
@@ -517,6 +592,7 @@ export class BunServerService implements ServerService {
             position?: 'before' | 'after';
             constant?: boolean;
             viewerFilter?: string[];
+            kind?: 'law';
           };
           const branchId =
             body.branchId ??
@@ -535,6 +611,7 @@ export class BunServerService implements ServerService {
             constant: Boolean(body.constant),
             order: 70,
             viewerFilter: body.viewerFilter && body.viewerFilter.length > 0 ? body.viewerFilter : undefined,
+            ...(body.kind === 'law' ? { kind: 'law' as const } : {}),
           };
           lorebook.upsertEntry(storyId, branchId, entry);
           return jsonResponse({
@@ -570,6 +647,148 @@ export class BunServerService implements ServerService {
             this.deps.branches.getActiveBranchId(storyId) ??
             this.deps.db.getMainBranch(storyId)!.id;
           return jsonResponse({ ok: true, simulation: sim.getSnapshot(storyId, branchId) });
+        }
+
+        // Готовые куски мира (09-PLAN 2.6): место, житель, тайна, закон — в один клик.
+        if (req.method === 'POST' && rest === 'bricks') {
+          const body = (await req.json().catch(() => ({}))) as { brickId?: string; branchId?: string };
+          const branchId =
+            body.branchId ??
+            this.deps.branches.getActiveBranchId(storyId) ??
+            this.deps.db.getMainBranch(storyId)!.id;
+
+          const brick = body.brickId ? getBrick(body.brickId) : undefined;
+          if (!brick) return jsonResponse({ error: 'Неизвестный кирпич' }, 400);
+
+          const state = this.deps.world.getWorldState(storyId, branchId);
+          const application = buildBrickApplication(brick.id, state);
+          if (!application) return jsonResponse({ error: 'Кирпич не подошёл этому миру' }, 400);
+
+          const errors: string[] = [];
+          let applied = 0;
+
+          if (application.events.length > 0) {
+            const res = await this.deps.world.proposeAndApply({
+              storyId,
+              branchId,
+              source: 'director',
+              mode: 'strict',
+              events: application.events,
+            });
+            if (!res.ok) errors.push(...res.errors);
+            applied += res.appliedEvents.length;
+          }
+
+          if (application.fact) {
+            this.deps.db.addFact({
+              storyId,
+              branchId,
+              content: application.fact.content,
+              factType: 'world',
+              trustLevel: 'witnessed',
+              isPublic: application.fact.isPublic,
+            });
+            applied += 1;
+          }
+
+          if (application.law) {
+            const lorebook = this.deps.scope.optional<LorebookService>('lorebook');
+            if (!lorebook) {
+              errors.push('Плагин лорбука не подключён');
+            } else {
+              lorebook.upsertEntry(storyId, branchId, {
+                id: `brick_${brick.id}_${crypto.randomUUID().slice(0, 6)}`,
+                title: brick.title,
+                keys: [],
+                content: application.law.content,
+                position: 'before',
+                constant: true,
+                kind: 'law',
+                order: 80,
+              });
+              applied += 1;
+            }
+          }
+
+          if (errors.length > 0) {
+            return jsonResponse({ ok: false, errors, bootstrap: this.buildBootstrapPayload(storyId, branchId) });
+          }
+
+          return jsonResponse({
+            ok: true,
+            applied,
+            kindLabel: BRICK_KIND_LABELS[brick.kind],
+            bootstrap: this.buildBootstrapPayload(storyId, branchId),
+          });
+        }
+
+        // Пульс (09-PLAN 2.3): два хода «как будто играю», без записи в историю и без правки мира.
+        if (req.method === 'POST' && rest === 'pulse') {
+          const body = (await req.json().catch(() => ({}))) as {
+            branchId?: string;
+            actions?: string[];
+          };
+          const branchId =
+            body.branchId ??
+            this.deps.branches.getActiveBranchId(storyId) ??
+            this.deps.db.getMainBranch(storyId)!.id;
+
+          const actions =
+            Array.isArray(body.actions) && body.actions.length > 0
+              ? body.actions.filter((a): a is string => typeof a === 'string').slice(0, 2)
+              : ['Осматриваюсь и слушаю, о чём говорят вокруг.', 'Заговариваю с тем, кто стоит ближе всех.'];
+
+          const before = this.deps.world.getWorldState(storyId, branchId);
+          const beforeTurns = this.collectTurns(storyId, branchId).length;
+
+          const turnService = this.deps.scope.optional<TurnService>('turn');
+          const storyMeta = this.deps.db.getStory(storyId)?.meta as { systemMain?: string } | undefined;
+
+          let turns: Array<{ action: string; text: string }> = [];
+          let notes: string[] = [];
+          let mode: 'cloud' | 'demo' = 'demo';
+
+          const cloud = turnService
+            ? await turnService.dryRun({
+                storyId,
+                branchId,
+                actions,
+                systemMain: storyMeta?.systemMain,
+              })
+            : { ok: false as const, reason: 'no_model' as const, turns: [], notes: [] };
+
+          if (cloud.ok) {
+            mode = 'cloud';
+            turns = cloud.turns.map((t) => ({ action: t.action, text: t.text }));
+            notes = cloud.notes;
+          } else {
+            // Демо-режим: тот же офлайн-рассказчик, что и в обычной игре, но мир не трогаем.
+            const scratch = structuredClone(before);
+            for (const action of actions) {
+              const proposal = buildDemoTurnProposal(action, scratch);
+              turns.push({ action, text: proposal.narration });
+              // События применяем только к копии и молча: настоящий мир не меняется.
+              for (const evt of proposal.events) {
+                validateAndApplyEvent(scratch, evt, 'llm');
+              }
+            }
+            notes = [
+              'Демо-режим без модели: показан офлайн-рассказчик, а не ваш писатель.',
+              ...diagnoseDryTurns(turns),
+            ];
+          }
+
+          const after = this.deps.world.getWorldState(storyId, branchId);
+          const afterTurns = this.collectTurns(storyId, branchId).length;
+
+          return jsonResponse({
+            ok: true,
+            mode,
+            turns,
+            notes,
+            worldUnchanged: JSON.stringify(after) === JSON.stringify(before),
+            historyUnchanged: afterTurns === beforeTurns,
+          });
         }
 
         if (req.method === 'POST' && rest === 'world/advance') {
@@ -841,6 +1060,7 @@ export class BunServerService implements ServerService {
             };
 
             const workerOutcome = await turnRes.workerPromise;
+            this.markCatchUpSeen(storyId, branchId);
             send('done', {
               bootstrap: this.buildBootstrapPayload(storyId, branchId),
               validationOk: workerOutcome.status === 'committed' && workerOutcome.errors.length === 0,
@@ -1022,6 +1242,7 @@ export class BunServerService implements ServerService {
           if (!applied.committed) {
             send('aborted', { reason: 'stale_branch' });
           } else {
+            this.markCatchUpSeen(storyId, branchId);
             send('done', {
               bootstrap: this.buildBootstrapPayload(storyId, branchId),
               validationOk: applied.value!.res.ok,
@@ -1044,6 +1265,24 @@ export class BunServerService implements ServerService {
         'cache-control': 'no-cache',
       },
     });
+  }
+
+  /** Сколько ходов в истории ветки: нужно, чтобы доказать «пульс ничего не записал». */
+  private collectTurns(storyId: string, branchId: string): unknown[] {
+    return this.deps.db
+      .listEvents(storyId, branchId)
+      .filter((e) => e.kind === 'narrative' || e.kind === 'narrative.edit' || e.kind === 'narrative.delete');
+  }
+
+  /** После хода игрок «увидел» мир: дайджест больше не всплывает. */
+  private markCatchUpSeen(storyId: string, branchId: string): void {
+    const simulation = this.deps.scope.optional<SimulationService>('simulation');
+    if (!simulation) return;
+    try {
+      simulation.markCatchUpSeen(storyId, branchId);
+    } catch {
+      /* дайджест не критичен для хода */
+    }
   }
 
   private buildBootstrapPayload(storyId?: string, branchId?: string) {
@@ -1087,6 +1326,41 @@ export class BunServerService implements ServerService {
       usageStats: this.deps.models.getUsageStats(),
       lastPromptMeta: this.lastPromptMeta,
       lastPromptBreakdown: this.lastPromptMeta?.breakdown ?? [],
+      continuePoint: this.buildContinuePoint(story, activeBranchId, projection, turns),
+      bricks: listBricks().map((b) => ({ ...b, kindLabel: BRICK_KIND_LABELS[b.kind] })),
+      peopleSheets: this.deps.scope.optional<CardsService>('cards')?.listSheets(story.id, activeBranchId) ?? [],
+    };
+  }
+
+  /**
+   * «Продолжить с места»: где остановились, чем закончилось, что случилось без нас.
+   * Только видимое: скрытое сюда не попадает (см. buildCatchUpDigest).
+   */
+  private buildContinuePoint(
+    story: { id: string; updatedAt: number },
+    branchId: string,
+    projection: { location: { name: string } },
+    turns: ReadonlyArray<{ role: string; seq: number; text: string; deleted?: boolean }>,
+  ) {
+    const lastTurn = [...turns]
+      .reverse()
+      .find((t) => t.role === 'assistant' && !t.deleted && t.text.trim().length > 0);
+
+    const simulation = this.deps.scope.optional<SimulationService>('simulation');
+    const digest = simulation
+      ? simulation.buildCatchUpDigest(story.id, branchId)
+      : { lines: [] as string[], count: 0, hasNews: false };
+
+    const worldState = this.deps.world.getWorldState(story.id, branchId);
+
+    return {
+      locationName: projection.location.name,
+      clock: worldState.clock,
+      lastLine: lastTurn ? lastTurn.text : null,
+      lastTurnSeq: lastTurn ? lastTurn.seq : null,
+      digest: digest.lines,
+      hasNews: digest.hasNews,
+      updatedAt: story.updatedAt,
     };
   }
 

@@ -71,7 +71,11 @@ export {
   selectActiveActorsForTick,
 } from './agency';
 export { buildDefaultSimulationForWorld } from './defaults';
-export { SimulationServiceImpl } from './simulation-service';
+export {
+  buildCatchUpLines,
+  CATCH_UP_DIGEST_LIMIT,
+  SimulationServiceImpl,
+} from './simulation-service';
 export type {
   AdvanceWorldOptions,
   AdvanceWorldResult,

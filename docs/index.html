@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BestRP · документы проекта</title>
+<style>
+  :root{
+    --bg:#f6f1e7; --card:#fffdf8; --ink:#1d1b18; --muted:#5b5549;
+    --line:#ddd5c6; --accent:#7a5a22; --accent-soft:#9a7440;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14130f; --card:#1c1a15; --ink:#ece7dc; --muted:#a9a294;
+      --line:#332f27; --accent:#d8b878; --accent-soft:#b9975a;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Georgia","PT Serif","Times New Roman",serif}
+  .wrap{max-width:860px;margin:0 auto;padding:44px 24px 64px}
+  header{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:32px}
+  .eyebrow{font-family:"Segoe UI",system-ui,sans-serif;font-size:13px;color:var(--muted);margin:0 0 10px}
+  h1{font-size:30px;line-height:1.25;margin:0 0 10px;font-weight:600}
+  .lead{color:var(--muted);margin:0;max-width:62ch;font-size:17px}
+  h2{font-size:19px;margin:38px 0 12px;font-weight:600}
+  h2:first-of-type{margin-top:8px}
+  ul{list-style:none;margin:0;padding:0}
+  li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:14px 18px}
+  li a{font-size:17px;color:var(--accent);text-decoration:none}
+  li a:hover{color:var(--accent-soft);text-decoration:underline;text-underline-offset:2px}
+  li p{margin:3px 0 0;color:var(--muted);font-size:15px}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px;font-family:"Segoe UI",system-ui,sans-serif}
+  @media (prefers-color-scheme: dark){ li a{color:var(--accent)} }
+  @media print{ body{background:#fff;color:#000} li{border-color:#999} a{color:#000} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">BestRP · локальная карта документации · 12 декабря 2026</p>
+  <h1>Документы проекта</h1>
+  <p class="lead">Всё, что написано о продукте: от краткого анализа до полного реестра работ. Это статичная страница, ничего не требуется устанавливать.</p>
+</header>
+
+<h2>Исследование</h2>
+<ul>
+  <li><a href="research/index.html">Карта объёма работ</a><p>16 областей, 309 пунктов, два способа игры. Начинать здесь.</p></li>
+  <li><a href="research/01-BRIEF.md">Краткий анализ</a><p>Две-три страницы: где разрыв и что важно.</p></li>
+  <li><a href="research/02-INVENTORY-ENGINE.md">Инвентарь движка</a><p>Состояние, время, ветки, память, тайны, лор, промпт.</p></li>
+  <li><a href="research/03-INVENTORY-PRODUCT.md">Инвентарь продукта</a><p>Персонажи, мир, режиссура, авторство, экран, данные, деньги.</p></li>
+  <li><a href="research/04-DUAL-MODE.md">Два способа играть</a><p>«От персонажа» и «от мира» как две роли одной машины.</p></li>
+  <li><a href="research/07-SERVICES-HARVEST.md">Что взять из чужих сервисов</a><p>114 готовых механик из 12 разобранных проектов.</p></li>
+  <li><a href="research/05-RESEARCH-BACKLOG.md">План исследования</a><p>Что мы не знаем и как это проверить.</p></li>
+  <li><a href="research/06-EVIDENCE-AND-SOURCES.md">Доказательства</a><p>Файлы кода, карта корпуса, расхождения документов.</p></li>
+</ul>
+
+<h2>Продукт</h2>
+<ul>
+  <li><a href="research/00-PRODUCT-UX-SPEC.html">Визуальная карта продукта</a><p>Шесть слоёв, экран игры, «видно и спрятано».</p></li>
+  <li><a href="research/00-PRODUCT-UX-SPEC.md">Полная спецификация</a><p>Разбор кода, сборка мира, каталог деталей, приёмки.</p></li>
+  <li><a href="platform-master-map.html">Мастер-карта</a><p>Замысел на 13 систем: что ещё не реализовано.</p></li>
+</ul>
+
+<h2>Проект</h2>
+<ul>
+  <li><a href="project-passport.html">Паспорт проекта</a><p>Визуальная версия: волны, метрики, честная ревизия.</p></li>
+  <li><a href="PROJECT-PASSPORT.md">Паспорт, текст</a><p>То же в текстовом виде.</p></li>
+  <li><a href="TECH-AUDIT-LOG.md">Журнал аудита</a><p>Что проверяли и что нашли.</p></li>
+  <li><a href="DESIGN-BRIEF-PROMPT.md">Бриф для дизайна</a><p>Тон, запреты, ориентиры.</p></li>
+  <li><a href="wave4-ui-mockups.html">Мокапы, волна 4</a><p>Три концепта интерфейса.</p></li>
+  <li><a href="ui-mockups-step15.html">Мокапы, шаг 15</a><p>Более поздний вариант экрана.</p></li>
+</ul>
+
+<footer>
+  <p>Локальный просмотр через <code>http.server</code> на порту 8080. Файлы открываются как есть, без сборки.</p>
+</footer>
+
+</div>
+</body>
+</html>

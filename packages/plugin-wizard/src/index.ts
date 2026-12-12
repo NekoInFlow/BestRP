@@ -32,6 +32,7 @@ export function createWizardPlugin(): BestRPPlugin {
 }
 
 export { WizardServiceImpl } from './wizard-service';
+export { buildOpeningFromBlueprint, buildOpeningScene } from './opening';
 export { buildPresetBlueprint, listBuiltinPresets } from './presets';
 export type {
   BlueprintFact,

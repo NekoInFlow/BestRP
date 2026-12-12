@@ -1,6 +1,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { DbService } from '@bestrp/plugin-db';
 import type { LorebookService } from '@bestrp/plugin-lorebook';
+import {
+  createSheetStore,
+  normalizeSheet,
+  type CharacterSheet,
+  type CharacterSheetInput,
+  type SheetStore,
+} from './sheets';
 import { extractPngTextChunks, writePngTextChunks } from './png-chunks';
 import type {
   CardsService,
@@ -16,6 +24,18 @@ export function substituteCardMacros(text: string, charName: string, userName = 
   return text
     .replace(/\{\{\s*char\s*\}\}|<CHAR>/gi, charName)
     .replace(/\{\{\s*user\s*\}\}|<USER>/gi, userName);
+}
+
+/** Заглушка базы: сервис умеет разбирать карточки и без хранилища. */
+function createNullDb(): DbService {
+  const fail = () => {
+    throw new Error('Хранилище карточек недоступно: плагин подключён без базы');
+  };
+  return {
+    getPluginData: () => undefined,
+    setPluginData: fail,
+    appendEvent: fail,
+  } as unknown as DbService;
 }
 
 const FORBIDDEN_EXTENSION_KEYS = ['regex_scripts', 'scripts', 'js', 'javascript', 'eval'];
@@ -190,7 +210,33 @@ function slugifyActorId(name: string): string {
  * Character Card v2 / CCv3 importer & exporter (file 31 [З], Tests #1 & #8).
  */
 export class CardsServiceImpl implements CardsService {
-  constructor(private readonly lorebook: LorebookService) {}
+  private readonly sheets: SheetStore;
+
+  constructor(
+    private readonly lorebook: LorebookService,
+    db?: DbService,
+  ) {
+    this.sheets = db ? createSheetStore(db) : createSheetStore(createNullDb());
+  }
+
+  listSheets(storyId: string, branchId: string): CharacterSheet[] {
+    return this.sheets.list(storyId, branchId);
+  }
+
+  saveSheet(storyId: string, branchId: string, sheet: CharacterSheetInput): CharacterSheet {
+    if (!sheet.actorId || !sheet.name) {
+      throw new Error('Карточке нужны actorId и имя');
+    }
+    return this.sheets.upsert(storyId, branchId, normalizeSheet(sheet));
+  }
+
+  removeSheet(storyId: string, branchId: string, actorId: string): boolean {
+    return this.sheets.remove(storyId, branchId, actorId);
+  }
+
+  sheetPromptLines(storyId: string, branchId: string, actorIds: readonly string[]): string[] {
+    return this.sheets.promptLines(storyId, branchId, actorIds);
+  }
 
   parseJson(rawJson: string): ParsedCardResult {
     const parsed = JSON.parse(rawJson) as unknown;

@@ -123,6 +123,17 @@ export function createPortCityWorldState(): WorldState {
         allowedStatuses: ['active', 'completed', 'failed'],
       },
     },
+    opening: {
+      locationId: 'pier',
+      clock: { day: 1, hour: 19, minute: 30 },
+      presentActorIds: [],
+      hooks: [
+        'Кому доверить медный ключ: Марии или советнику Вельду?',
+        'Этой ночью к северному причалу должна подойти шхуна без ходовых огней.',
+        'У стражника на воротах лежит запечатанное письмо.',
+      ],
+      firstLine: PORT_CITY_INTRO_TEXT,
+    },
     flags: {
       fog_thick: true,
     },

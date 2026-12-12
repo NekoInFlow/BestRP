@@ -64,6 +64,16 @@ export interface ImportCardOptions {
 }
 
 export interface CardsService {
+  /** Карточки жителей (09-PLAN 3.1): блоки, отдельно от импорта чужих карточек. */
+  listSheets(storyId: string, branchId: string): import('./sheets').CharacterSheet[];
+  saveSheet(
+    storyId: string,
+    branchId: string,
+    sheet: import('./sheets').CharacterSheetInput,
+  ): import('./sheets').CharacterSheet;
+  removeSheet(storyId: string, branchId: string, actorId: string): boolean;
+  sheetPromptLines(storyId: string, branchId: string, actorIds: readonly string[]): string[];
+
   parseJson(rawJson: string): ParsedCardResult;
   parsePng(bytes: Uint8Array): ParsedCardResult;
   exportJson(card: CharacterCardV3): string;
